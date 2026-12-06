@@ -3,7 +3,7 @@
      or dark. `theme dark` makes this one terminal dark (terminal-dark) */
   --term-bg: var(--color-surface);
   --term-text: var(--tone-0);
-  --term-prompt: var(--blue-500);
+  --term-prompt: var(--tint-600);   /* deep blue on light, light blue on dark */
   --term-error: var(--red-400);
 
   height: 100%;
@@ -19,6 +19,7 @@
 .terminal-content.terminal-dark {
   --term-bg: var(--grey-13);
   --term-text: var(--grey-87);
+  --term-prompt: var(--blue-400);
 }
 
 .terminal-output {

@@ -414,6 +414,9 @@
   font-weight: bold;
   line-height: 1;
   color: var(--finder-at);
+  /* It sits on plain paper, clear of the folded corner; saying so lets the
+     contrast scan judge it there */
+  background: var(--finder-paper);
 }
 
 .finder-app .finder-icon-small .finder-glyph-at {

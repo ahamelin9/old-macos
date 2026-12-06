@@ -18,13 +18,20 @@
 // the text colour and walks up through the backgrounds behind it, blending
 // see-through ones, until it reaches an opaque one. Best effort where that
 // can't be exact:
-//   - a gradient behind the text is judged by its worst colour stop;
+//   - a top-to-bottom gradient behind the text is judged by its colour level
+//     with the middle of the text; any other by its worst colour stop;
+//   - a ::before covering its element (inset 0) counts as a background, at
+//     its opacity; other pseudo-elements (a gloss over part of a gel) don't;
+//   - outlined text (-webkit-text-stroke) is judged by its outline's colour,
+//     and a lone symbol standing in for a labelled control's name (☰, ◀) as
+//     an icon, at 3:1;
 //   - text on a picture (a url() background, or an <img>/<video> laid under
 //     it) is left out and counted as "on a picture";
 //   - text positioned over something that isn't its ancestor (a badge laid
 //     over a photo) is judged against its ancestors only.
 // Disabled controls are left out (WCAG exempts them), and so is placeholder
-// text, and text that is only emoji (they draw in their own colours), and so are the title bar's close, minimize and zoom glyphs: icons on
+// text, text drawn under 10% opacity (a deliberate ghost, as the Calculator
+// banner's unlit LCD segments), and text that is only emoji (they draw in their own colours), and so are the title bar's close, minimize and zoom glyphs: icons on
 // Apple's fixed red, yellow and green, the same in both themes. It saves a screenshot of each app, and prints every failure with
 // the app, a CSS path, the text, both colours and the ratio. Live data
 // (NASA, iNaturalist, PokeAPI) loads as usual: about a dozen requests.
@@ -73,21 +80,54 @@ const SCAN = (rootExpr) => `(() => {
   };
   // The colours behind an element: a list of candidate opaque backgrounds
   // (more than one when a gradient is in the way), or 'picture'
+  // A single top-to-bottom linear gradient's colour at height y (page
+  // coordinates) of the element painting it; null for any other gradient
+  const downAt = (img, box, y) => {
+    const m = img.match(/^linear-gradient\\((?:to bottom, |180deg, )?(rgba?\\([^)]+\\)(?: [\\d.]+%)?(?:, rgba?\\([^)]+\\)(?: [\\d.]+%)?)+)\\)$/);
+    if (!m || !box.height) return null;
+    const stops = [...m[1].matchAll(/(rgba?\\([^)]+\\))(?: ([\\d.]+)%)?/g)].map(x => ({ c: parse(x[1]), at: x[2] == null ? null : x[2] / 100 }));
+    stops.forEach((st, i) => { if (st.at == null) st.at = i / (stops.length - 1); });
+    const t = Math.min(1, Math.max(0, (y - box.top) / box.height));
+    let i = 0;
+    while (i < stops.length - 2 && t > stops[i + 1].at) i++;
+    const a = stops[i], b = stops[i + 1];
+    const k = b.at > a.at ? Math.min(1, Math.max(0, (t - a.at) / (b.at - a.at))) : 0;
+    const mix = (p) => a.c[p] + (b.c[p] - a.c[p]) * k;
+    return { r: mix('r'), g: mix('g'), b: mix('b'), a: mix('a') };
+  };
   const behind = (el) => {
     // Each layer is the colours one element paints: one for a flat colour,
-    // one per stop for a gradient (each over the element's own colour)
+    // or, for a gradient, its colour level with the middle of the text when
+    // it runs top to bottom, else one per stop (each over the element's own
+    // colour). A ::before that covers its element (inset 0: NASA's gel) is a
+    // layer of its own, over the element's background
     const layers = [];
-    for (let e = el; e; e = e.parentElement) {
-      if (e.matches('.leaflet-container')) return 'picture';
-      const s = getComputedStyle(e);
+    const box = el.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const paints = (s, eBox) => {
       const bg = parse(s.backgroundColor) ?? { r: 0, g: 0, b: 0, a: 0 };
       const img = s.backgroundImage;
       let layer = bg.a > 0 ? [bg] : null;
       if (img && img !== 'none') {
         if (/url\\(/.test(img)) return 'picture';
+        const level = downAt(img, eBox, y);
         const stops = [...img.matchAll(/rgba?\\([^)]+\\)/g)].map(m => parse(m[0])).filter(Boolean);
-        if (stops.length) layer = stops.map(stop => over(stop, bg));
+        if (level) layer = [over(level, bg)];
+        else if (stops.length) layer = stops.map(stop => over(stop, bg));
       }
+      return layer;
+    };
+    for (let e = el; e; e = e.parentElement) {
+      if (e.matches('.leaflet-container')) return 'picture';
+      const eBox = e.getBoundingClientRect();
+      const before = getComputedStyle(e, '::before');
+      if (before.content !== 'none' && before.position === 'absolute' && ['top', 'right', 'bottom', 'left'].every(k => before[k] === '0px')) {
+        const layer = paints(before, eBox);
+        if (layer === 'picture') return 'picture';
+        if (layer) layers.push(layer.map(c => ({ ...c, a: c.a * Number(before.opacity) })));
+      }
+      const layer = paints(getComputedStyle(e), eBox);
+      if (layer === 'picture') return 'picture';
       if (layer) {
         layers.push(layer);
         if (layer.every(c => c.a >= 0.999)) break;
@@ -115,14 +155,20 @@ const SCAN = (rootExpr) => `(() => {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) continue;
     const s = getComputedStyle(el);
-    let fg = parse(s.color);
+    // Outlined text (Pokémon's title) reads by its outline
+    let fg = parseFloat(s.webkitTextStrokeWidth) >= 1 ? parse(s.webkitTextStrokeColor) : parse(s.color);
     if (!fg) continue;
+    // Text drawn under 10% is a deliberate ghost (an LCD's unlit segments)
+    if (fg.a * Number(s.opacity) < 0.1) continue;
     const bgs = behind(el);
     if (bgs === 'picture') { out.onPicture++; continue; }
     out.checked++;
     const size = parseFloat(s.fontSize), bold = Number(s.fontWeight) >= 700;
     const large = size >= 24 || (bold && size >= 18.66);
-    const need = large ? 3 : 4.5;
+    // A lone symbol standing in for a labelled control's name (NASA's ☰,
+    // Music's ◀) is an icon, which needs 3:1 (WCAG 1.4.11)
+    const icon = !/[\\p{L}\\p{N}]/u.test(own) && !!el.closest('[aria-label]');
+    const need = large || icon ? 3 : 4.5;
     let worst = Infinity, worstBg = null;
     for (const bg of bgs) {
       const text = fg.a < 1 ? over(fg, bg) : fg;

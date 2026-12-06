@@ -220,8 +220,10 @@
     --gradient-platinum: linear-gradient(to bottom, var(--face-97), var(--face-90));
     --gradient-platinum-hover: linear-gradient(to bottom, var(--face-90), var(--face-84));
     --gradient-platinum-pressed: linear-gradient(to bottom, var(--face-84), var(--face-77));
-    --gradient-titlebar: linear-gradient(to bottom, var(--blue-500), var(--blue-600));
-    --gradient-aqua: linear-gradient(to bottom, var(--blue-450), var(--blue-600));
+    /* White text sits on these two, so each is at least 4.5:1 against white
+       level with the text, halfway down; the Aqua one keeps its bright top */
+    --gradient-titlebar: linear-gradient(to bottom, var(--blue-500), var(--blue-700));
+    --gradient-aqua: linear-gradient(to bottom, var(--blue-450), var(--blue-800));
     /* The highlighted row in a menu (and its title in the menu bar): deep
        enough that its white text reads, and grey with Graphite */
     --gradient-highlight: linear-gradient(to bottom, var(--blue-600), var(--blue-700));

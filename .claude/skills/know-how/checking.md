@@ -221,9 +221,13 @@ row, About This Mac, Force Quit and Restart's alert (name those four
 only them), and prints each piece of text under WCAG's 4.5:1
 (3:1 for large text), with the app, a CSS path, both colours and the
 ratio. Dark is the default. About two minutes and a dozen live requests.
-It is best effort: a gradient is judged by its worst stop, text on a
-picture is left out, and so are the title bar's coloured buttons and text
-that is only emoji (they draw in their own colours). A change
+It is best effort: a top-to-bottom gradient is judged level with the
+middle of the text (any other by its worst stop), a `::before` covering its
+element counts as a background (NASA's gel), outlined text is judged by
+its outline, and a lone symbol naming a labelled button (☰, ◀) is an icon,
+at 3:1. Text on a picture is left out, and so are the title bar's coloured
+buttons, text that is only emoji (they draw in their own colours) and text
+drawn under 10% opacity (a deliberate ghost). A change
 to a colour token, or a new app, gets a run in dark (and in Graphite dark
 for anything Aqua).
 
@@ -234,20 +238,9 @@ HOME Menu ("HOME Menu"). The Mac's menu bar, Dock and Apple menu aren't
 there to scan. A change to the Wii's tokens or its chrome gets a run in
 light and dark.
 
-Left over under the Wii on 2026-12-06: the same as the Mac's (Pokémon's
-type colours, white on Aqua, NASA's ☰, Terminal's `$`, Finder's @ glyph,
-Field Guide's ×), plus two the scan can't judge: the Planes banner's
-caption, which it measures against the top of the sky though the words sit
-on its pale bottom, and the Calculator banner's unlit LCD segments, which
-are meant to be faint.
-
-Left over on 2026-11-15, the same in light and dark: white text on
-Pokémon's type colours (the games' own), and white text on Aqua buttons
-(Force Quit's and Restart's too), judged against the gradient's pale top
-though the text sits on the deeper middle. The menu's highlighted row
-passes: it has its own deeper gradient (`--gradient-highlight`). Light alone also has white window titles on the title bar's
-pale top, Pokémon's yellow title, NASA's ☰ and Terminal's `$`. Rerun the
-scan for the current list rather than trusting this one.
+Nothing was left over on 2026-12-06, on the Mac or the Wii, in light or
+dark (`design` skill, `decisions.md`, 14). Rerun the scan rather than
+trusting this.
 
 ## Planes says the plane data isn't answering, in dev only
 

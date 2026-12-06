@@ -64,3 +64,12 @@ what was chosen, when, and why, so it isn't argued again.
     the blue ramp, the platinum gradients) plus its own chrome, so every
     app turns with no change of its own, and dark mode and Graphite still
     work on top ([`os-themes.md`](os-themes.md)).
+14. **White text on blue passes where it sits** (Alex, 2026-12-06). Text on
+    a gradient is read level with its middle, so a gradient that carries
+    white text is at least 4.5:1 halfway down: `--gradient-aqua` runs
+    `--blue-450` to `--blue-800`, keeping Aqua's bright top with a deeper
+    bottom, and `--gradient-titlebar` `--blue-500` to `--blue-700`. The Wii
+    starts its gradients deeper for its lighter ramp (`os-themes.md`).
+    Pokémon's paler type colours take dark text (only fighting, poison,
+    ghost, dragon and dark keep white), and its title has the logo's blue
+    outline all the way round.

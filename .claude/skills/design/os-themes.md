@@ -52,9 +52,10 @@ and dark mode works on top for free.
 
 **White text on the ramp**: keep `--blue-600` and deeper at 4.5:1 or better
 against white, as the Mac's are; buttons, menus' highlighted rows and title
-bars put white text there. A light ramp like the Wii's also needs its
-gradients started deeper: the Wii's `--gradient-aqua` runs 500 to 700 and
-its `--gradient-titlebar` 600 to 700, where the Mac's start at 450 and 500.
+bars put white text there. The gradients that carry white text must reach
+4.5:1 halfway down, where the text sits (`decisions.md`, 14): the Mac's
+`--gradient-aqua` runs 450 to 800 and its `--gradient-titlebar` 500 to
+700; the Wii's lighter ramp needs 500 to 900 and 600 to 700.
 
 ### Its font
 

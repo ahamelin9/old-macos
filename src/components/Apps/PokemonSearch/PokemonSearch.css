@@ -51,7 +51,9 @@
   --pokemon-type-dark: #705848;
   --pokemon-type-steel: #b8b8d0;
   --pokemon-type-fairy: #ee99ac;
-  /* Dark text on the pale type colours, the same in both themes */
+  /* Dark text on the paler type colours, the same in both themes: every
+     type white text doesn't reach 4.5:1 on (only fighting, poison, ghost,
+     dragon and dark keep white) */
   --pokemon-type-ink: var(--grey-13);
   --pokemon-type-ink-soft: var(--grey-20);
 
@@ -77,6 +79,9 @@
   text-align: center;
   color: var(--pokemon-yellow);
   text-shadow: 2px 2px 3px var(--black-a70), -1px -1px 0 var(--pokemon-blue);
+  /* The logo's blue outline, all the way round, so the yellow reads on white */
+  -webkit-text-stroke: 2px var(--pokemon-blue);
+  paint-order: stroke fill;
   font-size: var(--text-3xl);
   margin-bottom: 0.75rem;
 }
@@ -1050,8 +1055,9 @@
   transform: translateY(-1px);
 }
 
+/* A dark chip, so its white text reads on every type's colour */
 .pokemon-container .multiplier-tag {
-  background: var(--black-a30);
+  background: var(--black-a50);
   color: var(--color-text-on-accent);
   padding: 1px 4px;
   border-radius: var(--radius-lg);
@@ -1065,7 +1071,7 @@
 }
 
 .pokemon-container .multiplier-tag.tag-2x {
-  background: var(--black-a40);
+  background: var(--black-a70);
 }
 
 .pokemon-container .multiplier-tag.tag-0x {
@@ -1217,19 +1223,19 @@
    Type Colors (last, so they win over the badge rules above)
    ========================================================= */
 
-.pokemon-container .type-normal { background: var(--pokemon-type-normal); }
-.pokemon-container .type-fire { background: var(--pokemon-type-fire); }
-.pokemon-container .type-water { background: var(--pokemon-type-water); }
+.pokemon-container .type-normal { background: var(--pokemon-type-normal); color: var(--pokemon-type-ink); }
+.pokemon-container .type-fire { background: var(--pokemon-type-fire); color: var(--pokemon-type-ink); }
+.pokemon-container .type-water { background: var(--pokemon-type-water); color: var(--pokemon-type-ink); }
 .pokemon-container .type-electric { background: var(--pokemon-type-electric); color: var(--pokemon-type-ink-soft); }
-.pokemon-container .type-grass { background: var(--pokemon-type-grass); }
+.pokemon-container .type-grass { background: var(--pokemon-type-grass); color: var(--pokemon-type-ink); }
 .pokemon-container .type-ice { background: var(--pokemon-type-ice); color: var(--pokemon-type-ink); }
 .pokemon-container .type-fighting { background: var(--pokemon-type-fighting); }
 .pokemon-container .type-poison { background: var(--pokemon-type-poison); }
 .pokemon-container .type-ground { background: var(--pokemon-type-ground); color: var(--pokemon-type-ink); }
-.pokemon-container .type-flying { background: var(--pokemon-type-flying); }
-.pokemon-container .type-psychic { background: var(--pokemon-type-psychic); }
-.pokemon-container .type-bug { background: var(--pokemon-type-bug); }
-.pokemon-container .type-rock { background: var(--pokemon-type-rock); }
+.pokemon-container .type-flying { background: var(--pokemon-type-flying); color: var(--pokemon-type-ink); }
+.pokemon-container .type-psychic { background: var(--pokemon-type-psychic); color: var(--pokemon-type-ink); }
+.pokemon-container .type-bug { background: var(--pokemon-type-bug); color: var(--pokemon-type-ink); }
+.pokemon-container .type-rock { background: var(--pokemon-type-rock); color: var(--pokemon-type-ink); }
 .pokemon-container .type-ghost { background: var(--pokemon-type-ghost); }
 .pokemon-container .type-dragon { background: var(--pokemon-type-dragon); }
 .pokemon-container .type-dark { background: var(--pokemon-type-dark); }

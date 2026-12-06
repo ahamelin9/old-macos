@@ -278,9 +278,6 @@ when it gets in the way.
   2026-11-16), and nothing else opens it on a phone.
 - Skeleton loaders are in Planes only so far; Alex wants them in every app
   (the `design` skill, **Show a skeleton while something loads**).
-- Some text is under WCAG's contrast bar, the same under the Wii: the list
-  is in know-how, `checking.md`, **Is any text too faint to read?** Dark
-  text on Pokémon's paler types would fix theirs (an idea, 2026-11-15).
 - At Larger text, Dock labels are cut short ("Nasa N…"), and Pokémon's
   18-column type chart loses Dark, Steel and Fairy in the 400px window
   (it already loses Steel and Fairy at Medium). A container query giving

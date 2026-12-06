@@ -159,7 +159,8 @@ try {
   await choose(t, 'Graphite');
   t.check('Graphite sets data-highlight', (await attrs(t))['data-highlight'] === 'graphite');
   const title = await style(t, '.window-header', 'backgroundImage');
-  t.check('Graphite turns the title bar grey', /rgb\(130, 140, 154\).*rgb\(100, 110, 124\)/.test(title), title);
+  // --gradient-titlebar runs --blue-500 to --blue-700: Graphite's greys of them
+  t.check('Graphite turns the title bar grey', /rgb\(130, 140, 154\).*rgb\(86, 96, 109\)/.test(title), title);
   t.check('Graphite turns the window buttons grey', (await style(t, '.window.window-active .window-close', 'backgroundColor')) === 'rgb(148, 157, 171)');
   t.check('Graphite turns a chosen radio button grey', /rgb\(153, 162, 175\)/.test(await t.ev(`getComputedStyle(${PREFS}.querySelector('.preferences-radio:checked')).backgroundImage`)));
   await t.shot('03-appearance-larger-graphite.png', '[data-shot="1"]');

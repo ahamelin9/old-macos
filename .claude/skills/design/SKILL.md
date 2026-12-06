@@ -277,4 +277,5 @@ Send Alex the pairs that changed on purpose.
 Their own file, [`decisions.md`](decisions.md): plain custom properties,
 snapping to the nearest token, cascade layers, apps' identities, Lucida
 Grande, the Aqua gel and gems, the text scale, Graphite, dark mode written
-twice, tones and faces, and the menus. Add a decision there, numbered.
+twice, tones and faces, the menus, OS themes, and white text on blue.
+Add a decision there, numbered.

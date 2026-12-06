@@ -42,10 +42,9 @@
     --gradient-platinum-hover: linear-gradient(to bottom, var(--face-97), var(--face-90));
     --gradient-platinum-pressed: linear-gradient(to bottom, var(--face-90), var(--face-84));
 
-    /* Its blue fills deep enough for white text: the light top of the
-       Mac's gradients would leave it at 2:1 on this ramp. A title bar's
-       (Field Guide's map header) passes; Aqua's middle is the Mac's 4:1 */
-    --gradient-aqua: linear-gradient(to bottom, var(--blue-500), var(--blue-700));
+    /* Its blue fills deep enough for white text, 4.5:1 or better halfway
+       down, as the Mac's are: this ramp's light steps need deeper ends */
+    --gradient-aqua: linear-gradient(to bottom, var(--blue-500), var(--blue-900));
     --gradient-titlebar: linear-gradient(to bottom, var(--blue-600), var(--blue-700));
 
     /* Whiter bars and the page behind everything */

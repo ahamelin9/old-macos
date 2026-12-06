@@ -172,7 +172,7 @@
   background: none;
   border: none;
   font-size: var(--text-base);
-  color: var(--color-text-muted);
+  color: var(--color-text);
   cursor: var(--cursor-pointer);
   padding: 0 3px;
 }
