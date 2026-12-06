@@ -191,7 +191,7 @@ node .claude/skills/know-how/app-check.mjs http://127.0.0.1:5199 <outDir>
   windows with real mouse events. It checks each keeps its place, comes to
   the front when clicked, and fits on a 390px phone. Run it after touching
   `Window`, `Desktop`, `Dock` or the window context, with
-  `minimize-check.mjs` ([feature-checks.md](feature-checks.md)).
+  `minimize-check.mjs` ([shell-checks.md](shell-checks.md)).
 - `app-check.mjs` checks:
   - Camera, with a fake webcam: picture, Save, Retake, and off on close;
   - Safari's snippets, and its messages when Brave refuses, from canned
@@ -201,9 +201,10 @@ node .claude/skills/know-how/app-check.mjs http://127.0.0.1:5199 <outDir>
   - Music's volume slider.
 - For a CSS change, use `style-diff.mjs`
   ([maps-and-layout.md](maps-and-layout.md#every-button-on-the-site-changed-when-one-apps-css-changed)).
-- For one feature's own check (NASA News's sidebar, Pokémon's forms, System
-  Preferences, dark mode, the Apple menu, minimize), see
-  [feature-checks.md](feature-checks.md).
+- For one app's own check (NASA News's sidebar, Finder, Pokémon's forms,
+  Planes), see [feature-checks.md](feature-checks.md); for the shell's
+  (System Preferences, dark mode, the Apple menu, minimize, the Wii theme),
+  [shell-checks.md](shell-checks.md).
 
 ## Is any text too faint to read?
 
@@ -225,6 +226,20 @@ picture is left out, and so are the title bar's coloured buttons and text
 that is only emoji (they draw in their own colours). A change
 to a colour token, or a new app, gets a run in dark (and in Graphite dark
 for anything Aqua).
+
+`--settings '{"os":"wii"}'` scans the Wii instead (2026-12-06): the Wii
+Menu, a channel's screen ("Channel screen"), every channel and System
+Preferences full screen (each pane it shows), the channel bar and the
+HOME Menu ("HOME Menu"). The Mac's menu bar, Dock and Apple menu aren't
+there to scan. A change to the Wii's tokens or its chrome gets a run in
+light and dark.
+
+Left over under the Wii on 2026-12-06: the same as the Mac's (Pokémon's
+type colours, white on Aqua, NASA's ☰, Terminal's `$`, Finder's @ glyph,
+Field Guide's ×), plus two the scan can't judge: the Planes banner's
+caption, which it measures against the top of the sky though the words sit
+on its pale bottom, and the Calculator banner's unlit LCD segments, which
+are meant to be faint.
 
 Left over on 2026-11-15, the same in light and dark: white text on
 Pokémon's type colours (the games' own), and white text on Aqua buttons

@@ -39,7 +39,7 @@ Each row:
 | Restart… | `RestartAlert` asks "Are you sure you want to restart your computer now?" (Cancel focused; Escape cancels); Restart fades to black, then `location.reload()` |
 
 `know-how/apple-menu-check.mjs` proves all of this in a real browser
-(know-how, `feature-checks.md`, **Does the Apple menu still work?**).
+(know-how, `shell-checks.md`, **Does the Apple menu still work?**).
 
 ## Files
 

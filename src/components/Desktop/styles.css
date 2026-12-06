@@ -63,7 +63,7 @@
   border-radius: 0;
   box-shadow: none;
   text-shadow: none;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .mac-menu-bar .mac-menu-bar-apple:hover,
@@ -100,7 +100,7 @@
 
 .mac-menu-bar .menu-item {
   margin-right: 15px;
-  cursor: default;
+  cursor: var(--cursor-default);
   padding: 2px 5px;
   border-radius: var(--radius-sm);
 }
@@ -112,7 +112,7 @@
 .mac-menu-bar .menu-item-spotify {
   color: var(--mac-menu-bar-spotify);
   font-weight: bold;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   /* Grey, as it always showed: the whole bar used to be greyed, and now
      only the apple and this are, so the Apple menu's Aqua stays blue */
   filter: grayscale(100%);

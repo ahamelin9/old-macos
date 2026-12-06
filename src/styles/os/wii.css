@@ -1,0 +1,103 @@
+/*
+ * The Wii theme's tokens: the values the whole site takes on while it
+ * dresses up as a 2006 Wii (the `os` setting, data-os="wii" on <html>). Every
+ * app builds from tokens, so every app follows with no change of its own:
+ * rounded type, rounder corners, white glossy buttons, and the --blue-*
+ * ramp turned the console's light blue, which carries selection, Aqua
+ * buttons, progress bars and highlighted rows with it.
+ *
+ * One file per OS theme, in the tokens layer, loaded after tokens.css
+ * (main.tsx). Only custom properties, only under :root[data-os="<id>"];
+ * the design check holds every file here to that. It leaves the tones,
+ * shadows and roles that dark mode changes alone, so dark mode works on top
+ * of it unchanged. How it fits: the design skill, os-themes.md.
+ */
+
+/* Its font, M PLUS Rounded 1c (OFL-1.1, from @fontsource), served with the
+   site: Latin and Latin Extended, regular and bold. A browser fetches a
+   face only when text uses it, so only the Wii ever downloads these. */
+@import '@fontsource/m-plus-rounded-1c/latin-400.css';
+@import '@fontsource/m-plus-rounded-1c/latin-700.css';
+@import '@fontsource/m-plus-rounded-1c/latin-ext-400.css';
+@import '@fontsource/m-plus-rounded-1c/latin-ext-700.css';
+
+@layer tokens {
+  :root[data-os="wii"] {
+    /* Rounded type close to the console's own (Rodin NTLG, not free): M PLUS
+       Rounded 1c, imported above, then a system rounded face while it loads */
+    --font-system: 'M PLUS Rounded 1c', ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Nunito', 'Segoe UI', sans-serif;
+    --font-body: 'M PLUS Rounded 1c', ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Nunito', 'Segoe UI', sans-serif;
+
+    /* Softer, rounder corners */
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+
+    /* White, glossy controls in place of platinum, built from faces so dark
+       mode still lights them from above */
+    --gradient-platinum: linear-gradient(to bottom, var(--face-97), var(--face-94));
+    --gradient-platinum-hover: linear-gradient(to bottom, var(--face-97), var(--face-90));
+    --gradient-platinum-pressed: linear-gradient(to bottom, var(--face-90), var(--face-84));
+
+    /* Its blue fills deep enough for white text: the light top of the
+       Mac's gradients would leave it at 2:1 on this ramp. A title bar's
+       (Field Guide's map header) passes; Aqua's middle is the Mac's 4:1 */
+    --gradient-aqua: linear-gradient(to bottom, var(--blue-500), var(--blue-700));
+    --gradient-titlebar: linear-gradient(to bottom, var(--blue-600), var(--blue-700));
+
+    /* Whiter bars and the page behind everything */
+    --color-chrome: var(--tone-97);
+    --color-desktop: var(--tone-94);
+
+    /* Its controls, like the Wii Menu's own: buttons as white pills that
+       glow blue under the pointer; the main action as the Start pill, white
+       with blue text and a blue rim; rounder fields that glow while typed
+       in; thin light-blue scroll bars. Built from faces, roles and the ramp,
+       so dark mode and Graphite still reach them */
+    --radius-button: var(--radius-pill);
+    --shadow-button-hover: 0 0 0 3px color-mix(in srgb, var(--blue-400) 45%, transparent), var(--shadow-button);
+    --gradient-button-primary: var(--gradient-platinum);
+    --gradient-button-primary-pressed: var(--gradient-platinum-pressed);
+    --color-button-primary-text: var(--color-accent-text);
+    --color-button-primary-edge: var(--blue-500);
+    --shadow-button-primary-text: none;
+    --radius-field: var(--radius-lg);
+    --shadow-field-focus: var(--shadow-inset), 0 0 0 4px color-mix(in srgb, var(--blue-400) 35%, transparent);
+    --scrollbar-color: var(--blue-300) transparent;
+    --scrollbar-width: thin;
+
+    /* The Wii Remote's hand, everywhere a pointer shows: original drawings
+       in public/, with player one's "1"; the system's own if they fail */
+    --cursor-default: url('/wii-hand.svg') 11 1, default;
+    --cursor-pointer: url('/wii-hand.svg') 11 1, pointer;
+    --cursor-grab: url('/wii-hand-open.svg') 15 16, grab;
+    --cursor-grabbing: url('/wii-hand-grab.svg') 15 17, grabbing;
+
+    /* How far up from the bottom of the screen an app's full-screen frame
+       stops: the channel bar with the HOME button (Window/styles.css) */
+    --os-frame-bottom: 52px;
+  }
+
+  /* The console's light blue, as a ramp of the same lightness as the Aqua
+     one. Graphite still turns everything grey in this theme: its ramp wins
+     where Wii's steps aside. 600 and deeper keep white text at 4.5:1 or
+     better (600 is 5:1). */
+  :root[data-os="wii"]:not([data-highlight="graphite"]) {
+    --blue-50: #effaff;
+    --blue-100: #d7f2fd;
+    --blue-150: #c4ecfb;
+    --blue-200: #a9e3f9;
+    --blue-300: #80d4f4;
+    --blue-350: #5fc9f1;
+    --blue-400: #45c1ef;
+    --blue-450: #34beed;
+    --blue-500: #18a6d9;
+    --blue-600: #0a76a5;
+    --blue-700: #086d98;
+    --blue-800: #065a7e;
+    --blue-900: #04435e;
+  }
+}

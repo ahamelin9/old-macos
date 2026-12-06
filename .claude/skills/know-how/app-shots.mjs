@@ -10,7 +10,8 @@
 // --settings saves System Preferences' choices before the page loads, e.g.
 // --settings '{"textSize":"larger"}', '{"highlight":"graphite"}' or
 // '{"theme":"dark"}' (the keys and values are CHOICES in
-// src/contexts/settings.ts).
+// src/contexts/settings.ts). '{"os":"wii"}' shoots the Wii: each channel
+// opened from its tile and Start, full screen.
 // --scheme says whether the computer is in light or dark mode (what System
 // follows). It is light unless you say dark, so a run doesn't depend on
 // the Mac it runs on.
@@ -18,7 +19,9 @@
 // Per app it saves laptop-<app>-small.png (the 400x300 window it opens in),
 // laptop-<app>-max.png (maximized), and, for the five apps the phone dock
 // shows, phone-<app>.png and phone-<app>-max.png. Plus laptop-desktop.png
-// and phone-desktop.png.
+// and phone-desktop.png. Under the Wii, where every app is full screen, it
+// saves laptop-<app>.png and phone-<app>.png for every channel and System
+// Preferences, and the desktop shots are the Wii Menu.
 // Math.random is seeded, so window spots and Field Guide's random picks
 // repeat; animations are off and the clock is hidden. Live data (NASA's
 // picture of the day, iNaturalist) can still change between runs, so take
@@ -72,7 +75,7 @@ const SEEDED_RANDOM = `(() => {
   };
 })();`;
 const STEADY = `const st = document.createElement('style');
-  st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } .menu-status { visibility: hidden !important; }';
+  st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } .menu-status, .wii-clock { visibility: hidden !important; }';
   document.head.appendChild(st);`;
 
 // Wait until the window's content has settled: no "Loading" text and images done
@@ -96,22 +99,29 @@ const frontWindow = `[...document.querySelectorAll('.window')].sort((a, b) => (+
 const shoot = async (appUrl, outDir, only) => {
   mkdirSync(outDir, { recursive: true });
   for (const [device, width, height] of [['laptop', 1400, 900], ['phone', 390, 844]]) {
-    const t = await launch(appUrl, outDir, { width, height });
+    // Shots are this tool's whole point, so it takes them without CHECK_SHOTS=1
+    const page = await launch(appUrl, outDir, { width, height });
+    const t = { ...page, shot: (name, selector) => page.shot(name, selector, { force: true }) };
     try {
       await t.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: SCHEME }] });
       await t.s('Page.addScriptToEvaluateOnNewDocument', { source: SEEDED_RANDOM + SAVE_SETTINGS });
       await t.s('Page.reload');
-      await t.waitFor(`document.querySelectorAll('.dock-item').length > 0`, 'the dock');
+      await t.waitFor(`document.querySelector('.dock-item, .wii-tile')`, 'the desktop');
       await t.ev(STEADY);
       await sleep(800);
       await t.shot(`${device}-desktop.png`);
-      const apps = await t.ev(`[...document.querySelectorAll('.dock-item:not(.minimized-window) .dock-label')].map(l => l.textContent.trim())`);
-      for (const app of apps) {
+      const wii = await t.isWii();
+      for (const app of await t.appNames()) {
         if (only.length && !only.includes(app)) continue;
         await t.openApp(app);
         // Mark the front window, so the shot is of it alone
         await t.ev(`(() => { document.querySelectorAll('[data-shot]').forEach(e => delete e.dataset.shot); ${frontWindow}.dataset.shot = '1'; })()`);
         await settle(t);
+        if (wii) {
+          await t.shot(`${device}-${slug(app)}.png`);
+          await t.closeApps();
+          continue;
+        }
         if (device === 'laptop') {
           await t.shot(`laptop-${slug(app)}-small.png`, '[data-shot="1"]');
           await t.ev(`${frontWindow}.querySelector('.window-maximize').click()`);
@@ -123,8 +133,7 @@ const shoot = async (appUrl, outDir, only) => {
           await settle(t);
           await t.shot(`phone-${slug(app)}-max.png`);
         }
-        await t.ev(`[...document.querySelectorAll('.window-close')].forEach(b => b.click())`);
-        await sleep(300);
+        await t.closeApps();
       }
     } finally {
       t.close();

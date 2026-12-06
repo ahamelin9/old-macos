@@ -69,10 +69,11 @@ const SITE: AppNode = {
   name: 'macOS 1999',
   summary: 'This desktop: a late-90s Mac in the browser',
   about:
-    'The desktop every other project runs in. Windows drag, resize, zoom and minimize into the Dock with a Scale effect; the Dock magnifies; the Apple menu has About This Mac, Force Quit, Sleep and Restart; and System Preferences changes the wallpaper, text size, highlight colour and light or dark mode.',
+    'The desktop every other project runs in. Windows drag, resize, zoom and minimize into the Dock with a Scale effect; the Dock magnifies; the Apple menu has About This Mac, Force Quit, Sleep and Restart; and System Preferences changes the wallpaper, text size, highlight colour and light or dark mode. A Themes pane turns the whole site into a Wii instead: every app becomes a channel on the Wii Menu and opens full screen, with a HOME button to come back.',
   built: [
     'React 19, TypeScript and Vite, with one shared set of design tokens, so every app looks like the same Mac in light and dark',
     'A small window manager of its own: every app opens in a 400×300 window and lays itself out from the window, not the screen, so each works at phone width too',
+    'Each theme is its own shell and set of tokens round the same windows, so switching between the Mac and the Wii keeps every app open just as it was',
     'Hosted on Cloudflare Pages, with Pages Functions for the parts that need a server (the Spotify login, the planes data)',
     'A browser check for each app, run by one npm run check'
   ],
@@ -161,9 +162,9 @@ const PROJECTS: AppNode[] = [
     kind: 'app',
     app: 'preferences',
     name: 'System Preferences',
-    summary: 'Wallpaper, light or dark, text size and the Dock',
+    summary: 'Themes, wallpaper, light or dark, text size and the Dock',
     about:
-      'Change the whole desktop: seven wallpapers or your own picture, light, dark or follow the computer, four text sizes, Blue or Graphite, the Dock\'s size and magnification, and the clock.',
+      'Change the whole site: a 1999 Mac or a 2006 Wii, seven wallpapers or your own picture, light, dark or follow the computer, four text sizes, Blue or Graphite, the Dock\'s size and magnification, and the clock.',
     built: [
       'Every setting reaches every app through CSS custom properties, so no app reads a setting itself',
       'A small script in the page sets them before the first paint, so a returning visitor never sees the default flash first',

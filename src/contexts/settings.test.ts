@@ -14,6 +14,7 @@ import {
   validateSettings,
   type Settings
 } from './settings';
+import { SYSTEMS } from '../components/OS/systems';
 
 /** A localStorage stand-in, put on a fake window */
 const fakeStorage = (items: Record<string, string> = {}) => {
@@ -39,6 +40,7 @@ afterEach(() => {
 });
 
 const CHANGED: Settings = {
+  os: 'wii',
   wallpaper: 'pinstripe',
   theme: 'dark',
   textSize: 'larger',
@@ -52,6 +54,7 @@ const CHANGED: Settings = {
 describe('defaults', () => {
   it('match the site as it was before System Preferences', () => {
     expect(DEFAULTS).toEqual({
+      os: 'mac',
       wallpaper: 'photo',
       theme: 'system',
       textSize: 'medium',
@@ -123,7 +126,7 @@ describe('theme (dark mode)', () => {
 
   it('gives an older save, from before dark mode, System and keeps the rest', () => {
     const before = { wallpaper: 'aqua', textSize: 'larger', highlight: 'graphite', dockSize: 'small', dockMagnify: false, clock: '24', clockSeconds: true };
-    expect(parseSettings(JSON.stringify(before))).toEqual({ ...before, theme: 'system' });
+    expect(parseSettings(JSON.stringify(before))).toEqual({ ...before, theme: 'system', os: 'mac' });
   });
 
   it('turns an unknown theme into System, alone', () => {
@@ -136,6 +139,31 @@ describe('theme (dark mode)', () => {
     const root = fakeRoot();
     applySettings({ ...DEFAULTS, theme: 'light' }, root);
     expect(root.attributes['data-theme']).toBe('light');
+  });
+});
+
+describe('os (the OS theme)', () => {
+  it('offers every theme in systems.ts, and Mac OS is the default', () => {
+    expect(CHOICES.os).toEqual(SYSTEMS.map(s => s.id));
+    expect(CHOICES.os).toContain('wii');
+    expect(DEFAULTS.os).toBe('mac');
+  });
+
+  it('gives an older save, from before the themes, Mac OS and keeps the rest', () => {
+    const before = { wallpaper: 'aqua', theme: 'dark', textSize: 'larger', highlight: 'graphite', dockSize: 'small', dockMagnify: false, clock: '24', clockSeconds: true };
+    expect(parseSettings(JSON.stringify(before))).toEqual({ ...before, os: 'mac' });
+  });
+
+  it('turns an unknown theme into Mac OS, alone', () => {
+    for (const os of ['Wii', 'windows98', '', 0, null, ['wii']]) {
+      expect(parseSettings(JSON.stringify({ os, textSize: 'large' }))).toEqual({ ...DEFAULTS, textSize: 'large' });
+    }
+  });
+
+  it('goes on <html> as data-os', () => {
+    const root = fakeRoot();
+    applySettings({ ...DEFAULTS, os: 'wii' }, root);
+    expect(root.attributes['data-os']).toBe('wii');
   });
 });
 
@@ -214,6 +242,7 @@ describe('applySettings', () => {
     const root = fakeRoot();
     applySettings(CHANGED, root);
     expect(root.attributes).toEqual({
+      'data-os': 'wii',
       'data-wallpaper': 'pinstripe',
       'data-theme': 'dark',
       'data-text-size': 'larger',

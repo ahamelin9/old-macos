@@ -1,0 +1,62 @@
+/* The Wii's picture in the Themes pane (WiiPicture.tsx) */
+.wii-picture {
+  --wii-picture-page: #f3f4f6;
+  --wii-picture-line: rgba(0, 0, 0, 0.04);
+  --wii-picture-tile: #ffffff;
+  --wii-picture-ring: #c3c9cf;
+  --wii-picture-blue: #34beed;
+  --wii-picture-bar: linear-gradient(#ffffff, #dfe2e6);
+
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, var(--wii-picture-line) 2px 3px),
+    var(--wii-picture-page);
+}
+
+.wii-picture-tiles {
+  position: absolute;
+  inset: 9% 9% 30%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6%;
+}
+
+.wii-picture-tile {
+  border: 1px solid var(--wii-picture-ring);
+  border-radius: var(--radius-xs);
+  background: var(--wii-picture-tile);
+}
+
+.wii-picture-tile:first-child {
+  border-color: var(--wii-picture-blue);
+  box-shadow: 0 0 3px var(--wii-picture-blue);
+}
+
+.wii-picture-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  border-top: 1px solid var(--wii-picture-ring);
+  background: var(--wii-picture-bar);
+}
+
+.wii-picture-bar::before,
+.wii-picture-bar::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  width: 14%;
+  aspect-ratio: 1;
+  border: 1px solid var(--wii-picture-ring);
+  border-radius: var(--radius-round);
+  background: var(--wii-picture-tile);
+}
+
+.wii-picture-bar::before {
+  left: 5%;
+}
+
+.wii-picture-bar::after {
+  right: 5%;
+}

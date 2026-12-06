@@ -2,13 +2,15 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 // Context
 import { useSettings } from '../../../contexts/useSettings';
+import { systemInfo } from '../../OS/systems';
 // Panes
-import { AppearancePane, DateTimePane, DesktopPane, DockPane } from './panes';
+import { AppearancePane, DateTimePane, DesktopPane, DockPane, ThemesPane } from './panes';
 // Styling
 import './Preferences.css';
 
 /** The panes, in the order the Show All grid lists them, by group as in Mac OS X */
 const PANES = [
+  { id: 'themes', name: 'Themes', group: 'Personal', Pane: ThemesPane },
   { id: 'desktop', name: 'Desktop', group: 'Personal', Pane: DesktopPane },
   { id: 'appearance', name: 'Appearance', group: 'Personal', Pane: AppearancePane },
   { id: 'dock', name: 'Dock', group: 'Personal', Pane: DockPane },
@@ -17,7 +19,6 @@ const PANES = [
 
 type PaneId = (typeof PANES)[number]['id'];
 
-const GROUPS = [...new Set(PANES.map(p => p.group))];
 
 interface PreferencesProps {
   /** Open at this pane ('dock' for the Apple menu's Dock Preferences…); Show All when missing or unknown */
@@ -26,7 +27,11 @@ interface PreferencesProps {
   request?: number;
 }
 
-const paneFor = (id: string | undefined): PaneId | null => PANES.find(p => p.id === id)?.id ?? null;
+/** The panes that do something under the chosen OS theme (the Wii has no desktop picture or Dock) */
+const panesFor = (hidden: readonly string[]) => PANES.filter(p => !hidden.includes(p.id));
+
+const paneFor = (panes: typeof PANES[number][], id: string | undefined): PaneId | null =>
+  panes.find(p => p.id === id)?.id ?? null;
 
 /**
  * System Preferences, in the Mac OS X style: a grid of panes with icons;
@@ -34,17 +39,20 @@ const paneFor = (id: string | undefined): PaneId | null => PANES.find(p => p.id 
  * once and is saved in this browser (SettingsContext).
  */
 const Preferences: React.FC<PreferencesProps> = ({ pane: requestedPane, request }) => {
-  const { settingsSaved } = useSettings();
-  const [paneId, setPaneId] = useState<PaneId | null>(() => paneFor(requestedPane));
+  const { settings, settingsSaved } = useSettings();
+  const panes = panesFor(systemInfo(settings.os).hidesPanes);
+  const groups = [...new Set(panes.map(p => p.group))];
+  const [paneId, setPaneId] = useState<PaneId | null>(() => paneFor(panes, requestedPane));
   const [confirming, setConfirming] = useState(false);
   // A new request while open (showApp) switches to its pane, as React's docs
   // advise for state that follows a prop: during render, not in an effect
   const [seenRequest, setSeenRequest] = useState(request);
   if (request !== seenRequest) {
     setSeenRequest(request);
-    if (paneFor(requestedPane)) setPaneId(paneFor(requestedPane));
+    if (paneFor(panes, requestedPane)) setPaneId(paneFor(panes, requestedPane));
   }
-  const pane = PANES.find(p => p.id === paneId);
+  // A pane the theme leaves out shows as Show All
+  const pane = panes.find(p => p.id === paneId);
 
   return (
     <div className="preferences-app">
@@ -60,11 +68,11 @@ const Preferences: React.FC<PreferencesProps> = ({ pane: requestedPane, request 
           <pane.Pane />
         ) : (
           <div className="preferences-grid">
-            {GROUPS.map(group => (
+            {groups.map(group => (
               <section className="preferences-group" key={group}>
                 <h3 className="preferences-group-name">{group}</h3>
                 <div className="preferences-group-panes">
-                  {PANES.filter(p => p.group === group).map(p => (
+                  {panes.filter(p => p.group === group).map(p => (
                     <button key={p.id} className="preferences-pane-button" onClick={() => setPaneId(p.id)}>
                       <span className={`preferences-icon preferences-icon-${p.id}`} aria-hidden="true" />
                       <span className="preferences-pane-name">{p.name}</span>
@@ -111,8 +119,8 @@ const RestoreSheet: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       >
         <p id={`${id}-title`} className="preferences-sheet-title">Restore every setting to its default?</p>
         <p id={`${id}-text`} className="preferences-sheet-text">
-          The desktop picture, text size, highlight colour, Dock and clock go back to how they started,
-          and your own picture is removed from this browser.
+          The theme, desktop picture, text size, highlight colour, Dock and clock go back to how they
+          started, and your own picture is removed from this browser.
         </p>
         <div className="preferences-sheet-buttons">
           <button ref={cancel} onClick={onDone}>Cancel</button>

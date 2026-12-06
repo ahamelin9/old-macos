@@ -230,7 +230,7 @@
   font-size: var(--text-xs);
   color: var(--planes-credit-ink);
   background: var(--white-a92);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .planes-kind + .planes-kind {
@@ -267,7 +267,7 @@
 .planes-app .planes-marker {
   background: none;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 /* The marker is as big as its kind of plane (shapes.ts); the drawing fills it */
@@ -313,6 +313,22 @@
 
 .planes-app .leaflet-control-attribution a {
   color: var(--planes-credit-link);
+}
+
+/* Leaflet's own pointers, through the tokens, so an OS theme's hands show
+   on the map too (the design skill, os-themes.md) */
+.planes-app .leaflet-interactive {
+  cursor: var(--cursor-pointer);
+}
+
+.planes-app .leaflet-grab {
+  cursor: var(--cursor-grab);
+}
+
+.planes-app .leaflet-dragging .leaflet-grab,
+.planes-app .leaflet-dragging .leaflet-grab .leaflet-interactive,
+.planes-app .leaflet-dragging .leaflet-marker-draggable {
+  cursor: var(--cursor-grabbing);
 }
 
 /* The chosen plane. In a narrow window it lies over the top of the map,

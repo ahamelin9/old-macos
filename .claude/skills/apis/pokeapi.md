@@ -23,6 +23,8 @@ first time; clicking Mega Dragonite then costs one, `pokemon/dragonite-mega`.
 
 Sprites are files on GitHub, not API calls:
 `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png`
+(the Wii's Pokémon channel banner shows one random sprite per page load
+this way, with no API call: `OS/Wii/banners/live.ts`)
 (and `…/items/{name}.png` for evolution items). A form's id works too
 (10281 is Mega Dragonite).
 

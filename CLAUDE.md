@@ -3,7 +3,8 @@
 Alex's personal site, built to look like a late-90s Mac desktop. It has a menu
 bar, windows you can drag and resize, and a dock of small apps: Field Guide,
 Pokémon, NASA, Music (Spotify), Planes (live aircraft), Safari search, Finder
-(about me) and a few toys. It's built with React 19, TypeScript and Vite, and deployed on Cloudflare
+(about me) and a few toys. System Preferences' Themes pane can turn the whole
+site into a 2006 Wii instead, with every app a channel. It's built with React 19, TypeScript and Vite, and deployed on Cloudflare
 Pages (project `old-macos`). Cloudflare Pages Functions handle the Spotify
 login and pass Planes' data through. The repo is `github.com/ahamelin9/old-macos`. Every session reads this
 file first.
@@ -19,9 +20,11 @@ file first.
 | Finder (the "about me"): the pretend disk, each project's note, opening documents and apps | the `system-map` skill, `finder.md` |
 | Adding a new app to the dock | the `system-map` skill, **Adding an app** |
 | System Preferences and its settings: the store, the early script in `index.html`, the desktop picture, the theme, adding a setting | the `system-map` skill, **Settings** |
+| OS themes (Mac OS and the Wii): the shell, full-screen windows, the Wii Menu, channels and banners, the HOME button, adding a theme | the `system-map` skill, `themes.md` |
 | Anything in the Field Guide: places, species, tabs, native/endemic/introduced, maps, Back, the inspector | the `field-guide` skill |
 | Any CSS or visual change: the shared tokens, base and kit, skeleton loaders, the design check, before-and-after screenshots | the `design` skill |
 | Dark mode: how it switches, which token to use, an app's own colours, the contrast scan | the `design` skill, `dark-mode.md` |
+| An OS theme's tokens: what its file may change, its font, its controls (buttons, fields, scroll bars), its pointers, its chrome's stylesheet | the `design` skill, `os-themes.md` |
 | Checking a change: `npm run check`, what it picks, canned API replies, timing | the `know-how` skill, `checking.md` |
 | A problem that may have been solved before, or proving a change in a real browser | the `know-how` skill (an index pointing into topic files) |
 | Where a learning, preference or decision goes; the end of a session | the `wrap-up` skill |
@@ -84,7 +87,7 @@ Each skill opens with its own contents list. To search all of them at once:
   a `User-Agent` header.
 - **Apps live in a window.** Every app has to work in the 400×300 window it
   opens in, maximized, and at phone width (under 800px the dock shows only
-  five apps). Size layouts from the window (container queries,
+  five apps), and full screen under the Wii. Size layouts from the window (container queries,
   `ResizeObserver`), not from `window.innerWidth`.
 - **Be gentle with free APIs.** iNaturalist, Nominatim, Wikipedia and PokeAPI
   need no key, but they rate-limit bursts.

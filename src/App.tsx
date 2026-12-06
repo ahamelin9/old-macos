@@ -3,14 +3,14 @@ import { WindowProvider } from './contexts/WindowContext';
 import { SpotifyProvider } from './contexts/SpotifyContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 // Components
-import Desktop from './components/Desktop/Desktop';
+import Shell from './components/OS/Shell';
 
 function App() {
   return (
     <SettingsProvider>
       <SpotifyProvider>
         <WindowProvider>
-          <Desktop />
+          <Shell />
         </WindowProvider>
       </SpotifyProvider>
     </SettingsProvider>

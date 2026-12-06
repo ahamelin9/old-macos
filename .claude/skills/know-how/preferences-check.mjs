@@ -23,7 +23,7 @@ const KEY = 'macos-1999-settings-v1';
 const PHOTO = resolve('public/mac-os-background.jpg'); // 6016x3760
 
 const DEFAULT_ATTRS = {
-  'data-wallpaper': 'photo', 'data-theme': 'system', 'data-text-size': 'medium', 'data-highlight': 'blue', 'data-dock-size': 'medium',
+  'data-os': 'mac', 'data-wallpaper': 'photo', 'data-theme': 'system', 'data-text-size': 'medium', 'data-highlight': 'blue', 'data-dock-size': 'medium',
   'data-dock-magnify': 'true', 'data-clock': '12', 'data-clock-seconds': 'false'
 };
 
@@ -133,7 +133,7 @@ try {
 
   await openPrefs(t);
   const panes = await t.ev(`[...${PREFS}.querySelectorAll('.preferences-pane-name')].map(e => e.textContent)`);
-  t.check('Show All lists the four panes', panes.join() === 'Desktop,Appearance,Dock,Date & Time', panes.join());
+  t.check('Show All lists the five panes', panes.join() === 'Themes,Desktop,Appearance,Dock,Date & Time', panes.join());
   t.check('Show All is greyed out on the grid', await t.ev(`${PREFS}.querySelector('.preferences-show-all').disabled`));
   await t.shot('01-grid.png', '[data-shot="1"]');
 
@@ -190,7 +190,8 @@ try {
   await t.waitFor(`/^\\d{2}:\\d{2}:\\d{2}$/.test(${CLOCK})`, 'seconds', 3000).catch(() => {});
   t.check('seconds in the menu bar', /^\d{2}:\d{2}:\d{2}$/.test(await clock(t)), await clock(t));
 
-  const CHANGED = { wallpaper: 'ripple', theme: 'dark', textSize: 'larger', highlight: 'graphite', dockSize: 'large', dockMagnify: false, clock: '24', clockSeconds: true };
+  // The OS theme (Themes pane) is wii-check's; here it stays Mac OS
+  const CHANGED = { os: 'mac', wallpaper: 'ripple', theme: 'dark', textSize: 'larger', highlight: 'graphite', dockSize: 'large', dockMagnify: false, clock: '24', clockSeconds: true };
   t.check('saved as one JSON value under the versioned key', JSON.stringify(await saved(t)) === JSON.stringify(CHANGED), JSON.stringify(await saved(t)));
 
   // ---- Reload
@@ -300,7 +301,7 @@ finally { t.finish(); t.close(); }
 
 // ================= Sizes: 400x300, at Larger, maximized, the 300px minimum
 t = await launch(appUrl, out, { width: 1400, height: 900 });
-const views = ['Desktop', 'Appearance', 'Dock', 'Date & Time'];
+const views = ['Themes', 'Desktop', 'Appearance', 'Dock', 'Date & Time'];
 const slug = (s) => s.replace(/\W+/g, '-').toLowerCase();
 const eachView = async (t, label) => {
   await showAll(t);

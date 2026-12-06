@@ -52,11 +52,11 @@
   padding: 0 8px;
   height: 24px;
   user-select: none;
-  cursor: grab;
+  cursor: var(--cursor-grab);
 }
 
 .window-header:active {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 
 .window-controls {
@@ -88,7 +88,7 @@
     var(--window-face);
   box-shadow: 0 1px 1px var(--black-a20);
   text-shadow: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .window-controls > button::before {
@@ -228,6 +228,47 @@
 .window.maximized {
   border-radius: 0;
   border: none;
+}
+
+/* Full screen, for an OS theme such as the Wii (Window.tsx): no title bar
+   or handle, and one app at a time. It fills the screen down to the
+   theme's own bar, whose height the theme's tokens give as
+   --os-frame-bottom (src/styles/os/). Every other window is hidden but
+   mounted, as a minimized one is, and comes back with a quick zoom. */
+.window.window-fullscreen {
+  position: fixed;
+  inset: 0 0 var(--os-frame-bottom, 0px) 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+  touch-action: auto;
+  animation: window-channel-in 220ms ease-out;
+}
+
+.window.window-fullscreen.window-hidden {
+  visibility: hidden;
+  /* An app's part that sets visibility: visible itself (NASA News's
+     sidebar) would show through the next channel's fade-in without this */
+  opacity: 0;
+}
+
+.window.window-fullscreen.window-hidden,
+.window.window-fullscreen.window-minimized {
+  transform: none;
+  transition: none;
+  animation: none;
+}
+
+@keyframes window-channel-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window.window-fullscreen {
+    animation: none;
+  }
 }
 
 @media (max-width: 600px) {

@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, ReactNode } fr
 // Context
 import { DesktopWindow, MENU_BAR_HEIGHT, Point, Size, WindowContext } from './useWindows';
 import { planShowApp } from './showApp';
+import { frontZ, keepUnder } from './zOrder';
 // Apps
 import { appInfo, type AppId, type AppRequest } from '../components/Apps/apps';
 import { launchApp } from '../components/Apps/launch';
@@ -29,8 +30,6 @@ const initialFrame = (): { position: Point; size: Size } => {
   };
 };
 
-/** The z-index that puts a window in front of all the others */
-const frontZ = (windows: DesktopWindow[]) => Math.max(1, ...windows.map(w => w.zIndex)) + 1;
 
 export const WindowProvider = ({ children }: { children: ReactNode }) => {
   const [windows, setWindows] = useState<DesktopWindow[]>([]);
@@ -50,10 +49,10 @@ export const WindowProvider = ({ children }: { children: ReactNode }) => {
   const open = useCallback((title: string, content: ReactNode, appId?: AppId) => {
     const id = nextId.current++;
     const frame = initialFrame();
-    setWindows(prev => [
+    setWindows(prev => keepUnder([
       ...prev,
       { id, appId, title, content, minimized: false, maximized: false, zIndex: frontZ(prev), ...frame }
-    ]);
+    ]));
   }, []);
 
   const openWindow = useCallback((title: string, content: ReactNode) => open(title, content), [open]);
@@ -74,9 +73,9 @@ export const WindowProvider = ({ children }: { children: ReactNode }) => {
     const content = request ? launchApp(appId, request, nextRequest.current++) : null;
     setWindows(prev => {
       const zIndex = plan.inFront ? undefined : frontZ(prev);
-      return prev.map(w => (w.id === plan.id
+      return keepUnder(prev.map(w => (w.id === plan.id
         ? { ...w, minimized: false, ...(zIndex ? { zIndex } : {}), ...(content ? { content } : {}) }
-        : w));
+        : w)));
     });
   }, [openApp]);
 
@@ -90,7 +89,7 @@ export const WindowProvider = ({ children }: { children: ReactNode }) => {
       // Already in front: return the same array so nothing re-renders
       if (!target || prev.every(w => w === target || w.zIndex < target.zIndex)) return prev;
       const zIndex = frontZ(prev);
-      return prev.map(w => (w.id === id ? { ...w, zIndex } : w));
+      return keepUnder(prev.map(w => (w.id === id ? { ...w, zIndex } : w)));
     });
   }, []);
 
@@ -108,7 +107,7 @@ export const WindowProvider = ({ children }: { children: ReactNode }) => {
   const restoreWindow = useCallback((id: number) => {
     setWindows(prev => {
       const zIndex = frontZ(prev);
-      return prev.map(w => (w.id === id ? { ...w, minimized: false, zIndex } : w));
+      return keepUnder(prev.map(w => (w.id === id ? { ...w, minimized: false, zIndex } : w)));
     });
   }, []);
 

@@ -1,0 +1,1606 @@
+/*
+ * The channel banners (ChannelBanner.tsx): each fills its box, which is a
+ * size container, so one banner draws at tile size in the grid and big on
+ * the channel's own screen. Sizes inside are cq units, kept in the palette
+ * below as display sizes (design rule 2). Lit (under the pointer, a finger
+ * or the focus) plays a livelier animation; reduced motion stills them all.
+ *
+ * A cq unit on a banner's root itself measures the grid or the channel's
+ * screen, not the banner (a container's own properties look past it), so
+ * the roots set none: their children carry the sizes and the spacing.
+ *
+ * Each banner's palette sits at the top of its own section, on its root
+ * class: artwork that looks the same in both themes (sky, space, leaves,
+ * the terminal) as plain values, and anything with a dark twin as
+ * light-dark(). Text on the page's own colours uses roles.
+ */
+.wii-banner {
+  /* Display sizes: a share of the banner's height, off the text scale on purpose */
+  --wii-banner-name-size: 13cqh;
+  --wii-banner-icon-size: 46cqh;
+  --wii-banner-title-size: 11.5cqh;
+  --wii-banner-text-size: 8.6cqh;
+  --wii-banner-small-size: max(8px, 6.8cqh);
+  /* Corners that grow with the banner */
+  --wii-banner-round: 6cqh;
+  --wii-banner-round-sm: 2.5cqh;
+  /* A lit thing's ring: the theme's light blue (Graphite greys it) */
+  --wii-banner-ring: color-mix(in srgb, var(--blue-450) 50%, transparent);
+
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-family: var(--font-system);
+  /* The tile is a button, which centres its text */
+  text-align: left;
+  user-select: none;
+}
+
+.wii-banner img {
+  -webkit-user-drag: none;
+}
+
+/* The plain banner: the app's icon bobbing gently over pale stripes */
+.wii-banner-icon {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, var(--black-a05) 3px 4px),
+    radial-gradient(ellipse 80% 70% at 50% 40%, var(--tint-50), var(--color-surface));
+}
+
+.wii-banner-icon-img {
+  width: var(--wii-banner-icon-size);
+  height: var(--wii-banner-icon-size);
+  object-fit: contain;
+  filter: drop-shadow(0 2cqh 2cqh var(--black-a20));
+  animation: wii-banner-bob 3.2s ease-in-out infinite;
+}
+
+.wii-banner-name {
+  margin-top: 4cqh;
+  font-size: var(--wii-banner-name-size);
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+
+.wii-banner-lit .wii-banner-icon-img {
+  animation: wii-banner-hop 0.9s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-name {
+  color: var(--color-accent-text);
+}
+
+/* ---- The frosted label over artwork (BannerCaption.tsx) */
+
+.wii-banner-caption {
+  position: absolute;
+  left: 5cqh;
+  bottom: 5cqh;
+  display: flex;
+  align-items: center;
+  gap: 3cqh;
+  max-width: calc(100% - 10cqh);
+  padding: 2cqh 6cqh 2cqh 2.4cqh;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: 0 1cqh 4cqh var(--black-a20);
+  color: var(--color-text-strong);
+  backdrop-filter: blur(3px);
+  transition: transform 350ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.wii-banner-lit .wii-banner-caption {
+  transform: translateY(-1.5cqh);
+}
+
+.wii-banner-caption-icon {
+  flex: none;
+  width: 17cqh;
+  height: 17cqh;
+  object-fit: contain;
+}
+
+.wii-banner-caption-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.wii-banner-caption-title {
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+}
+
+.wii-banner-caption-line {
+  overflow: hidden;
+  font-size: var(--wii-banner-small-size);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Finder: "About Alex", a card floating over soft bubbles */
+
+.wii-banner-finder {
+  --wii-banner-finder-bubble: color-mix(in srgb, var(--blue-350) 28%, transparent);
+  --wii-banner-finder-shine: light-dark(var(--white-a80), var(--white-a30));
+  --wii-banner-finder-rim: light-dark(var(--white-a40), var(--white-a15));
+
+  background:
+    radial-gradient(ellipse 70% 90% at 12% 8%, var(--tint-100), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 92% 100%, var(--tint-100), transparent 70%),
+    var(--color-surface);
+}
+
+.wii-banner-finder-bubbles {
+  position: absolute;
+  inset: 0;
+}
+
+.wii-banner-finder-bubble {
+  position: absolute;
+  bottom: -26cqh;
+  left: 10%;
+  width: 20cqh;
+  height: 20cqh;
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle at 32% 30%, var(--wii-banner-finder-shine), var(--wii-banner-finder-bubble) 45%, var(--wii-banner-finder-bubble));
+  box-shadow: inset 0 0 0 0.4cqh var(--wii-banner-finder-rim);
+  opacity: 0;
+  animation: wii-banner-finder-rise 10s linear infinite;
+}
+
+.wii-banner-finder-bubble:nth-child(1) { left: 4%; width: 24cqh; height: 24cqh; animation-duration: 12s; animation-delay: -3s; }
+.wii-banner-finder-bubble:nth-child(2) { left: 22%; width: 12cqh; height: 12cqh; animation-duration: 9s; animation-delay: -7s; }
+.wii-banner-finder-bubble:nth-child(3) { left: 46%; width: 17cqh; height: 17cqh; animation-duration: 11s; animation-delay: -1s; }
+.wii-banner-finder-bubble:nth-child(4) { left: 64%; width: 9cqh; height: 9cqh; animation-duration: 8s; animation-delay: -5s; }
+.wii-banner-finder-bubble:nth-child(5) { left: 80%; width: 22cqh; height: 22cqh; animation-duration: 13s; animation-delay: -9s; }
+.wii-banner-finder-bubble:nth-child(6) { left: 92%; width: 11cqh; height: 11cqh; animation-duration: 10s; animation-delay: -4s; }
+
+.wii-banner-finder-float {
+  position: relative;
+  animation: wii-banner-float 5s ease-in-out infinite;
+}
+
+.wii-banner-finder-card {
+  display: flex;
+  align-items: center;
+  gap: 5cqh;
+  padding: 6cqh 8cqh 6cqh 6cqh;
+  border-radius: var(--wii-banner-round);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 0.5cqh var(--tint-100),
+    0 2.5cqh 7cqh var(--black-a20);
+  transition:
+    transform 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 450ms ease-out;
+}
+
+.wii-banner-lit .wii-banner-finder-card {
+  transform: translateY(-3cqh) rotate(-2deg) scale(1.04);
+  box-shadow:
+    0 0 0 0.8cqh var(--wii-banner-ring),
+    0 5cqh 10cqh var(--black-a30);
+}
+
+.wii-banner-finder-icon {
+  flex: none;
+  width: 32cqh;
+  height: 32cqh;
+  object-fit: contain;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 1cqh 1.2cqh var(--black-a20));
+  animation: wii-banner-finder-nod 6s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-finder-icon {
+  animation: wii-banner-finder-wave 1.1s ease-in-out infinite;
+}
+
+.wii-banner-finder-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5cqh;
+  line-height: 1.05;
+}
+
+.wii-banner-finder-hello {
+  font-size: var(--wii-banner-small-size);
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.wii-banner-finder-name {
+  font-size: var(--wii-banner-title-size);
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--color-text-strong);
+}
+
+.wii-banner-finder-tags {
+  display: flex;
+  gap: 2cqh;
+  margin-top: 1cqh;
+}
+
+.wii-banner-finder-tag {
+  padding: 1cqh 3.2cqh 1.3cqh;
+  border-radius: var(--radius-pill);
+  background: var(--tint-100);
+  color: var(--color-accent-text);
+  font-size: var(--wii-banner-small-size);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.wii-banner-lit .wii-banner-finder-tag {
+  animation: wii-banner-pop 650ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.wii-banner-lit .wii-banner-finder-tag + .wii-banner-finder-tag {
+  animation-delay: 140ms;
+}
+
+/* ---- Safari: a search box over a turning compass */
+
+.wii-banner-safari {
+  --wii-banner-safari-rose: color-mix(in srgb, var(--blue-500) 16%, transparent);
+
+  background:
+    radial-gradient(ellipse 90% 75% at 50% 0%, var(--tint-100), transparent 80%),
+    var(--color-surface);
+}
+
+.wii-banner-safari-rose {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170cqh;
+  height: 170cqh;
+  margin: -85cqh 0 0 -85cqh;
+  color: var(--wii-banner-safari-rose);
+  animation: wii-banner-safari-spin 90s linear infinite;
+}
+
+.wii-banner-safari-icon {
+  position: relative;
+  width: 36cqh;
+  height: 36cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1.5cqh 1.5cqh var(--black-a20));
+  animation: wii-banner-bob 3.4s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-safari-icon {
+  animation: wii-banner-hop 0.9s ease-in-out infinite;
+}
+
+.wii-banner-safari-field {
+  position: relative;
+  margin-top: 6cqh;
+  display: flex;
+  align-items: center;
+  gap: 2.6cqh;
+  width: 116cqh;
+  height: 21cqh;
+  padding: 0 5cqh;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 0.6cqh var(--color-border-light),
+    inset 0 0.8cqh 1.4cqh var(--black-a10),
+    0 1.5cqh 4cqh var(--black-a10);
+  font-size: var(--wii-banner-text-size);
+  transition: box-shadow 300ms ease-out;
+}
+
+.wii-banner-lit .wii-banner-safari-field {
+  box-shadow:
+    0 0 0 0.6cqh var(--blue-450),
+    0 0 0 2cqh var(--wii-banner-ring),
+    inset 0 0.8cqh 1.4cqh var(--black-a10);
+}
+
+.wii-banner-safari-glass {
+  flex: none;
+  width: 9cqh;
+  height: 9cqh;
+  color: var(--color-text-muted);
+}
+
+.wii-banner-safari-text {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--color-text-strong);
+}
+
+.wii-banner-safari-placeholder {
+  color: var(--color-text-muted);
+}
+
+.wii-banner-safari-caret {
+  flex: none;
+  width: max(1px, 0.7cqh);
+  height: 11cqh;
+  margin: 0 0.4cqh;
+  background: var(--blue-500);
+  animation: wii-banner-blink 1.06s steps(1) infinite;
+}
+
+.wii-banner-safari-typing .wii-banner-safari-caret {
+  animation: none;
+}
+
+/* ---- NASA: today's picture, or a starry sky of its own */
+
+.wii-banner-nasa {
+  --wii-banner-space-deep: #04060f;
+  --wii-banner-space-blue: #0d1d44;
+  --wii-banner-space-glow: rgba(110, 80, 200, 0.45);
+  --wii-banner-space-glow-2: rgba(40, 140, 220, 0.3);
+  --wii-banner-star: rgba(255, 255, 255, 0.95);
+  --wii-banner-star-dim: rgba(200, 215, 255, 0.7);
+  --wii-banner-nasa-strip: rgba(3, 7, 18, 0.86);
+  --wii-banner-nasa-strip-fade: rgba(3, 7, 18, 0.5);
+  --wii-banner-nasa-ink: #ffffff;
+  --wii-banner-nasa-ink-soft: #c9d6f2;
+  --wii-banner-nasa-ink-shadow: rgba(0, 0, 0, 0.6);
+
+  display: block;
+  background: var(--color-photo-mat);
+  color: var(--wii-banner-nasa-ink);
+}
+
+.wii-banner-nasa-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 60% at 74% 30%, var(--wii-banner-space-glow), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 20% 85%, var(--wii-banner-space-glow-2), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 40%, var(--wii-banner-space-blue), var(--wii-banner-space-deep));
+}
+
+.wii-banner-nasa-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 0.7cqh at 12% 18%, var(--wii-banner-star) 40%, transparent),
+    radial-gradient(circle 0.5cqh at 34% 62%, var(--wii-banner-star) 40%, transparent),
+    radial-gradient(circle 0.9cqh at 58% 24%, var(--wii-banner-star) 40%, transparent),
+    radial-gradient(circle 0.5cqh at 81% 71%, var(--wii-banner-star) 40%, transparent),
+    radial-gradient(circle 0.6cqh at 67% 88%, var(--wii-banner-star) 40%, transparent),
+    radial-gradient(circle 0.4cqh at 90% 12%, var(--wii-banner-star) 40%, transparent);
+  background-size: 52cqh 46cqh;
+  animation: wii-banner-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+.wii-banner-nasa-stars-far {
+  background-image:
+    radial-gradient(circle 0.4cqh at 22% 40%, var(--wii-banner-star-dim) 40%, transparent),
+    radial-gradient(circle 0.3cqh at 48% 8%, var(--wii-banner-star-dim) 40%, transparent),
+    radial-gradient(circle 0.4cqh at 74% 52%, var(--wii-banner-star-dim) 40%, transparent),
+    radial-gradient(circle 0.3cqh at 6% 80%, var(--wii-banner-star-dim) 40%, transparent),
+    radial-gradient(circle 0.35cqh at 92% 92%, var(--wii-banner-star-dim) 40%, transparent);
+  background-size: 33cqh 29cqh;
+  background-position: 9cqh 5cqh;
+  animation-duration: 3.7s;
+  animation-delay: -1.3s;
+}
+
+/* A shooting star, only while lit */
+.wii-banner-nasa-meteor {
+  position: absolute;
+  left: 20%;
+  top: 12%;
+  width: 34cqh;
+  height: 0.7cqh;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, transparent, var(--wii-banner-star));
+  transform: rotate(18deg);
+  opacity: 0;
+}
+
+.wii-banner-lit .wii-banner-nasa-meteor {
+  animation: wii-banner-nasa-meteor 2.8s ease-in 0.4s infinite;
+}
+
+.wii-banner-nasa-wait,
+.wii-banner-nasa-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.wii-banner-nasa-photo img {
+  transform-origin: 45% 40%;
+  animation: wii-banner-nasa-drift 26s ease-in-out infinite alternate;
+}
+
+.wii-banner-nasa-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 3cqh;
+  padding: 12cqh 5cqh 4cqh;
+  background: linear-gradient(to top, var(--wii-banner-nasa-strip) 40%, var(--wii-banner-nasa-strip-fade) 70%, transparent);
+}
+
+.wii-banner-nasa-badge {
+  flex: none;
+  width: 16cqh;
+  height: 16cqh;
+  object-fit: contain;
+}
+
+.wii-banner-nasa-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.18;
+  text-shadow: 0 0.3cqh 1cqh var(--wii-banner-nasa-ink-shadow);
+}
+
+.wii-banner-nasa-kicker,
+.wii-banner-nasa-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wii-banner-nasa-kicker {
+  font-size: var(--wii-banner-small-size);
+  color: var(--wii-banner-nasa-ink-soft);
+}
+
+.wii-banner-nasa-title {
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+}
+
+.wii-banner-nasa-own {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqh;
+}
+
+.wii-banner-nasa-icon {
+  width: 42cqh;
+  height: 42cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4cqh var(--wii-banner-space-glow));
+  animation: wii-banner-bob 3.6s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-nasa-icon {
+  animation: wii-banner-hop 0.9s ease-in-out infinite;
+}
+
+.wii-banner-nasa-own-words {
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+  text-shadow: 0 0.3cqh 1cqh var(--wii-banner-nasa-ink-shadow);
+}
+
+/* ---- Pokémon: this load's Pokémon in a spotlight, with its number */
+
+.wii-banner-pokemon {
+  --wii-banner-poke-core: light-dark(#fffdf4, #3d4579);
+  --wii-banner-poke-mid: light-dark(#ffeaa6, #262c55);
+  --wii-banner-poke-edge: light-dark(#ffc444, #141836);
+  --wii-banner-poke-ray: light-dark(rgba(255, 255, 255, 0.55), rgba(160, 180, 255, 0.09));
+  --wii-banner-poke-shadow: light-dark(rgba(130, 80, 0, 0.28), rgba(0, 0, 0, 0.5));
+  --wii-banner-poke-outline: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.25));
+  --wii-banner-poke-red: #cc2b10;
+  --wii-banner-poke-red-ink: #ffffff;
+
+  background: radial-gradient(circle at 50% 46%, var(--wii-banner-poke-core) 0%, var(--wii-banner-poke-mid) 42%, var(--wii-banner-poke-edge) 100%);
+}
+
+.wii-banner-poke-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 230cqh;
+  height: 230cqh;
+  margin: -115cqh 0 0 -115cqh;
+  background: repeating-conic-gradient(var(--wii-banner-poke-ray) 0 9deg, transparent 9deg 22.5deg);
+  mask-image: radial-gradient(circle, var(--black-a70) 8%, transparent 52%);
+  animation: wii-banner-poke-rays 48s linear infinite;
+}
+
+.wii-banner-poke-stage {
+  position: relative;
+  flex: none;
+  width: 112cqh;
+  height: 112cqh;
+  margin-top: -4cqh;
+}
+
+.wii-banner-poke-shadow {
+  position: absolute;
+  left: 31%;
+  right: 31%;
+  bottom: 19%;
+  height: 6%;
+  border-radius: var(--radius-round);
+  background: var(--wii-banner-poke-shadow);
+  filter: blur(0.8cqh);
+  animation: wii-banner-poke-shadow 2.8s ease-in-out infinite;
+}
+
+.wii-banner-poke-hop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 84%;
+  animation: wii-banner-poke-float 2.8s ease-in-out infinite;
+}
+
+.wii-banner-poke-sprite {
+  width: 100%;
+  height: 100%;
+}
+
+.wii-banner-poke-sprite.mac-skeleton {
+  border-radius: var(--radius-round);
+  transform: scale(0.42);
+}
+
+.wii-banner-poke-sprite img {
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(0 0 0.5cqh var(--wii-banner-poke-outline))
+    drop-shadow(0 0 0.5cqh var(--wii-banner-poke-outline));
+}
+
+.wii-banner-lit .wii-banner-poke-hop {
+  animation: wii-banner-poke-bounce 0.75s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-poke-shadow {
+  animation: wii-banner-poke-shadow-bounce 0.75s ease-in-out infinite;
+}
+
+.wii-banner-poke-icon {
+  position: absolute;
+  left: 5cqh;
+  top: 5cqh;
+  width: 17cqh;
+  height: 17cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 0.8cqh 1cqh var(--black-a20));
+}
+
+.wii-banner-poke-number {
+  position: absolute;
+  right: 5cqh;
+  bottom: 5cqh;
+  padding: 1.4cqh 4cqh 1.6cqh;
+  border-radius: var(--radius-pill);
+  background: var(--wii-banner-poke-red);
+  box-shadow: 0 1cqh 2.5cqh var(--black-a20), inset 0 0.5cqh 0 var(--white-a30);
+  color: var(--wii-banner-poke-red-ink);
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  transition: transform 350ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.wii-banner-lit .wii-banner-poke-number {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+/* ---- Field Guide: a green glade, leaves swaying in from the corners */
+
+.wii-banner-fieldguide {
+  --wii-banner-glade-top: light-dark(#e2f6bf, #2b4a31);
+  --wii-banner-glade-mid: light-dark(#a3d77c, #1c3824);
+  --wii-banner-glade-low: light-dark(#5ba84a, #0f2318);
+  --wii-banner-sunlight: light-dark(rgba(255, 252, 222, 0.8), rgba(210, 255, 170, 0.1));
+  --wii-banner-leaf-1: light-dark(#4f9f3d, #3b7f38);
+  --wii-banner-leaf-2: light-dark(#3a8536, #2c6630);
+  --wii-banner-leaf-3: light-dark(#79c150, #4e9541);
+  --wii-banner-leaf-vein: rgba(255, 255, 255, 0.4);
+  --wii-banner-leaf-shine: rgba(255, 255, 255, 0.28);
+  --wii-banner-leaf-fold: rgba(10, 40, 0, 0.14);
+  --wii-banner-leaf-shadow: rgba(16, 48, 12, 0.3);
+  --wii-banner-pollen: light-dark(rgba(255, 255, 236, 0.95), rgba(222, 255, 120, 0.95));
+  --wii-banner-ask: rgba(255, 255, 255, 0.9);
+  --wii-banner-ask-ink: #23471d;
+
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 32%, var(--wii-banner-sunlight), transparent 75%),
+    linear-gradient(to bottom, var(--wii-banner-glade-top), var(--wii-banner-glade-mid) 55%, var(--wii-banner-glade-low));
+}
+
+.wii-banner-glade {
+  position: absolute;
+  inset: 0;
+}
+
+.wii-banner-leaf {
+  position: absolute;
+  left: var(--leaf-x);
+  top: var(--leaf-y);
+  width: var(--leaf-size);
+  height: var(--leaf-size);
+  margin: calc(-1 * var(--leaf-size)) 0 0 calc(-1 * var(--leaf-size));
+  /* A square with two round corners is a leaf: its tip top left, its stem bottom right */
+  border-radius: 0 var(--radius-round);
+  background:
+    linear-gradient(to top right, transparent 48.6%, var(--wii-banner-leaf-vein) 49.4% 50.6%, transparent 51.4%),
+    linear-gradient(to top right, transparent 50%, var(--wii-banner-leaf-fold) 50%),
+    linear-gradient(to bottom right, var(--wii-banner-leaf-shine), transparent 55%),
+    var(--leaf-fill);
+  box-shadow: 0 0.6cqh 1.4cqh var(--wii-banner-leaf-shadow);
+  transform-origin: 100% 100%;
+  transform: rotate(calc(45deg + var(--leaf-lean)));
+  animation: wii-banner-leaf-sway var(--leaf-sway) ease-in-out var(--leaf-delay) infinite alternate;
+}
+
+.wii-banner-leaf-1 { --leaf-fill: var(--wii-banner-leaf-1); }
+.wii-banner-leaf-2 { --leaf-fill: var(--wii-banner-leaf-2); }
+.wii-banner-leaf-3 { --leaf-fill: var(--wii-banner-leaf-3); }
+
+/* Leaves that blow across while lit, and are nowhere otherwise */
+.wii-banner-leaf.wii-banner-leaf-falling {
+  --leaf-x: 0%;
+  --leaf-y: 12%;
+  --leaf-size: 10cqh;
+  --leaf-lean: 0deg;
+
+  opacity: 0;
+  animation: none;
+}
+
+.wii-banner-lit .wii-banner-leaf.wii-banner-leaf-falling {
+  animation: wii-banner-leaf-blow 3.4s linear infinite;
+}
+
+.wii-banner-lit .wii-banner-leaf.wii-banner-leaf-falling:last-child {
+  --leaf-y: 40%;
+  --leaf-size: 8cqh;
+
+  animation-delay: -1.7s;
+}
+
+.wii-banner-pollen {
+  position: absolute;
+  bottom: -3cqh;
+  width: 1.8cqh;
+  height: 1.8cqh;
+  border-radius: var(--radius-round);
+  background: var(--wii-banner-pollen);
+  box-shadow: 0 0 1.8cqh var(--wii-banner-pollen);
+  opacity: 0;
+  animation: wii-banner-pollen 7s ease-in infinite;
+}
+
+.wii-banner-pollen:nth-child(1) { left: 14%; animation-delay: -1s; }
+.wii-banner-pollen:nth-child(2) { left: 27%; animation-delay: -4.5s; animation-duration: 8s; }
+.wii-banner-pollen:nth-child(3) { left: 41%; animation-delay: -2.5s; animation-duration: 6.5s; }
+.wii-banner-pollen:nth-child(4) { left: 58%; animation-delay: -6s; }
+.wii-banner-pollen:nth-child(5) { left: 69%; animation-delay: -3.2s; animation-duration: 7.5s; }
+.wii-banner-pollen:nth-child(6) { left: 83%; animation-delay: -0.4s; animation-duration: 6s; }
+.wii-banner-pollen:nth-child(7) { left: 92%; animation-delay: -5.2s; animation-duration: 8.5s; }
+
+.wii-banner-fieldguide-icon {
+  position: relative;
+  width: 38cqh;
+  height: 38cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1.5cqh 1.5cqh var(--wii-banner-leaf-shadow));
+  animation: wii-banner-bob 3.4s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-fieldguide-icon {
+  animation: wii-banner-fieldguide-scan 2.2s ease-in-out infinite;
+}
+
+.wii-banner-fieldguide-ask {
+  position: relative;
+  margin-top: 4cqh;
+  padding: 2cqh 5.5cqh 2.3cqh;
+  border-radius: var(--radius-pill);
+  background: var(--wii-banner-ask);
+  box-shadow: 0 1cqh 3cqh var(--wii-banner-leaf-shadow);
+  color: var(--wii-banner-ask-ink);
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+  white-space: nowrap;
+  transition: transform 350ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.wii-banner-lit .wii-banner-fieldguide-ask {
+  transform: scale(1.06);
+}
+
+/* ---- Planes: an airliner crossing the sky; dusk in dark */
+
+.wii-banner-planes {
+  --wii-banner-sky-top: light-dark(#2f7ccc, #0c1531);
+  --wii-banner-sky-mid: light-dark(#6db3ec, #283463);
+  --wii-banner-sky-low: light-dark(#d2efff, #6a4868);
+  --wii-banner-sun: light-dark(rgba(255, 251, 220, 0.95), rgba(255, 176, 120, 0.6));
+  --wii-banner-cloud: light-dark(#ffffff, #535c8c);
+  --wii-banner-cloud-shade: light-dark(#e3eef8, #464e7a);
+  --wii-banner-plane: light-dark(#ffffff, #e4e9f4);
+  --wii-banner-plane-shade: rgba(16, 36, 80, 0.35);
+  --wii-banner-trail: light-dark(rgba(255, 255, 255, 0.95), rgba(225, 230, 255, 0.55));
+  --wii-banner-nav-port: #ff4646;
+  --wii-banner-nav-starboard: #3cf07a;
+  --wii-banner-strobe: #ffffff;
+
+  display: block;
+  background: linear-gradient(to bottom, var(--wii-banner-sky-top), var(--wii-banner-sky-mid) 55%, var(--wii-banner-sky-low));
+}
+
+/* Its caption sits on the low sky, which is dusk in dark: full-strength ink */
+.wii-banner-planes .wii-banner-caption-line {
+  color: var(--color-text-strong);
+}
+
+.wii-banner-planes-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.wii-banner-planes-sun {
+  position: absolute;
+  right: 6%;
+  top: 4%;
+  width: 40cqh;
+  height: 40cqh;
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, var(--wii-banner-sun) 0 22%, transparent 70%);
+  animation: wii-banner-planes-glow 5s ease-in-out infinite alternate;
+}
+
+.wii-banner-planes-cloud {
+  --cloud-x: 20cqw;
+  --cloud-y: 18%;
+
+  position: absolute;
+  left: var(--cloud-x);
+  top: var(--cloud-y);
+  width: 34cqh;
+  height: 9cqh;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to bottom, var(--wii-banner-cloud) 50%, var(--wii-banner-cloud-shade));
+  animation: wii-banner-planes-cloud 50s linear infinite;
+}
+
+.wii-banner-planes-cloud::before,
+.wii-banner-planes-cloud::after {
+  content: '';
+  position: absolute;
+  border-radius: var(--radius-round);
+  background: var(--wii-banner-cloud);
+}
+
+.wii-banner-planes-cloud::before {
+  left: 16%;
+  bottom: 35%;
+  width: 38%;
+  height: 150%;
+}
+
+.wii-banner-planes-cloud::after {
+  left: 44%;
+  bottom: 28%;
+  width: 30%;
+  height: 115%;
+}
+
+.wii-banner-planes-cloud:nth-child(2) { --cloud-x: 8cqw; --cloud-y: 56%; animation-duration: 46s; animation-delay: -32s; }
+.wii-banner-planes-cloud:nth-child(3) { --cloud-x: 58cqw; --cloud-y: 22%; width: 26cqh; height: 7cqh; animation-duration: 64s; animation-delay: -24s; }
+.wii-banner-planes-cloud:nth-child(4) { --cloud-x: 84cqw; --cloud-y: 48%; width: 22cqh; height: 6cqh; animation-duration: 80s; animation-delay: -13s; }
+
+.wii-banner-planes-flight {
+  position: absolute;
+  left: 40%;
+  top: 22%;
+  width: 26cqh;
+  height: 26cqh;
+  transform: rotate(-7deg);
+  animation: wii-banner-planes-fly 16s linear -7s infinite;
+}
+
+/* Two contrails from the engines, fading behind */
+.wii-banner-planes-trail {
+  position: absolute;
+  right: 57%;
+  top: 0;
+  width: 58cqw;
+  height: 100%;
+  filter: blur(0.25cqh);
+}
+
+.wii-banner-planes-trail::before,
+.wii-banner-planes-trail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3.4%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to left, var(--wii-banner-trail), transparent);
+}
+
+.wii-banner-planes-trail::before { top: 24%; }
+.wii-banner-planes-trail::after { top: 72.6%; }
+
+.wii-banner-planes-airliner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1.4cqh 0.8cqh var(--wii-banner-plane-shade));
+  animation: wii-banner-planes-bank 3.2s ease-in-out infinite alternate;
+}
+
+.wii-banner-planes-body {
+  fill: var(--wii-banner-plane);
+}
+
+.wii-banner-planes-light-port { fill: var(--wii-banner-nav-port); }
+.wii-banner-planes-light-starboard { fill: var(--wii-banner-nav-starboard); }
+
+.wii-banner-planes-strobe {
+  fill: var(--wii-banner-strobe);
+  animation: wii-banner-planes-strobe 1.3s steps(1) infinite;
+}
+
+/* ---- Music: an equalizer dancing, notes floating up when lit */
+
+.wii-banner-music {
+  --wii-banner-music-top: light-dark(#f7f0ff, #261b3a);
+  --wii-banner-music-bottom: light-dark(#e0f0ff, #122033);
+  --wii-banner-music-glow: light-dark(rgba(255, 160, 225, 0.5), rgba(200, 90, 255, 0.28));
+  --wii-banner-eq-low: #29b0f0;
+  --wii-banner-eq-high: #c066f2;
+  --wii-banner-note: light-dark(#9d47d6, #e3adff);
+  --wii-banner-bar-round: 1.2cqh;
+
+  display: block;
+  background: linear-gradient(160deg, var(--wii-banner-music-top), var(--wii-banner-music-bottom));
+}
+
+.wii-banner-music-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -40cqh;
+  width: 170cqh;
+  height: 100cqh;
+  margin-left: -85cqh;
+  border-radius: var(--radius-round);
+  background: radial-gradient(closest-side, var(--wii-banner-music-glow), transparent);
+  animation: wii-banner-music-pulse 1.7s ease-in-out infinite alternate;
+}
+
+.wii-banner-music-head {
+  position: absolute;
+  left: 6cqh;
+  top: 7cqh;
+  display: flex;
+  align-items: center;
+  gap: 4cqh;
+}
+
+.wii-banner-music-icon {
+  flex: none;
+  width: 30cqh;
+  height: 30cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1.2cqh 1.4cqh var(--black-a20));
+  animation: wii-banner-music-nod 0.86s ease-in-out infinite alternate;
+}
+
+.wii-banner-music-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqh;
+  line-height: 1.1;
+}
+
+.wii-banner-music-title {
+  font-size: var(--wii-banner-title-size);
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.wii-banner-music-line {
+  font-size: var(--wii-banner-text-size);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.wii-banner-music-eq {
+  position: absolute;
+  left: 6cqh;
+  right: 6cqh;
+  bottom: 9cqh;
+  height: 40cqh;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.8cqh;
+  transform-origin: 50% 100%;
+  transition: transform 500ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  -webkit-box-reflect: below 0.8cqh linear-gradient(transparent 62%, var(--white-a30));
+}
+
+.wii-banner-lit .wii-banner-music-eq {
+  transform: scaleY(1.2);
+}
+
+.wii-banner-music-bar {
+  flex: 1;
+  height: 100%;
+  border-radius: var(--wii-banner-bar-round) var(--wii-banner-bar-round) 0 0;
+  background: linear-gradient(to top, var(--wii-banner-eq-low), var(--wii-banner-eq-high));
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--bar-high));
+  animation: wii-banner-eq var(--bar-beat) ease-in-out var(--bar-delay) infinite alternate;
+}
+
+.wii-banner-music-notes {
+  position: absolute;
+  inset: 0;
+}
+
+.wii-banner-music-note {
+  position: absolute;
+  bottom: 34cqh;
+  width: 13cqh;
+  height: 13cqh;
+  color: var(--wii-banner-note);
+  opacity: 0;
+}
+
+.wii-banner-music-note:nth-child(1) { left: 66%; }
+.wii-banner-music-note:nth-child(2) { left: 78%; width: 10cqh; height: 10cqh; }
+.wii-banner-music-note:nth-child(3) { left: 88%; }
+
+/* One note now and then idle; all three, quickly, while lit */
+.wii-banner-music-note:nth-child(2) {
+  animation: wii-banner-music-float 6s ease-out -2s infinite;
+}
+
+.wii-banner-lit .wii-banner-music-note {
+  animation: wii-banner-music-float 2.2s ease-out infinite;
+}
+
+.wii-banner-lit .wii-banner-music-note:nth-child(2) { animation-delay: -0.75s; }
+.wii-banner-lit .wii-banner-music-note:nth-child(3) { animation-delay: -1.5s; }
+
+/* ---- Camera: a lens whose iris opens when lit */
+
+.wii-banner-camera {
+  --wii-banner-camera-metal: #33373d;
+  --wii-banner-camera-metal-lit: #737a84;
+  --wii-banner-camera-bezel: #c9ced5;
+  --wii-banner-camera-bezel-shade: #868d97;
+  --wii-banner-camera-rim: #0d0e10;
+  --wii-banner-camera-glass-deep: #070b14;
+  --wii-banner-camera-glass: #1a2c52;
+  --wii-banner-camera-coat: rgba(150, 100, 255, 0.5);
+  --wii-banner-camera-coat-2: rgba(60, 220, 170, 0.35);
+  --wii-banner-camera-blade: #1f2226;
+  --wii-banner-camera-blade-edge: #6b727d;
+  --wii-banner-camera-bokeh-1: rgba(255, 196, 90, 0.85);
+  --wii-banner-camera-bokeh-2: rgba(255, 110, 160, 0.75);
+  --wii-banner-camera-bokeh-3: rgba(110, 200, 255, 0.8);
+  --wii-banner-camera-glint: rgba(255, 255, 255, 0.55);
+  /* How far open the iris is: the blades' distance from the middle, as a share of the lens */
+  --wii-banner-camera-open: 9%;
+
+  flex-direction: row;
+  background:
+    radial-gradient(ellipse 60% 80% at 34% 48%, var(--face-100), transparent 70%),
+    linear-gradient(160deg, var(--face-94), var(--face-80));
+}
+
+.wii-banner-camera.wii-banner-lit {
+  --wii-banner-camera-open: 47%;
+}
+
+.wii-banner-camera-lens {
+  position: relative;
+  flex: none;
+  width: 76cqh;
+  height: 76cqh;
+  border-radius: var(--radius-round);
+  /* A silver bezel round the grip */
+  box-shadow:
+    0 0 0 1.6cqh var(--wii-banner-camera-bezel),
+    0 0 0 2cqh var(--wii-banner-camera-bezel-shade),
+    0 3cqh 6cqh var(--black-a40);
+}
+
+/* The focus ring's grip, turning as the lens opens */
+.wii-banner-camera-focus {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  background: repeating-conic-gradient(var(--wii-banner-camera-metal) 0 4deg, var(--wii-banner-camera-metal-lit) 4deg 5.5deg, var(--wii-banner-camera-metal) 5.5deg 7.5deg);
+  transition: transform 900ms cubic-bezier(0.5, 0, 0.2, 1.1);
+}
+
+.wii-banner-lit .wii-banner-camera-focus {
+  transform: rotate(50deg);
+}
+
+.wii-banner-camera-barrel {
+  position: absolute;
+  inset: 9%;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, var(--wii-banner-camera-rim) 62%, var(--wii-banner-camera-metal-lit) 66%, var(--wii-banner-camera-metal) 72%, var(--wii-banner-camera-rim));
+  box-shadow: inset 0 0 0 0.5cqh var(--wii-banner-camera-rim);
+}
+
+.wii-banner-camera-glass,
+.wii-banner-camera-iris,
+.wii-banner-camera-glint {
+  position: absolute;
+  inset: 13%;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+}
+
+.wii-banner-camera-glass {
+  background:
+    radial-gradient(circle at 34% 30%, var(--wii-banner-camera-coat), transparent 36%),
+    radial-gradient(circle at 68% 74%, var(--wii-banner-camera-coat-2), transparent 30%),
+    radial-gradient(circle, var(--wii-banner-camera-glass), var(--wii-banner-camera-glass-deep) 72%);
+}
+
+.wii-banner-camera-bokeh {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: var(--radius-round);
+  background: var(--wii-banner-camera-bokeh-1);
+  filter: blur(0.8cqh);
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+  animation: wii-banner-camera-bokeh 5s ease-in-out infinite alternate;
+}
+
+.wii-banner-camera-bokeh:nth-child(1) { left: 14%; top: 20%; }
+.wii-banner-camera-bokeh:nth-child(2) { left: 56%; top: 14%; width: 20%; height: 20%; background: var(--wii-banner-camera-bokeh-2); animation-delay: -1.5s; }
+.wii-banner-camera-bokeh:nth-child(3) { left: 62%; top: 56%; width: 30%; height: 30%; background: var(--wii-banner-camera-bokeh-3); animation-delay: -3s; }
+.wii-banner-camera-bokeh:nth-child(4) { left: 22%; top: 60%; width: 18%; height: 18%; background: var(--wii-banner-camera-bokeh-2); animation-delay: -4s; }
+.wii-banner-camera-bokeh:nth-child(5) { left: 40%; top: 38%; width: 16%; height: 16%; background: var(--wii-banner-camera-bokeh-3); animation-delay: -2.2s; }
+
+.wii-banner-lit .wii-banner-camera-bokeh {
+  opacity: 1;
+}
+
+.wii-banner-camera-iris {
+  animation: wii-banner-camera-breathe 5s ease-in-out infinite alternate;
+}
+
+/*
+ * Six blades, each a big panel whose inner edge is a line the iris's
+ * opening away from the middle, turned a little about that edge so they
+ * overlap like a real iris. Moving them out opens it.
+ */
+.wii-banner-camera-blade {
+  position: absolute;
+  left: -50%;
+  top: 50%;
+  width: 200%;
+  height: 100%;
+  transform-origin: 50% 0;
+  transform: rotate(var(--blade-turn)) translateY(var(--wii-banner-camera-open)) rotate(24deg);
+  background: linear-gradient(to bottom, var(--wii-banner-camera-blade-edge), var(--wii-banner-camera-blade) 2.5%, var(--wii-banner-camera-blade) 30%, var(--wii-banner-camera-rim));
+  transition: transform 850ms cubic-bezier(0.5, 0, 0.2, 1.08);
+}
+
+.wii-banner-camera-glint::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(120deg, transparent 40%, var(--wii-banner-camera-glint) 50%, transparent 60%);
+  transform: translateX(-80%);
+  animation: wii-banner-camera-glint 5s ease-in-out infinite;
+}
+
+.wii-banner-lit .wii-banner-camera-glint::before {
+  animation-duration: 2.2s;
+}
+
+.wii-banner-camera-side {
+  margin-left: 7cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5cqh;
+  line-height: 1.1;
+}
+
+.wii-banner-camera-icon {
+  width: 30cqh;
+  height: 30cqh;
+  margin-bottom: 1.5cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1.2cqh 1.4cqh var(--black-a20));
+  animation: wii-banner-bob 3.2s ease-in-out infinite;
+}
+
+.wii-banner-camera-title {
+  font-size: var(--wii-banner-title-size);
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.wii-banner-camera-line {
+  font-size: var(--wii-banner-text-size);
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+/* ---- Calculator: an LCD counting up, each digit rolling in */
+
+.wii-banner-calculator {
+  --wii-banner-lcd: #eaf6cf;
+  --wii-banner-lcd-low: #d6e7b0;
+  --wii-banner-lcd-ink: #1f2a19;
+  --wii-banner-lcd-ghost: rgba(31, 42, 25, 0.055);
+  --wii-banner-lcd-edge: #2c3e27;
+  --wii-banner-lcd-shade: rgba(0, 0, 0, 0.28);
+  --wii-banner-lcd-size: 14.5cqh;
+
+  flex-direction: row;
+  background:
+    radial-gradient(ellipse 70% 80% at 28% 40%, var(--face-100), transparent 70%),
+    linear-gradient(160deg, var(--face-94), var(--face-84));
+}
+
+.wii-banner-calc-icon {
+  flex: none;
+  width: 36cqh;
+  height: 36cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1.5cqh 1.5cqh var(--black-a20));
+  animation: wii-banner-bob 3.2s ease-in-out infinite;
+}
+
+.wii-banner-calc-body {
+  margin-left: 6cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4.5cqh;
+}
+
+.wii-banner-calc-lcd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 94cqh;
+  height: 27cqh;
+  padding: 0 3.5cqh;
+  overflow: hidden;
+  border-radius: var(--wii-banner-round-sm);
+  background: linear-gradient(to bottom, var(--wii-banner-lcd-low), var(--wii-banner-lcd) 30%);
+  box-shadow:
+    0 0 0 0.9cqh var(--wii-banner-lcd-edge),
+    inset 0 1cqh 1.6cqh var(--wii-banner-lcd-shade);
+  color: var(--wii-banner-lcd-ink);
+  font-family: var(--font-mono);
+  font-size: var(--wii-banner-lcd-size);
+  line-height: 1;
+}
+
+.wii-banner-calc-ghost {
+  position: absolute;
+  right: 3.5cqh;
+  color: var(--wii-banner-lcd-ghost);
+}
+
+.wii-banner-calc-digits {
+  position: relative;
+  display: flex;
+}
+
+/* Each place is a window the digit rolls down into when it changes */
+.wii-banner-calc-place {
+  display: inline-block;
+  height: 1.05em;
+  overflow: hidden;
+}
+
+.wii-banner-calc-digit {
+  display: inline-block;
+  animation: wii-banner-calc-roll 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+/* Counting in a blur, the digits just change, as a real LCD's do */
+.wii-banner-lit .wii-banner-calc-digit {
+  animation: none;
+}
+
+.wii-banner-calc-keys {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wii-banner-calc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19cqh;
+  height: 14cqh;
+  border-radius: var(--wii-banner-round-sm);
+  background: var(--gradient-platinum);
+  box-shadow:
+    0 0 0 0.5cqh var(--color-border-light),
+    0 0.9cqh 0 var(--color-border),
+    0 1.4cqh 2cqh var(--black-a20);
+  color: var(--color-text-strong);
+  font-size: var(--wii-banner-text-size);
+  font-weight: bold;
+  line-height: 1;
+}
+
+.wii-banner-calc-key:last-child {
+  background: var(--gradient-highlight);
+  color: var(--color-text-on-accent);
+}
+
+.wii-banner-lit .wii-banner-calc-key {
+  animation: wii-banner-calc-press 1.2s ease-out infinite;
+}
+
+.wii-banner-lit .wii-banner-calc-key:nth-child(2) { animation-delay: 0.3s; }
+.wii-banner-lit .wii-banner-calc-key:nth-child(3) { animation-delay: 0.6s; }
+.wii-banner-lit .wii-banner-calc-key:nth-child(4) { animation-delay: 0.9s; }
+
+/* ---- Terminal: Alex's prompt, typing `ls Projects` when lit */
+
+.wii-banner-terminal {
+  --wii-banner-term-bg: #0e1216;
+  --wii-banner-term-glow: rgba(126, 224, 138, 0.09);
+  --wii-banner-term-lines: rgba(255, 255, 255, 0.025);
+  --wii-banner-term-bar: #2a3037;
+  --wii-banner-term-bar-low: #1d2126;
+  --wii-banner-term-bar-edge: #050607;
+  --wii-banner-term-bar-ink: #b3bcc6;
+  --wii-banner-term-ink: #dbe3ea;
+  --wii-banner-term-muted: #8a96a2;
+  --wii-banner-term-user: #7ee08a;
+  --wii-banner-term-path: #7cc4ff;
+  --wii-banner-term-size: 7.6cqh;
+
+  align-items: stretch;
+  justify-content: flex-start;
+  background: var(--wii-banner-term-bg);
+  color: var(--wii-banner-term-ink);
+}
+
+.wii-banner-term-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+  height: 13cqh;
+  background: linear-gradient(to bottom, var(--wii-banner-term-bar), var(--wii-banner-term-bar-low));
+  box-shadow: 0 0.4cqh 0 var(--wii-banner-term-bar-edge);
+  color: var(--wii-banner-term-bar-ink);
+  font-family: var(--font-system);
+  font-size: var(--wii-banner-small-size);
+}
+
+.wii-banner-term-icon {
+  width: 9cqh;
+  height: 9cqh;
+  object-fit: contain;
+}
+
+.wii-banner-term-screen {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 4cqh 5cqh;
+  font-family: var(--font-mono);
+  font-size: var(--wii-banner-term-size);
+  line-height: 1.42;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 0.8cqh, var(--wii-banner-term-lines) 0.8cqh 1.2cqh),
+    radial-gradient(ellipse 90% 70% at 30% 20%, var(--wii-banner-term-glow), transparent 75%);
+}
+
+.wii-banner-term-line {
+  white-space: pre;
+}
+
+.wii-banner-term-muted {
+  color: var(--wii-banner-term-muted);
+}
+
+.wii-banner-term-prompt {
+  color: var(--wii-banner-term-ink);
+}
+
+.wii-banner-term-user {
+  color: var(--wii-banner-term-user);
+}
+
+.wii-banner-term-path {
+  color: var(--wii-banner-term-path);
+}
+
+.wii-banner-term-cursor {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background: var(--wii-banner-term-ink);
+  animation: wii-banner-blink 1.1s steps(1) infinite;
+}
+
+.wii-banner-term-cursor-busy {
+  animation: none;
+}
+
+.wii-banner-term-listing {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.4em;
+}
+
+.wii-banner-term-entry {
+  white-space: pre;
+  animation: wii-banner-term-appear 1ms step-end both;
+}
+
+.wii-banner-term-folder {
+  color: var(--wii-banner-term-path);
+  font-weight: bold;
+}
+
+/* ---- Shared motion */
+
+@keyframes wii-banner-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3cqh); }
+}
+
+@keyframes wii-banner-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7cqh) scale(1.06); }
+  70% { transform: translateY(0) scale(0.98); }
+}
+
+@keyframes wii-banner-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2cqh); }
+}
+
+@keyframes wii-banner-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+@keyframes wii-banner-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+@keyframes wii-banner-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes wii-banner-finder-rise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { transform: translateY(-150cqh) scale(1.05); opacity: 0; }
+}
+
+/* Mostly still, then a little tilt now and then */
+@keyframes wii-banner-finder-nod {
+  0%, 78%, 100% { transform: rotate(0); }
+  84% { transform: rotate(-7deg); }
+  90% { transform: rotate(5deg); }
+  95% { transform: rotate(-2deg); }
+}
+
+@keyframes wii-banner-finder-wave {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  20% { transform: rotate(-12deg) translateY(-1.5cqh); }
+  45% { transform: rotate(10deg) translateY(-2cqh); }
+  70% { transform: rotate(-6deg) translateY(-0.5cqh); }
+}
+
+@keyframes wii-banner-safari-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes wii-banner-nasa-drift {
+  from { transform: scale(1.06) translate(-1.5%, 1%); }
+  to { transform: scale(1.24) translate(2.5%, -2.5%); }
+}
+
+@keyframes wii-banner-nasa-meteor {
+  0% { transform: rotate(18deg) translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: rotate(18deg) translateX(90cqh); opacity: 0; }
+  100% { transform: rotate(18deg) translateX(90cqh); opacity: 0; }
+}
+
+@keyframes wii-banner-poke-rays {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes wii-banner-poke-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5cqh); }
+}
+
+@keyframes wii-banner-poke-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.85); opacity: 0.75; }
+}
+
+/* A hop with a squash on landing */
+@keyframes wii-banner-poke-bounce {
+  0% { transform: translateY(0) scale(1.08, 0.92); }
+  15% { transform: translateY(-4cqh) scale(0.95, 1.06); }
+  45% { transform: translateY(-15cqh) scale(1, 1); }
+  75% { transform: translateY(-2cqh) scale(0.97, 1.03); }
+  88% { transform: translateY(0) scale(1.1, 0.9); }
+  100% { transform: translateY(0) scale(1.08, 0.92); }
+}
+
+@keyframes wii-banner-poke-shadow-bounce {
+  0%, 88%, 100% { transform: scaleX(1.05); opacity: 1; }
+  45% { transform: scaleX(0.6); opacity: 0.45; }
+}
+
+@keyframes wii-banner-leaf-sway {
+  from { transform: rotate(calc(45deg + var(--leaf-lean) - 6deg)); }
+  to { transform: rotate(calc(45deg + var(--leaf-lean) + 6deg)); }
+}
+
+@keyframes wii-banner-leaf-blow {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(60cqw, 18cqh) rotate(220deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(125cqw, 30cqh) rotate(480deg); opacity: 0; }
+}
+
+@keyframes wii-banner-pollen {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  60% { transform: translate(4cqh, -55cqh); }
+  100% { transform: translate(-2cqh, -95cqh); opacity: 0; }
+}
+
+/* The binoculars look one way, then the other */
+@keyframes wii-banner-fieldguide-scan {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  25% { transform: translateY(-3cqh) rotate(-9deg) scale(1.06); }
+  50% { transform: translateY(-1cqh) rotate(0) scale(1.04); }
+  75% { transform: translateY(-3cqh) rotate(9deg) scale(1.06); }
+}
+
+@keyframes wii-banner-planes-glow {
+  from { transform: scale(1); opacity: 0.85; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes wii-banner-planes-cloud {
+  from { transform: translateX(calc(108cqw - var(--cloud-x))); }
+  to { transform: translateX(calc(-40cqh - var(--cloud-x))); }
+}
+
+@keyframes wii-banner-planes-fly {
+  from { transform: translate(-62cqw, 13cqh) rotate(-7deg); }
+  to { transform: translate(110cqw, -20cqh) rotate(-7deg); }
+}
+
+@keyframes wii-banner-planes-bank {
+  from { transform: rotate(-2deg) scaleY(1); }
+  to { transform: rotate(2deg) scaleY(0.94); }
+}
+
+@keyframes wii-banner-planes-strobe {
+  0%, 12% { opacity: 1; }
+  13%, 100% { opacity: 0; }
+}
+
+@keyframes wii-banner-eq {
+  from { transform: scaleY(var(--bar-low)); }
+  to { transform: scaleY(var(--bar-high)); }
+}
+
+@keyframes wii-banner-music-pulse {
+  from { opacity: 0.6; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes wii-banner-music-nod {
+  from { transform: rotate(-4deg) translateY(0); }
+  to { transform: rotate(4deg) translateY(-1.2cqh); }
+}
+
+@keyframes wii-banner-music-float {
+  0% { transform: translate(0, 0) rotate(-12deg) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(7cqh, -34cqh) rotate(14deg) scale(1); opacity: 0; }
+}
+
+@keyframes wii-banner-camera-breathe {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(8deg); }
+}
+
+@keyframes wii-banner-camera-bokeh {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(6%, -8%) scale(1.15); }
+}
+
+@keyframes wii-banner-camera-glint {
+  0%, 55% { transform: translateX(-80%); }
+  100% { transform: translateX(80%); }
+}
+
+@keyframes wii-banner-calc-roll {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+
+@keyframes wii-banner-calc-press {
+  0%, 30%, 100% { transform: translateY(0); filter: none; }
+  8% { transform: translateY(0.8cqh); filter: brightness(0.88); }
+}
+
+@keyframes wii-banner-term-appear {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+/* Less motion: every banner holds still, the lens opens without swinging */
+@media (prefers-reduced-motion: reduce) {
+  .wii-banner,
+  .wii-banner::before,
+  .wii-banner::after,
+  .wii-banner *,
+  .wii-banner *::before,
+  .wii-banner *::after {
+    animation: none;
+    transition: none;
+  }
+}

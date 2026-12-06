@@ -319,7 +319,7 @@ export async function launch(appUrl, outDir, { width = 1280, height = 1000, chro
     tick();
   })`).catch(() => false);   // the page navigated (Restart): nothing to wait for
   if (appUrl !== 'about:blank') {
-    await waitFor(`document.readyState === 'complete' && document.querySelector('.dock-item')`, 'the desktop', 20000);
+    await waitFor(`document.readyState === 'complete' && document.querySelector('.dock-item, .wii-tile')`, 'the desktop', 20000);
     await settle();
   }
 
@@ -348,8 +348,54 @@ export async function launch(appUrl, outDir, { width = 1280, height = 1000, chro
     input.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
   const clickButton = (text) => ev(`[...document.querySelectorAll('button')].find(b => b.textContent.includes(${JSON.stringify(text)}))?.click() ?? 'missing'`);
-  /** Click a dock icon by its label ("Field Guide", "Pokemon"...) and wait for a new window. Only for an app with no window yet: a click on an open app brings its window back (showApp). */
+  /** True while the page is dressed as the Wii (the os setting, data-os on <html>) */
+  const isWii = () => ev(`document.documentElement.dataset.os === 'wii'`);
+  /** The apps a visitor can open, by name: the Dock's labels, or under the Wii its channels and System Preferences (the round button) */
+  const appNames = () => ev(`document.documentElement.dataset.os === 'wii'
+    ? [...[...document.querySelectorAll('.wii-tile[data-channel]')].map(t => t.getAttribute('aria-label').replace(/ channel(, open)?$/, '')), 'System Preferences']
+    : [...document.querySelectorAll('.dock-item:not(.minimized-window) .dock-label')].map(l => l.textContent.trim())`);
+  const SHOWN = `[...document.querySelectorAll('.window:not(.window-hidden)')]`;
+  /** Under the Wii, HOME then Wii Menu: back to the channels, the app left open behind them */
+  const wiiHome = async () => {
+    if (!(await ev(`${SHOWN}.length`))) return;
+    await ev(`document.querySelector('.wii-home-button').click()`);
+    await waitFor(`document.querySelector('.wii-homemenu')`, 'the HOME Menu', 5000);
+    await ev(`[...document.querySelectorAll('.wii-homemenu button')].find(b => b.textContent.trim() === 'Wii Menu').click()`);
+    await waitFor(`${SHOWN}.length === 0`, 'the Wii Menu', 5000);
+    await settle();
+  };
+  /** Back to the bare desktop between apps: every window closed on the Mac; under the Wii, the Wii Menu (wiiHome) */
+  const closeApps = async () => {
+    if (await isWii()) return wiiHome();
+    await ev(`[...document.querySelectorAll('.window-close')].forEach(b => b.click())`);
+    await sleep(300);
+  };
+  /**
+   * Open an app by name ("Field Guide", "Pokemon"...) and wait for its window.
+   * On the Mac it clicks the dock icon and waits for a new window, so only for
+   * an app with no window yet: a click on an open app brings its window back
+   * (showApp). Under the Wii it goes to the Wii Menu, then the channel's tile
+   * and Start (System Preferences: its round button), and waits for the app
+   * full screen.
+   */
   const openApp = async (dockLabel) => {
+    if (await isWii()) {
+      await wiiHome();
+      const tile = `[...document.querySelectorAll('.wii-tile[data-channel]')].find(t => t.getAttribute('aria-label').replace(/ channel(, open)?$/, '') === ${JSON.stringify(dockLabel)})`;
+      const round = `[...document.querySelectorAll('.wii-round')].find(b => b.getAttribute('aria-label') === ${JSON.stringify(dockLabel)})`;
+      await waitFor(`${tile} || ${round}`, `channel "${dockLabel}"`, 15000);
+      if (await ev(`!!(${tile})`)) {
+        await ev(`${tile}.click()`);
+        await waitFor(`document.querySelector('.wii-preview .wii-pill-start')`, `${dockLabel}'s channel screen`, 5000);
+        await settle();
+        await ev(`document.querySelector('.wii-preview .wii-pill-start').click()`);
+      } else {
+        await ev(`${round}.click()`);
+      }
+      await waitFor(`${SHOWN}.length === 1 && document.querySelector('.wii-channel-bar')`, `${dockLabel} full screen`, 10000);
+      await settle();
+      return;
+    }
     const item = `[...document.querySelectorAll('.dock-item')].find(d => d.textContent.trim() === ${JSON.stringify(dockLabel)})`;
     await waitFor(item, `dock item "${dockLabel}"`, 15000);
     const before = await ev(`document.querySelectorAll('.window').length`);
@@ -402,5 +448,5 @@ export async function launch(appUrl, outDir, { width = 1280, height = 1000, chro
     setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome still holding it */ } }, 500);
   };
 
-  return { s, ev, waitFor, settle, shot, apiFetch, check, typeInto, clickButton, openApp, openFieldGuide, drag, clickAt, setGeolocation, denyGeolocation, finish, close, pageErrors, results, outDir };
+  return { s, ev, waitFor, settle, shot, apiFetch, check, typeInto, clickButton, isWii, appNames, wiiHome, closeApps, openApp, openFieldGuide, drag, clickAt, setGeolocation, denyGeolocation, finish, close, pageErrors, results, outDir };
 }

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { useWindows, MENU_BAR_HEIGHT, OwnWindowContext, Point, Size } from '../../contexts/useWindows';
+import type { FrameKind } from '../OS/systems';
 import { FALLBACK_SCALE, scaleToTile } from './scale';
 import './styles.css';
 
@@ -14,8 +15,18 @@ interface WindowProps {
   maximized: boolean;
   /** Hidden in the Dock, but still mounted, so the app keeps its state */
   minimized: boolean;
+  /**
+   * Out of sight but still mounted: minimized, or, full screen, any window
+   * but the front one (layer.ts). Its app is told it is minimized.
+   */
+  hidden: boolean;
   /** The front window: its buttons are in colour, the others' are grey until hovered */
   active: boolean;
+  /**
+   * How the OS theme frames it (OS/systems.ts): a Mac window, or full
+   * screen with no title bar, one app at a time
+   */
+  frame: FrameKind;
 }
 
 const MIN_SIZE: Size = { width: 300, height: 200 };
@@ -42,6 +53,17 @@ interface Gesture {
   size: Size;
 }
 
+/** Where a drag or resize puts the window, with the pointer now at (x, y) */
+const frameAfter = (g: Gesture, x: number, y: number): { position: Point; size: Size } => {
+  const dx = x - g.pointerX;
+  const dy = y - g.pointerY;
+  if (g.kind === 'move') return { position: { x: g.position.x + dx, y: g.position.y + dy }, size: g.size };
+  return {
+    position: g.position,
+    size: { width: Math.max(MIN_SIZE.width, g.size.width + dx), height: Math.max(MIN_SIZE.height, g.size.height + dy) }
+  };
+};
+
 /**
  * A desktop window. Its frame lives in the window context; while a drag or
  * resize is under way the live frame is kept here and saved to the context
@@ -52,6 +74,11 @@ interface Gesture {
  * inert and aria-hidden), so its app keeps its state. The Scale effect
  * shrinks it into its tile in the Dock and grows it back out: this file aims
  * it (--window-to-dock), styles.css runs it.
+ *
+ * Full screen (an OS theme such as the Wii) it has no title bar or resize
+ * handle and fills the space the theme leaves (styles.css). Either way the
+ * app sits in the same element, at the same place in the tree, so switching
+ * themes keeps every app's state (OS/Shell.tsx).
  */
 const Window: React.FC<WindowProps> = ({
   id,
@@ -63,8 +90,11 @@ const Window: React.FC<WindowProps> = ({
   zIndex,
   maximized,
   minimized,
-  active
+  hidden,
+  active,
+  frame: frameKind
 }) => {
+  const fullscreen = frameKind === 'fullscreen';
   const windowRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const [liveFrame, setLiveFrame] = useState<{ position: Point; size: Size } | null>(null);
@@ -94,25 +124,21 @@ const Window: React.FC<WindowProps> = ({
     const g = gesture.current;
     if (!g) return;
     e.preventDefault();
-    const dx = e.clientX - g.pointerX;
-    const dy = e.clientY - g.pointerY;
-    if (g.kind === 'move') {
-      setLiveFrame({ position: { x: g.position.x + dx, y: g.position.y + dy }, size: g.size });
-    } else {
-      setLiveFrame({
-        position: g.position,
-        size: {
-          width: Math.max(MIN_SIZE.width, g.size.width + dx),
-          height: Math.max(MIN_SIZE.height, g.size.height + dy)
-        }
-      });
-    }
+    setLiveFrame(frameAfter(g, e.clientX, e.clientY));
   };
 
+  // The frame to keep comes from where the pointer is let go, not from the
+  // last frame drawn: the last move can arrive in the same moment as the
+  // release, before React has drawn it, and a quick drag would stop short
+  // (window-check caught it, 2026-12-05). A cancel has no reliable place, so
+  // it keeps the last frame drawn.
   const onPointerUp = (e: React.PointerEvent) => {
-    if (!gesture.current) return;
+    const g = gesture.current;
+    if (!g) return;
     gesture.current = null;
-    if (liveFrame) setWindowFrame(id, liveFrame.position, liveFrame.size);
+    const moved = e.clientX !== g.pointerX || e.clientY !== g.pointerY;
+    const final = e.type === 'pointercancel' ? liveFrame : liveFrame || moved ? frameAfter(g, e.clientX, e.clientY) : null;
+    if (final) setWindowFrame(id, final.position, final.size);
     setLiveFrame(null);
     const captor = e.target as Element;
     if (captor.hasPointerCapture?.(e.pointerId)) captor.releasePointerCapture(e.pointerId);
@@ -133,14 +159,15 @@ const Window: React.FC<WindowProps> = ({
   };
 
   // A maximized window follows the browser's size (a phone turning, say),
-  // including any change while it was minimized
+  // including any change while it was minimized. Full screen, its frame
+  // isn't used, so it is left as it was for a return to the Mac.
   useEffect(() => {
-    if (!maximized) return;
+    if (!maximized || fullscreen) return;
     const fit = () => setWindowFrame(id, { x: 0, y: MENU_BAR_HEIGHT }, availableDesktopSize());
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [maximized, id, setWindowFrame]);
+  }, [maximized, fullscreen, id, setWindowFrame]);
 
   // Aim the Scale effect at this window's tile in the Dock. The Dock draws
   // the tile in the same render (it comes first in the desktop, so it has
@@ -150,7 +177,7 @@ const Window: React.FC<WindowProps> = ({
   const minimizedIds = windows.filter(w => w.minimized).map(w => w.id).join(' ');
   useLayoutEffect(() => {
     const el = windowRef.current;
-    if (!minimized || !el) return;
+    if (!minimized || fullscreen || !el) return;
     const aim = () => {
       const tile = document.querySelector(`.dock [data-window-ids~="${id}"] .dock-icon`)?.getBoundingClientRect();
       // The desktop sits at the top left of the screen, so the window's own
@@ -169,19 +196,31 @@ const Window: React.FC<WindowProps> = ({
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [minimized, id, minimizedIds]);
+  }, [minimized, fullscreen, id, minimizedIds]);
 
-  // What the app can know about its window (useOwnWindow)
-  const own = useMemo(() => ({ minimized }), [minimized]);
+  // What the app can know about its window (useOwnWindow): out of sight
+  // counts as minimized, so Camera and Planes stop while hidden
+  const own = useMemo(() => ({ minimized: hidden }), [hidden]);
+
+  const classes = [
+    'window',
+    fullscreen && 'window-fullscreen',
+    maximized && !fullscreen && 'maximized',
+    minimized && 'window-minimized',
+    hidden && 'window-hidden',
+    active && 'window-active'
+  ];
 
   return (
     <div
       ref={windowRef}
-      className={['window', maximized && 'maximized', minimized && 'window-minimized', active && 'window-active'].filter(Boolean).join(' ')}
+      className={classes.filter(Boolean).join(' ')}
       data-window-id={id}
-      inert={minimized}
-      aria-hidden={minimized || undefined}
-      style={{
+      inert={hidden}
+      aria-hidden={hidden || undefined}
+      role={fullscreen ? 'region' : undefined}
+      aria-label={fullscreen ? title : undefined}
+      style={fullscreen ? { zIndex } : {
         left: `${frame.position.x}px`,
         top: `${frame.position.y}px`,
         width: `${frame.size.width}px`,
@@ -196,7 +235,9 @@ const Window: React.FC<WindowProps> = ({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <div className="window-header" onPointerDown={onPointerDownDrag} onDoubleClick={onTitleBarDoubleClick}>
+      {/* Each part keeps its place among the children whatever the frame
+          (a hole where it is left out), so the content is never remounted */}
+      {!fullscreen && <div className="window-header" onPointerDown={onPointerDownDrag} onDoubleClick={onTitleBarDoubleClick}>
         {/* Aqua gems; their ×, − and + are drawn in styles.css and show while
             the pointer is over the group, as in Mac OS X */}
         <div className="window-controls">
@@ -209,13 +250,13 @@ const Window: React.FC<WindowProps> = ({
           />
         </div>
         <div className="window-title">{title}</div>
-      </div>
+      </div>}
 
       <div className="window-content">
         <OwnWindowContext.Provider value={own}>{children}</OwnWindowContext.Provider>
       </div>
 
-      {!maximized && (
+      {!maximized && !fullscreen && (
         <div
           className="window-resize-handle"
           onPointerDown={onPointerDownResize}

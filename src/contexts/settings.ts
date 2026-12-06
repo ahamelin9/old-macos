@@ -3,6 +3,7 @@
 // browser; SettingsContext.tsx holds the live copy. How it all fits: the
 // system-map skill, "Settings".
 import { readStored, writeStored } from './storage';
+import { SYSTEMS, type OsId } from '../components/OS/systems';
 
 /** The one localStorage key. Bump the suffix only for a change old code can't read (see loadSettings). */
 export const SETTINGS_KEY = 'macos-1999-settings-v1';
@@ -28,6 +29,8 @@ export type WallpaperId = (typeof WALLPAPERS)[number]['id'] | 'custom';
  * (dark mode's `theme` came in that way).
  */
 export const CHOICES = {
+  // The OS theme: which system the whole site dresses up as (components/OS/systems.ts)
+  os: SYSTEMS.map(s => s.id) as OsId[],
   wallpaper: [...WALLPAPERS.map(w => w.id), 'custom'] as WallpaperId[],
   // System follows the computer's light or dark setting, live (tokens.css)
   theme: ['system', 'light', 'dark'],

@@ -1,0 +1,800 @@
+/*
+ * The Wii theme's own parts (WiiMenu.tsx): the Wii Menu with its grid of
+ * channels and clock bar, a channel's own screen, the channel bar with the
+ * HOME button, and the HOME Menu. Everything else on screen (every app)
+ * takes the Wii's look from its tokens (src/styles/os/wii.css).
+ *
+ * The palette below is the theme's own, written light-dark() where it needs
+ * a dark twin (the design skill, dark-mode.md). Motion is where the console
+ * shone, so things glow, grow, zoom and slide; reduced motion stills it all.
+ */
+.wii-shell {
+  /* The page: near white with faint lines, or graphite in dark */
+  --wii-bg: light-dark(#f3f4f6, #17191d);
+  --wii-lines: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.025));
+  /* Text on the theme's own parts */
+  --wii-ink: light-dark(#53575d, #d6d9de);
+  --wii-ink-soft: light-dark(#585d64, #c2c6cc);
+  --wii-ink-lit: var(--tint-800);
+  /* The console's light blue, from the ramp (so Graphite greys it) */
+  --wii-blue: var(--blue-450);
+  --wii-glow: color-mix(in srgb, var(--blue-450) 55%, transparent);
+  /* Channels: a white face in a grey ring */
+  --wii-tile-face: var(--color-surface);
+  --wii-tile-ring: light-dark(#c9ced4, #444950);
+  --wii-tile-shadow: light-dark(rgba(60, 70, 80, 0.16), rgba(0, 0, 0, 0.45));
+  --wii-empty: light-dark(#e8eaed, #202327);
+  --wii-empty-line: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.04));
+  /* The bars: white fading to pale grey, with a grey edge */
+  --wii-bar-top: light-dark(#ffffff, #33363c);
+  --wii-bar-bottom: light-dark(#dfe2e6, #23262b);
+  --wii-bar-edge: light-dark(#b8bec6, #4b5058);
+  /* Round buttons and pills: glossy white with a grey ring */
+  --wii-button-top: light-dark(#ffffff, #4a4e56);
+  --wii-button-bottom: light-dark(#e9ecef, #34373d);
+  --wii-button-ring: light-dark(#b9c0c8, #5a5f68);
+  /* The HOME Menu: the channel dimmed behind two pale bands */
+  --wii-scrim: rgba(10, 14, 20, 0.55);
+  --wii-band: light-dark(rgba(246, 248, 250, 0.94), rgba(38, 41, 47, 0.95));
+  /* Display sizes, off the text scale on purpose */
+  --wii-clock-size: 46px;
+  /* Layout: a channel's shape, the clock bar's parts */
+  --wii-tile-ratio: 1.56;
+  --wii-gap: 18px;
+  --wii-bar-height: 136px;
+  --wii-bar-panel: 92px;
+  --wii-well: 96px;
+  --wii-round: 74px;
+  --wii-well-inset: 26px;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, var(--wii-lines) 3px 4px),
+    var(--wii-bg);
+  /* The theme's pointer, the Wii Remote's hand (its tokens, in
+     src/styles/os/wii.css), over everything a mouse can reach, the
+     browser's own controls too */
+  cursor: var(--cursor-default);
+}
+
+.wii-shell :is(a, button, [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  cursor: var(--cursor-pointer);
+}
+
+.wii-shell :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]) {
+  cursor: text;
+}
+
+.wii-shell .wii-glyph {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+/* Every round thing and pill of the theme's own: glossy white in a grey ring */
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel) {
+  background: linear-gradient(to bottom, var(--wii-button-top), var(--wii-button-bottom));
+  border: 2px solid var(--wii-button-ring);
+  color: var(--wii-ink-soft);
+  font-family: var(--font-system);
+  font-weight: bold;
+  text-shadow: none;
+  box-shadow: 0 2px 5px var(--wii-tile-shadow), inset 0 1px 0 var(--white-a60);
+  transition:
+    transform 160ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):focus-visible {
+  outline: none;
+  color: var(--wii-ink-lit);
+  border-color: var(--wii-blue);
+  box-shadow: 0 0 0 3px var(--wii-glow), 0 2px 8px var(--wii-tile-shadow);
+  transform: scale(1.05);
+}
+
+@media (hover: hover) {
+  .wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):hover {
+    color: var(--wii-ink-lit);
+    border-color: var(--wii-blue);
+    box-shadow: 0 0 0 3px var(--wii-glow), 0 2px 8px var(--wii-tile-shadow);
+    transform: scale(1.05);
+  }
+}
+
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):active {
+  transform: scale(0.97);
+  box-shadow: inset 0 2px 4px var(--wii-tile-shadow);
+}
+
+/* ---- The Wii Menu */
+
+/* The Wii's own parts take its ink and type; the apps keep the page's */
+.wii-home,
+.wii-channel-bar,
+.wii-homemenu {
+  color: var(--wii-ink);
+  font-family: var(--font-system);
+}
+
+/* Focusable only so a click inside keeps the focus there */
+.wii-homemenu:focus,
+.wii-preview:focus {
+  outline: none;
+}
+
+.wii-home {
+  position: absolute;
+  inset: 0;
+  animation: wii-home-in 360ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* A channel is open over it: out of the way entirely, so its banners stop,
+   but still mounted, so they keep what they loaded */
+.wii-home.wii-home-away {
+  display: none;
+}
+
+.wii-home-menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wii-grid-area {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+}
+
+/* 4 by 3 on a laptop, as large as fits the space above the clock bar */
+.wii-grid {
+  --wii-columns: 4;
+  --wii-rows: 3;
+  --wii-pad: 28px;
+
+  margin: auto;
+  padding: var(--wii-pad) 0 12px;
+  display: grid;
+  grid-template-columns: repeat(var(--wii-columns), minmax(0, 1fr));
+  gap: var(--wii-gap);
+  width: min(
+    100cqw - 2 * var(--wii-pad),
+    (100cqh - var(--wii-pad) - 12px - (var(--wii-rows) - 1) * var(--wii-gap)) / var(--wii-rows) * var(--wii-tile-ratio) * var(--wii-columns) + (var(--wii-columns) - 1) * var(--wii-gap)
+  );
+}
+
+/* 3 by 4 on a tablet */
+@container (max-width: 899px) {
+  .wii-grid {
+    --wii-columns: 3;
+    --wii-rows: 4;
+    --wii-gap: 16px;
+  }
+}
+
+/* 2 wide on a phone, scrolling */
+@container (max-width: 559px) {
+  .wii-grid {
+    --wii-columns: 2;
+    --wii-pad: 14px;
+    --wii-gap: 12px;
+
+    margin: 0 auto;
+    align-self: flex-start;
+    width: calc(100cqw - 2 * var(--wii-pad));
+    padding-bottom: 16px;
+  }
+}
+
+.wii-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--wii-tile-ratio);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.wii-tile:hover {
+  background: none;
+}
+
+.wii-tile:active {
+  background: none;
+  box-shadow: none;
+  transform: scale(0.97);
+}
+
+.wii-tile:focus-visible {
+  outline: none;
+}
+
+.wii-tile-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--wii-tile-face);
+  border: 3px solid var(--wii-tile-ring);
+  box-shadow: 0 2px 6px var(--wii-tile-shadow);
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+/* Lit: under the mouse, a finger or the focus. It grows, its ring turns
+   blue and glows, and a shine sweeps across it once */
+.wii-tile.wii-tile-lit {
+  z-index: 1;
+  transform: scale(1.07);
+}
+
+.wii-tile-lit .wii-tile-face {
+  border-color: var(--wii-blue);
+  box-shadow: 0 0 0 3px var(--wii-glow), 0 6px 18px var(--wii-tile-shadow);
+  animation: wii-tile-glow 1.6s ease-in-out 200ms infinite;
+}
+
+.wii-tile-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, var(--white-a60) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+.wii-tile-lit .wii-tile-face::after {
+  animation: wii-tile-shine 900ms ease-out;
+}
+
+/* A channel with a window open, as the Dock's triangle says */
+.wii-tile-running {
+  position: absolute;
+  z-index: 3;
+  top: 9px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  background: var(--wii-blue);
+  box-shadow: 0 0 0 2px var(--wii-tile-face), 0 0 8px var(--wii-glow);
+  animation: wii-running 2.4s ease-in-out infinite;
+}
+
+/* The console's empty slots: grey, with faint lines */
+.wii-tile.wii-tile-empty {
+  border: 3px solid var(--wii-tile-ring);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 4px, var(--wii-empty-line) 4px 6px),
+    var(--wii-empty);
+  opacity: 0.8;
+}
+
+/* ---- The clock bar along the bottom of the Wii Menu: a pale panel whose
+   edge rises in a round well at each end, round buttons in the wells, and
+   the time in the middle. The wells are circles under a cover that matches
+   the panel, so the edge runs round them in one line. */
+
+.wii-bar {
+  position: relative;
+  flex: none;
+  height: var(--wii-bar-height);
+}
+
+.wii-bar-panel,
+.wii-bar-cover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--wii-bar-top), var(--wii-bar-bottom));
+}
+
+.wii-bar-panel {
+  height: var(--wii-bar-panel);
+  border-top: 2px solid var(--wii-bar-edge);
+  box-shadow: 0 -3px 10px var(--black-a05);
+}
+
+.wii-bar-cover {
+  height: calc(var(--wii-bar-panel) - 2px);
+}
+
+.wii-bar-well {
+  position: absolute;
+  bottom: calc(var(--wii-bar-panel) - var(--wii-well) * 0.6);
+  width: var(--wii-well);
+  height: var(--wii-well);
+  border-radius: var(--radius-round);
+  background: var(--wii-bar-top);
+  border: 2px solid var(--wii-bar-edge);
+}
+
+.wii-bar-well-left {
+  left: var(--wii-well-inset);
+}
+
+.wii-bar-well-right {
+  right: var(--wii-well-inset);
+}
+
+.wii-round {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--wii-bar-panel) - var(--wii-well) * 0.6 + (var(--wii-well) - var(--wii-round)) / 2);
+  width: var(--wii-round);
+  height: var(--wii-round);
+  padding: 0;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-2xl);
+  letter-spacing: 0.04em;
+}
+
+.wii-round-left {
+  left: calc(var(--wii-well-inset) + (var(--wii-well) - var(--wii-round)) / 2);
+}
+
+.wii-round-right {
+  right: calc(var(--wii-well-inset) + (var(--wii-well) - var(--wii-round)) / 2);
+  font-size: var(--text-4xl);
+}
+
+.wii-clock {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--wii-ink);
+}
+
+.wii-clock-time {
+  font-size: var(--wii-clock-size);
+  font-weight: bold;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-clock-ampm {
+  margin-left: 6px;
+  font-size: var(--text-xl);
+  letter-spacing: 0;
+}
+
+.wii-clock-date {
+  margin-top: 2px;
+  font-size: var(--text-lg);
+  font-weight: bold;
+  color: var(--wii-ink-soft);
+}
+
+/* ---- A channel's own screen, before Start */
+
+.wii-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, var(--wii-lines) 3px 4px),
+    var(--wii-bg);
+  animation: wii-fade-in 220ms ease-out;
+}
+
+.wii-preview-stage {
+  position: relative;
+  flex: none;
+  width: min(92cqw, (100cqh - 170px) * var(--wii-tile-ratio));
+  aspect-ratio: var(--wii-tile-ratio);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--wii-tile-face);
+  border: 4px solid var(--wii-tile-ring);
+  box-shadow: 0 14px 40px var(--wii-tile-shadow);
+  animation: wii-zoom-out-of-tile 420ms cubic-bezier(0.2, 0.9, 0.25, 1.08);
+}
+
+.wii-preview-buttons {
+  display: flex;
+  gap: 24px;
+  animation: wii-rise 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) 120ms backwards;
+}
+
+.wii-pill {
+  min-width: min(200px, 40cqw);
+  height: 56px;
+  padding: 0 28px;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xl);
+}
+
+/* ---- The bar along the bottom while a channel is open */
+
+.wii-channel-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  height: var(--os-frame-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px 0 16px;
+  background: linear-gradient(to bottom, var(--wii-bar-top), var(--wii-bar-bottom));
+  border-top: 2px solid var(--wii-bar-edge);
+  color: var(--wii-ink-soft);
+  animation: wii-bar-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.wii-channel-bar-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: bold;
+}
+
+.wii-channel-bar-name .wii-glyph {
+  font-size: var(--text-2xl);
+}
+
+.wii-channel-bar-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+
+.wii-channel-bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-home-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: var(--radius-round);
+}
+
+/* The round HOME face, as on the Wii Remote */
+.wii-home-button-face {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-round);
+  background: linear-gradient(to bottom, var(--blue-450), var(--blue-600));
+  color: var(--color-text-on-accent);
+  font-size: var(--text-2xl);
+  box-shadow: inset 0 1px 0 var(--white-a50), 0 1px 2px var(--black-a20);
+}
+
+.wii-home-button[aria-expanded="true"] {
+  color: var(--wii-ink-lit);
+  border-color: var(--wii-blue);
+}
+
+/* ---- The HOME Menu */
+
+.wii-homemenu {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  background: var(--wii-scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: wii-fade-in 200ms ease-out;
+}
+
+.wii-homemenu-top,
+.wii-homemenu-bottom {
+  background: var(--wii-band);
+  box-shadow: 0 0 24px var(--black-a30);
+}
+
+.wii-homemenu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  padding: 10px 20px 10px 28px;
+  border-bottom: 3px solid var(--wii-blue);
+  animation: wii-band-down 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.wii-homemenu-title {
+  font-size: var(--text-3xl);
+  font-weight: bold;
+  color: var(--wii-ink);
+  letter-spacing: 0.02em;
+}
+
+.wii-homemenu-close {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lg);
+}
+
+.wii-homemenu-close .wii-glyph {
+  font-size: var(--text-xl);
+}
+
+.wii-homemenu-middle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 28px;
+  padding: 24px;
+}
+
+.wii-homemenu-big {
+  width: min(280px, 80vw);
+  height: 104px;
+  border-radius: var(--radius-xl);
+  border-width: 3px;
+  font-size: var(--text-3xl);
+  color: var(--wii-ink);
+  animation: wii-pop-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 80ms backwards;
+}
+
+.wii-homemenu-big + .wii-homemenu-big {
+  animation-delay: 150ms;
+}
+
+.wii-homemenu-bottom {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 14px 20px 14px 28px;
+  border-top: 3px solid var(--wii-blue);
+  animation: wii-band-up 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.wii-homemenu-label {
+  flex: none;
+  font-size: var(--text-md);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wii-ink-soft);
+}
+
+.wii-homemenu-channels {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 6px 4px;
+}
+
+.wii-homemenu-channel {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  height: 46px;
+  padding: 0 16px 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+}
+
+.wii-homemenu-channel .wii-glyph {
+  font-size: var(--text-2xl);
+}
+
+.wii-homemenu-channel-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+}
+
+.wii-homemenu-channel-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-homemenu-channel.wii-homemenu-channel-current {
+  color: var(--wii-ink-lit);
+  border-color: var(--wii-blue);
+}
+
+/* ---- Phones and small windows */
+
+@media (max-width: 599px) {
+  .wii-shell {
+    --wii-clock-size: 34px;
+    --wii-bar-height: 112px;
+    --wii-bar-panel: 78px;
+    --wii-well: 78px;
+    --wii-round: 60px;
+    --wii-well-inset: 12px;
+  }
+
+  .wii-round-left {
+    font-size: var(--text-xl);
+  }
+
+  .wii-round-right {
+    font-size: var(--text-3xl);
+  }
+
+  .wii-clock {
+    bottom: 10px;
+  }
+
+  .wii-clock-date {
+    font-size: var(--text-base);
+  }
+
+  .wii-preview {
+    gap: 24px;
+  }
+
+  .wii-preview-buttons {
+    gap: 14px;
+    width: min(100%, 360px);
+  }
+
+  .wii-pill {
+    min-width: 0;
+    flex: 1;
+    height: 52px;
+    padding: 0 18px;
+    font-size: var(--text-xl);
+  }
+
+  .wii-channel-bar-name {
+    font-size: var(--text-base);
+  }
+
+  .wii-homemenu-top {
+    min-height: 64px;
+    padding: 8px 12px 8px 18px;
+  }
+
+  .wii-homemenu-title {
+    font-size: var(--text-2xl);
+  }
+
+  .wii-homemenu-middle {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+
+  .wii-homemenu-big {
+    height: 84px;
+    font-size: var(--text-2xl);
+  }
+
+  .wii-homemenu-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px 12px 14px;
+  }
+}
+
+/* ---- Motion */
+
+/* Back to the Wii Menu: it settles into place from a little larger */
+@keyframes wii-home-in {
+  from { opacity: 0; transform: scale(1.05); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wii-tile-glow {
+  0%, 100% { box-shadow: 0 0 0 3px var(--wii-glow), 0 6px 18px var(--wii-tile-shadow); }
+  50% { box-shadow: 0 0 0 5px var(--wii-glow), 0 0 22px var(--wii-glow); }
+}
+
+@keyframes wii-tile-shine {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@keyframes wii-running {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes wii-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* A channel's screen grows out of its tile (ChannelPreview.tsx aims it) */
+@keyframes wii-zoom-out-of-tile {
+  from { transform: var(--wii-zoom-from, scale(0.6)); }
+  to { transform: none; }
+}
+
+@keyframes wii-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wii-bar-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes wii-band-down {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+
+@keyframes wii-band-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes wii-pop-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-shell :is(.wii-home, .wii-channel-bar, .wii-homemenu),
+  .wii-shell :is(.wii-home, .wii-channel-bar, .wii-homemenu) *,
+  .wii-shell :is(.wii-home, .wii-channel-bar, .wii-homemenu) *::after {
+    animation: none;
+    transition: none;
+  }
+
+  .wii-tile.wii-tile-lit {
+    transform: none;
+  }
+}

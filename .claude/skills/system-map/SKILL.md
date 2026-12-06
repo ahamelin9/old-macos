@@ -1,6 +1,6 @@
 ---
 name: system-map
-description: How the macOS 1999 site is put together. Covers the desktop shell (menu bar, windows, dock), the window manager (useWindows), every app in the dock and which outside service each one calls, the Spotify login (local FastAPI and Cloudflare Pages Functions), and deploy (the live address). Read it before changing the desktop, windows or dock, before adding a new app, before touching Spotify, NASA or Safari wiring, and when asked "how does X work?" or "where is X?".
+description: How the macOS 1999 site is put together. Covers the desktop shell (menu bar, windows, dock), the OS themes (Mac OS and the Wii: the Wii Menu, channels, full-screen windows, the HOME button), the window manager (useWindows), every app in the dock and which outside service each one calls, the Spotify login (local FastAPI and Cloudflare Pages Functions), and deploy (the live address). Read it before changing the desktop, windows, dock or a theme, before adding a new app or theme, before touching Spotify, NASA or Safari wiring, and when asked "how does X work?" or "where is X?".
 ---
 
 # How the site is put together
@@ -15,9 +15,12 @@ section in the same piece of work.
      row, the keyboard, where the submenu goes, Sleep and Restart)
    - Finder: its own file, [`finder.md`](finder.md) (the pretend disk,
      keeping the projects' notes true, opening things, the layouts)
+   - OS themes (the Mac and the Wii): their own file,
+     [`themes.md`](themes.md) (the shell, the frames, the Wii Menu and
+     HOME button, adding a theme)
 2. [The window manager](#2-the-window-manager): its own file,
    [`windows.md`](windows.md) (`useWindows`, a window and its buttons,
-   minimize and the Scale effect, the Dock)
+   full screen, minimize and the Scale effect, the Dock)
 3. [Settings: System Preferences](#3-settings-system-preferences)
 4. [The apps](#4-the-apps)
 5. [Outside services, keys and env vars](#5-outside-services-keys-and-env-vars)
@@ -35,27 +38,38 @@ index.html (early settings script)  →  src/main.tsx  →  App.tsx
                                   SettingsProvider       (src/contexts/SettingsContext.tsx; hook in useSettings.ts)
                                     SpotifyProvider      (src/contexts/SpotifyContext.tsx; hook in useSpotify.ts)
                                       WindowProvider     (src/contexts/WindowContext.tsx; hook in useWindows.ts)
-                                        Desktop          (src/components/Desktop/)
-                                          menu bar + clock
-                                            AppleMenu    (the 🍎; AppleMenu.tsx, keys in menuKeys.ts)
-                                          Window × n     (src/components/Window/)
-                                          Dock           (src/components/Dock/)
-                                          RestartAlert, SleepScreen (over everything, when chosen)
+                                        Shell            (src/components/OS/Shell.tsx: the chosen OS theme)
+                                          the theme's chrome, one of:
+                                            Desktop      (Mac OS: src/components/Desktop/)
+                                              menu bar + clock
+                                                AppleMenu  (the 🍎; AppleMenu.tsx, keys in menuKeys.ts)
+                                              Dock       (src/components/Dock/)
+                                              RestartAlert, SleepScreen (over everything, when chosen)
+                                            WiiMenu      (Wii: src/components/OS/Wii/)
+                                          WindowLayer    (src/components/Window/: Window × n, in the theme's frame)
 ```
 
-- **Desktop** (`Desktop.tsx`): the menu bar and the windows. The 🍎 opens
+The shell draws the chrome and then the windows, always at the same two
+places, so switching the OS theme (System Preferences' Themes pane) keeps
+every app mounted as it was. Themes, the Wii, and adding one:
+[`themes.md`](themes.md).
+
+- **Desktop** (`Desktop.tsx`): the Mac's menu bar, Dock and the Apple
+  menu's alerts; `Shell` draws the desktop picture round them and the
+  windows after them. The 🍎 opens
   the Apple menu (below); the other titles (Finder, File…) are
   for show, apart from **Disconnect Spotify**, which appears once you are
   logged in. The clock uses `date-fns`, in the format the settings choose.
-  The desktop draws every window, minimized ones too (hidden), and marks the
-  front one; the Dock comes first. Its
-  background is the chosen wallpaper ([section 3](#3-settings-system-preferences));
-  the default is `public/mac-os-background.jpg`.
+  `WindowLayer` draws every window, minimized ones too (hidden), and marks
+  the front one; the Dock comes first. The desktop's background is the
+  chosen wallpaper ([section 3](#3-settings-system-preferences)), set by
+  `Shell`; the default is `public/mac-os-background.jpg`.
 - **The Apple menu** (`AppleMenu.tsx`, the 🍎): About This Mac, System
   Preferences…, Dock ▸, Force Quit…, Sleep and Restart…. How it works, row
   by row: its own file, [`apple-menu.md`](apple-menu.md).
 - **Window** (`Window.tsx`): drag, resize, the Aqua close, minimize and zoom
-  buttons, double-click to minimize, maximize. [`windows.md`](windows.md),
+  buttons, double-click to minimize, maximize; or, under a full-screen
+  theme, no title bar and one app at a time. [`windows.md`](windows.md),
   section 2.
 - **Kit** (`src/components/Kit/`): small components every app can use,
   styled by the kit's classes. `LoadingImage` so far (the `design` skill,
@@ -86,7 +100,8 @@ browser and nowhere else (no cookies, no network).
 | `src/contexts/desktopPicture.ts` | Checking an upload, shrinking it, and keeping it in IndexedDB |
 | `index.html`, the inline `<script>` | The early script (below) |
 | `src/styles/tokens.css`, its **Settings** block | What each choice looks like (the `design` skill, **Settings reach the styles through tokens**; dark mode in its `dark-mode.md`) |
-| `src/components/Apps/Preferences/` | The app: `Preferences.tsx` (Show All grid, toolbar, the Restore Defaults sheet), `panes.tsx` (the four panes, and the Appearance pane's light, dark and System tiles) |
+| `src/components/Apps/Preferences/` | The app: `Preferences.tsx` (Show All grid, toolbar, the Restore Defaults sheet; it leaves out the panes the OS theme hides), `panes.tsx` (the five panes, the Themes pane's pictures of each theme, and the Appearance pane's light, dark and System tiles) |
+| `src/components/OS/systems.ts`, `src/styles/os/` | The OS themes the `os` setting chooses from, and each one's tokens ([`themes.md`](themes.md)) |
 
 How a setting flows:
 
@@ -97,8 +112,9 @@ How a setting flows:
    defaults, never an error.
 2. **On `<html>`** as a `data-*` attribute per setting (`textSize` →
    `data-text-size="larger"`). `tokens.css` turns each into values, so no
-   app reads a setting itself. The clock and the wallpaper are drawn by
-   `Desktop.tsx` from `useSettings()` instead.
+   app reads a setting itself. The clock (`Desktop.tsx`, the Wii's
+   `ClockBar.tsx`), the wallpaper (`OS/Shell.tsx`) and the OS theme's
+   chrome are drawn from `useSettings()` instead.
 3. **Before the first paint.** The early script in `index.html` reads the
    saved JSON and sets the same attributes before React loads, so a returning
    visitor never sees the default look first. It sets any plain key and
@@ -123,6 +139,10 @@ block under `@media (prefers-color-scheme: dark)` for anything but
 on a dark computer is dark on the first paint, and an older save without
 `theme` gets System. How it looks, and which tokens follow it: the `design`
 skill, `dark-mode.md`. `know-how/dark-mode-check.mjs` proves it.
+
+**The OS theme** is the `os` setting: `mac` (the default) or `wii`, chosen
+in the Themes pane, on `<html>` as `data-os`. It changes much more than a
+look: [`themes.md`](themes.md).
 
 **Adding a setting:**
 
@@ -157,7 +177,7 @@ and on a phone. `Apps/launch.tsx` says what each draws.
 | Camera | `Camera` | Webcam preview and snapshot; Save downloads a JPEG. The webcam is off while the window is minimized and once it closes | `getUserMedia` | |
 | Calculator | `Calculator` | Calculator | none | |
 | Terminal | `Terminal` | Fake shell: `help clear echo date ls cd cat pwd whoami theme history`. It follows the site's light or dark; `theme dark/light` darkens or lightens this one terminal (`--term-bg`/`--term-text`) | none | |
-| System Preferences | `Preferences` | Desktop (seven CSS wallpapers, the photo, or your own picture), Appearance (System, Light or Dark; text size; Blue or Graphite), Dock (size, magnification), Date & Time (12/24-hour, seconds), and Restore Defaults. Its `pane` prop opens it at a pane. [Section 3](#3-settings-system-preferences) | none; IndexedDB and localStorage only | from the Apple menu (the phone Dock leaves it out) |
+| System Preferences | `Preferences` | Themes (Mac OS or Wii: [`themes.md`](themes.md)), Desktop (seven CSS wallpapers, the photo, or your own picture), Appearance (System, Light or Dark; text size; Blue or Graphite), Dock (size, magnification), Date & Time (12/24-hour, seconds), and Restore Defaults. Its `pane` prop opens it at a pane. [Section 3](#3-settings-system-preferences) | none; IndexedDB and localStorage only | from the Apple menu (the phone Dock leaves it out); the Wii button on the Wii |
 | Trash | `Trash` | Placeholder text | none | |
 | (Apple menu) About This Mac | `AboutThisMac` | The logo (the 🍎 on an Aqua gel), "macOS 1999", a version line, and this browser's cores, memory and display. [`apple-menu.md`](apple-menu.md) | none | ✓ |
 | (Apple menu) Force Quit | `ForceQuit` | Every other open window, minimized ones too, with its app's icon; Force Quit closes the picked one | none | ✓ |
@@ -242,6 +262,9 @@ Spotify doesn't accept `localhost` redirect URIs, which is why dev runs on
 8. Give it a project in Finder's `finderFiles.ts`, with a true note on what
    it is and how it's built (`finder.md`); a small app goes in Utilities.
    `finderFiles.test.ts` fails until there is one.
+9. It is a Wii channel with no change (the icon banner). For a banner of
+   its own, add one in `OS/Wii/banners/` ([`themes.md`](themes.md),
+   section 3). Check it opens full screen under the Wii, on a phone too.
 
 ## 9. Known rough edges
 
@@ -255,25 +278,18 @@ when it gets in the way.
   2026-11-16), and nothing else opens it on a phone.
 - Skeleton loaders are in Planes only so far; Alex wants them in every app
   (the `design` skill, **Show a skeleton while something loads**).
-- Some text is under WCAG's contrast bar in both themes: white on
-  Pokémon's paler type colours (rock, grass, bug, fire…), and in light,
-  white window titles on the title bar's pale top. Dark text on the paler
-  types, as ice and ground already have, would fix Pokémon's (an idea,
-  2026-11-15). The current list: know-how, `checking.md`, **Is any text
-  too faint to read?**
-- Each time a window comes to the front it gets a z-index above all the
-  others, with no ceiling, and the menu bar, its Apple menu and the Dock sit at
-  1000 (a minimized window sits at 999 while it shrinks). A visit with
-  about a thousand window clicks would put a window over them. Renumbering the windows from 2 when the top passes, say, 900
-  would keep them under.
+- Some text is under WCAG's contrast bar, the same under the Wii: the list
+  is in know-how, `checking.md`, **Is any text too faint to read?** Dark
+  text on Pokémon's paler types would fix theirs (an idea, 2026-11-15).
 - At Larger text, Dock labels are cut short ("Nasa N…"), and Pokémon's
   18-column type chart loses Dark, Steel and Fairy in the 400px window
   (it already loses Steel and Fairy at Medium). A container query giving
   it 9 columns in a narrow window, like its phone rule, would fix both
   sizes.
-- `npm run build` warns that the main JavaScript chunk is over 500 kB (590 kB,
-  183 kB gzipped, on 2026-11-16, after Planes). It's a warning, not an error; splitting
-  the apps into lazy-loaded chunks would clear it.
+- `npm run build` warns that the main JavaScript chunk is over 500 kB (632 kB,
+  196 kB gzipped, on 2026-12-05, after the Wii theme). It's a warning, not an
+  error; splitting the apps, and each OS theme's chrome (`themes.md`), into
+  lazy-loaded chunks would clear it.
 - The local Spotify backend listens on `0.0.0.0:8000` (`backend/main.py`), so
   other devices on the same network can reach it while it runs. `127.0.0.1`
   would be enough, since Vite's proxy is on the same Mac.
@@ -284,5 +300,3 @@ when it gets in the way.
   `getOAuthToken` hands back the token from that moment. After about an hour
   of playing, the SDK may report an auth error. Fixing it needs a Premium
   login to test.
-- `npm run backend` needs FastAPI installed: `pip install -r
-  backend/requirements.txt`.

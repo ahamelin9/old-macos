@@ -613,7 +613,7 @@
   font-size: var(--text-sm);
   font-weight: bold;
   color: var(--tone-0);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .finder-doc-window .finder-doc-menu:hover {

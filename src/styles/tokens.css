@@ -207,6 +207,14 @@
     --radius-lg: 8px;
     --radius-xl: 12px;
     --radius-round: 50%;
+    --radius-pill: 999px;     /* ends fully round, whatever the height */
+
+    /* ---- Pointers. The system's own here; an OS theme can draw its own
+       (src/styles/os/), so stylesheets use these, not the bare keywords */
+    --cursor-default: default;       /* an arrow where text would show an I-beam */
+    --cursor-pointer: pointer;       /* something to click */
+    --cursor-grab: grab;             /* something to drag */
+    --cursor-grabbing: grabbing;     /* while it is dragged */
 
     /* ---- Gradients */
     --gradient-platinum: linear-gradient(to bottom, var(--face-97), var(--face-90));
@@ -232,6 +240,22 @@
     --shadow-inset: inset 0 1px 3px var(--black-a30);
     --shadow-text: 0 1px 0 var(--white-a50);        /* embossed text on platinum */
     --shadow-text-dark: 0 1px 1px var(--black-a30); /* white text on a title bar */
+
+    /* ---- Controls: what a plain button, the main action's button and a
+       text field are made of (base.css, kit.css), and the scroll bars. The
+       Mac's here; an OS theme can give its controls their own shape
+       (src/styles/os/). An app's own rules still win over these */
+    --radius-button: var(--radius);
+    --shadow-button-hover: var(--shadow-button);      /* a button under the pointer */
+    --gradient-button-primary: var(--gradient-aqua);  /* mac-button-primary */
+    --gradient-button-primary-pressed: var(--blue-700);
+    --color-button-primary-text: var(--color-text-on-accent);
+    --color-button-primary-edge: var(--blue-800);
+    --shadow-button-primary-text: var(--shadow-text-dark);
+    --radius-field: var(--radius-xs);                 /* mac-field */
+    --shadow-field-focus: var(--shadow-inset);        /* a field being typed in */
+    --scrollbar-color: auto;                          /* the browser's own */
+    --scrollbar-width: auto;
 
     /* ---- Wallpapers: each is a whole `background` value, used by the desktop
        and by System Preferences' swatches. The ids and names are WALLPAPERS

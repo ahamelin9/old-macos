@@ -9,6 +9,11 @@
 // App names are the Dock's labels, plus "Apple menu", "About This Mac",
 // "Force Quit" and "Restart alert".
 //
+// --settings '{"os":"wii"}' scans the Wii instead: the Wii Menu, a channel's
+// screen ("Channel screen"), every channel and System Preferences full
+// screen, the channel bar and the HOME Menu ("HOME Menu"). The Mac's menu
+// bar, Dock and Apple menu aren't there to scan.
+//
 // The theme defaults to dark. For each element with its own text, it takes
 // the text colour and walks up through the backgrounds behind it, blending
 // see-through ones, until it reaches an opaque one. Best effort where that
@@ -167,16 +172,33 @@ const report = (label, r) => {
   for (const f of r.fails) console.log(`        ${f.ratio}:1 (needs ${f.need})  ${f.fg} on ${f.bg}${f.gradient ? ' (gradient)' : ''}  ${f.where}  "${f.text}"`);
 };
 
-const t = await launch(appUrl, outDir, { width: 1400, height: 900 });
+// Its screenshots come without CHECK_SHOTS=1
+const page = await launch(appUrl, outDir, { width: 1400, height: 900 });
+const t = { ...page, shot: (name, selector) => page.shot(name, selector, { force: true }) };
 try {
   await t.s('Page.addScriptToEvaluateOnNewDocument', { source: SEED });
   await t.s('Page.reload');
-  await t.waitFor(`document.querySelectorAll('.dock-item').length > 0`, 'the dock');
+  await t.waitFor(`document.querySelector('.dock-item, .wii-tile')`, 'the desktop');
   await sleep(800);
-  console.log(`theme: ${THEME}${Object.keys(EXTRA).length ? ', settings ' + JSON.stringify(EXTRA) : ''}; <html> data-theme=${await t.ev(`document.documentElement.dataset.theme`)}, color-scheme ${await t.ev(`getComputedStyle(document.documentElement).colorScheme`)}\n`);
-  report('menu bar', await t.ev(SCAN(`document.querySelector('.mac-menu-bar')`)));
-  report('Dock labels (judged on the Dock\'s own glass)', await t.ev(SCAN(`document.querySelector('.dock')`)));
-  if (wanted('Apple menu')) {
+  const wii = await t.isWii();
+  console.log(`theme: ${THEME}${Object.keys(EXTRA).length ? ', settings ' + JSON.stringify(EXTRA) : ''}; <html> data-theme=${await t.ev(`document.documentElement.dataset.theme`)}, data-os=${await t.ev(`document.documentElement.dataset.os`)}, color-scheme ${await t.ev(`getComputedStyle(document.documentElement).colorScheme`)}\n`);
+  if (wii) {
+    report('the Wii Menu: its channels and clock bar', await t.ev(SCAN(`document.querySelector('.wii-home')`)));
+    await t.shot('contrast-wii-menu.png');
+    if (wanted('Channel screen')) {
+      await t.ev(`document.querySelector('.wii-tile[data-channel]').click()`);
+      await t.waitFor(`document.querySelector('.wii-preview .wii-pill-start')`, 'a channel screen', 5000);
+      await sleep(300);
+      report('a channel\'s screen', await t.ev(SCAN(`document.querySelector('.wii-preview')`)));
+      await t.shot('contrast-wii-channel-screen.png');
+      await t.ev(`[...document.querySelectorAll('.wii-preview .wii-pill')].find(b => b.textContent.trim() === 'Wii Menu').click()`);
+      await sleep(300);
+    }
+  } else {
+    report('menu bar', await t.ev(SCAN(`document.querySelector('.mac-menu-bar')`)));
+    report('Dock labels (judged on the Dock\'s own glass)', await t.ev(SCAN(`document.querySelector('.dock')`)));
+  }
+  if (!wii && wanted('Apple menu')) {
     await t.ev(`document.querySelector('.mac-menu-bar-apple').click()`);
     await sleep(150);
     await hoverOver(t, menuRow('Dock'));
@@ -187,17 +209,24 @@ try {
     await t.ev(`document.querySelector('.mac-menu-bar-apple').click()`);
     await sleep(150);
   }
-  const apps = await t.ev(`[...document.querySelectorAll('.dock-item:not(.minimized-window) .dock-label')].map(l => l.textContent.trim())`);
+  const apps = await t.appNames();
+  let channelBar = false;
   for (const app of apps) {
     if (only.length && !only.includes(app)) continue;
     await t.openApp(app);
     await t.ev(`(() => { document.querySelectorAll('[data-shot]').forEach(e => delete e.dataset.shot); ${frontWindow}.dataset.shot = '1'; })()`);
-    await t.ev(`${frontWindow}.querySelector('.window-maximize').click()`);
+    if (!wii) await t.ev(`${frontWindow}.querySelector('.window-maximize').click()`);
     await settle(t);
     report(app, await t.ev(SCAN(frontWindow)));
-    await t.shot(`contrast-${app.replace(/\W+/g, '-').toLowerCase()}.png`, '[data-shot="1"]');
+    await t.shot(`contrast-${app.replace(/\W+/g, '-').toLowerCase()}.png`, wii ? undefined : '[data-shot="1"]');
+    if (wii && !channelBar) {
+      channelBar = true;
+      report('the channel bar', await t.ev(SCAN(`document.querySelector('.wii-channel-bar')`)));
+    }
     if (app === 'System Preferences') {
-      for (const pane of ['Desktop', 'Appearance', 'Dock', 'Date & Time']) {
+      // Every pane it shows (the Wii leaves out Desktop and Dock)
+      const panes = await t.ev(`[...${frontWindow}.querySelectorAll('.preferences-pane-button')].map(b => b.textContent.trim())`);
+      for (const pane of panes) {
         await t.ev(`${frontWindow}.querySelector('.preferences-show-all').click()`);
         await sleep(100);
         await t.ev(`[...${frontWindow}.querySelectorAll('.preferences-pane-button')].find(b => b.textContent.includes(${JSON.stringify(pane)})).click()`);
@@ -212,12 +241,20 @@ try {
       await t.shot('contrast-system-preferences-sheet.png', '[data-shot="1"]');
       await t.ev(`[...${frontWindow}.querySelectorAll('.preferences-sheet button')].find(b => b.textContent === 'Cancel').click()`);
     }
-    await t.ev(`[...document.querySelectorAll('.window-close')].forEach(b => b.click())`);
-    await sleep(300);
+    if (wii && app === apps.find(a => wanted(a)) && wanted('HOME Menu')) {
+      await t.ev(`document.querySelector('.wii-home-button').click()`);
+      await t.waitFor(`document.querySelector('.wii-homemenu')`, 'the HOME Menu', 5000);
+      await sleep(300);
+      report('the HOME Menu', await t.ev(SCAN(`document.querySelector('.wii-homemenu')`)));
+      await t.shot('contrast-wii-home-menu.png');
+      await t.ev(`document.querySelector('.wii-homemenu-close').click()`);
+      await sleep(300);
+    }
+    await t.closeApps();
   }
   // The windows and the alert the Apple menu opens
   const markFront = () => t.ev(`(() => { document.querySelectorAll('[data-shot]').forEach(e => delete e.dataset.shot); ${frontWindow}.dataset.shot = '1'; })()`);
-  if (wanted('About This Mac')) {
+  if (!wii && wanted('About This Mac')) {
     await fromAppleMenu(t, 'About This Mac');
     await markFront();
     await t.ev(`${frontWindow}.querySelector('.window-maximize').click()`);
@@ -227,7 +264,7 @@ try {
     await t.ev(`[...document.querySelectorAll('.window-close')].forEach(b => b.click())`);
     await sleep(300);
   }
-  if (wanted('Force Quit')) {
+  if (!wii && wanted('Force Quit')) {
     await t.openApp('Terminal');
     await t.openApp('Calculator');
     await t.ev(`[...document.querySelectorAll('.window')].find(w => w.querySelector('.window-title')?.textContent === 'Terminal').querySelector('.window-minimize').click()`);
@@ -241,7 +278,7 @@ try {
     await t.ev(`[...document.querySelectorAll('.window-close')].forEach(b => b.click())`);
     await sleep(300);
   }
-  if (wanted('Restart alert')) {
+  if (!wii && wanted('Restart alert')) {
     await fromAppleMenu(t, 'Restart');
     report('Restart\'s alert', await t.ev(SCAN(`document.querySelector('.desktop-alert')`)));
     await t.shot('contrast-restart-alert.png');

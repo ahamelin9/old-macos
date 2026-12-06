@@ -12,7 +12,7 @@ short however much the list grows.
 
 ## Index
 
-**Checking your work**: [checking.md](checking.md), and one feature's own check in [feature-checks.md](feature-checks.md)
+**Checking your work**: [checking.md](checking.md); one app's own check in [feature-checks.md](feature-checks.md), and the shell's (System Preferences, dark mode, the Apple menu, minimize, the Wii) in [shell-checks.md](shell-checks.md)
 
 | Symptom or task | Entry |
 |---|---|
@@ -24,13 +24,15 @@ short however much the list grows.
 | Check Finder: folders, Back and Forward, the info pane, documents, projects opening their apps, as List | [Does Finder still work?](feature-checks.md#does-finder-still-work) |
 | Check NASA News's sidebar: past days, scrolling, search, dates | [Does NASA News's sidebar still work?](feature-checks.md#does-nasa-newss-sidebar-still-work) |
 | Check Pokémon's forms: Megas and Gigantamax in the line, Other forms, live spot-checks | [Do Pokémon's forms still work?](feature-checks.md#do-pokémons-forms-still-work) |
-| Check System Preferences: every setting, reloads, uploads, Restore Defaults, storage blocked, sizes | [Does System Preferences still work?](feature-checks.md#does-system-preferences-still-work) |
-| Check dark mode: System following the computer live, Light and Dark, the first paint, reloads, the Appearance tiles | [Does dark mode still work?](feature-checks.md#does-dark-mode-still-work) |
-| Check the Apple menu: opening and closing, the keyboard, every row, Sleep, Restart, the phone | [Does the Apple menu still work?](feature-checks.md#does-the-apple-menu-still-work) |
+| Check System Preferences: every setting, reloads, uploads, Restore Defaults, storage blocked, sizes | [Does System Preferences still work?](shell-checks.md#does-system-preferences-still-work) |
+| Check dark mode: System following the computer live, Light and Dark, the first paint, reloads, the Appearance tiles | [Does dark mode still work?](shell-checks.md#does-dark-mode-still-work) |
+| Check the Apple menu: opening and closing, the keyboard, every row, Sleep, Restart, the phone | [Does the Apple menu still work?](shell-checks.md#does-the-apple-menu-still-work) |
 | Check Planes: the map, the chosen plane's panel, refreshing, place search, Find a Plane | [Does Planes still work?](feature-checks.md#does-planes-still-work) |
-| Check minimize: apps keep their state, the Dock's tiles and triangles, Dock clicks, the Scale effect, the window buttons, the phone | [Does minimize still work?](feature-checks.md#does-minimize-still-work) |
-| A playing `<audio>` barely moves in headless Chrome, Music has no `<audio>`, a check comes out dark, or a double-click never arrives | [Does minimize still work?](feature-checks.md#does-minimize-still-work), lessons |
-| A highlight or colour looks missing in a screenshot | [Does the Apple menu still work?](feature-checks.md#does-the-apple-menu-still-work), lessons |
+| Check minimize: apps keep their state, the Dock's tiles and triangles, Dock clicks, the Scale effect, the window buttons, the phone | [Does minimize still work?](shell-checks.md#does-minimize-still-work) |
+| A playing `<audio>` barely moves in headless Chrome, Music has no `<audio>`, a check comes out dark, or a double-click never arrives | [Does minimize still work?](shell-checks.md#does-minimize-still-work), lessons |
+| Check the Wii theme: choosing it, the HOME Menu, the grid with mouse, keys and touch, channels full screen, state kept, back to the Mac, reloads, dark, the phone | [Does the Wii theme still work?](shell-checks.md#does-the-wii-theme-still-work) |
+| A finger slide in a check lights nothing past the first touch, or closing a menu on pointerdown leaves the focus on `<body>` or presses what was behind it | [Does the Wii theme still work?](shell-checks.md#does-the-wii-theme-still-work), lessons |
+| A highlight or colour looks missing in a screenshot | [Does the Apple menu still work?](shell-checks.md#does-the-apple-menu-still-work), lessons |
 | Find text too faint to read, in dark or light; what's left over | [Is any text too faint to read?](checking.md#is-any-text-too-faint-to-read) |
 | Planes says the plane data isn't answering, but only in dev | [Planes says the plane data isn't answering, in dev only](checking.md#planes-says-the-plane-data-isnt-answering-in-dev-only) |
 | Nothing works on the port the preview reported | [The dev server isn't on the port the preview says](checking.md#the-dev-server-isnt-on-the-port-the-preview-says) |
@@ -52,6 +54,7 @@ short however much the list grows.
 
 | Symptom or task | Entry |
 |---|---|
+| A window drag or resize stops a little short of where the pointer was let go | `system-map` skill, `windows.md`, section 2 (the frame comes from the release) |
 | `TypeError … '_leaflet_pos'` | [Leaflet throws `_leaflet_pos` after the map closes](maps-and-layout.md#leaflet-throws-_leaflet_pos-after-the-map-closes) |
 | A map is part grey after a resize or after being hidden | [A map is half grey or the wrong size](maps-and-layout.md#a-map-is-half-grey-or-the-wrong-size-after-a-resize-or-being-hidden) |
 | A map gets wider with its window but no taller | [A map stays small when the window is made big](maps-and-layout.md#a-map-stays-small-when-the-window-is-made-big) |
@@ -100,12 +103,13 @@ picked from what changed. Run one by hand with
 | `nasa-check.mjs` | NASA News's sidebar at three sizes (`feature-checks.md`) |
 | `pokemon-forms-check.mjs` | Pokémon's Megas, Gigantamax and Other forms at three sizes, with spot-checks (`feature-checks.md`) |
 | `style-diff.mjs` | Snapshots every button's computed style, to diff before and after a CSS change (`maps-and-layout.md`) |
-| `app-shots.mjs` | Before-and-after screenshots of every app on a laptop and a phone, with a pixel diff; `--settings` shoots with a setting on, `--scheme dark` fakes a dark computer (`design` skill, section 4) |
-| `preferences-check.mjs` | System Preferences: every setting, reloads, the early script, uploads, Restore Defaults, blocked storage, sizes (`feature-checks.md`) |
-| `dark-mode-check.mjs` | Dark mode: System following the computer live, Light and Dark, the first paint, reloads, Graphite, Restore Defaults, the Appearance tiles (`feature-checks.md`) |
-| `contrast-scan.mjs` | Every app's text against what's behind it, the Apple menu and the windows it opens too, in dark or light, with the failures listed (`checking.md`) |
-| `apple-menu-check.mjs` | The Apple menu: mouse, keyboard and touch, every row, `showApp`, Sleep, Restart, the phone, and screenshots in each look (`feature-checks.md`) |
-| `minimize-check.mjs` | Minimize: state kept, Music, Camera, Field Guide's map, the Dock's tiles and triangles, Dock clicks, the Scale effect, double-click, the window buttons, the phone; pass/fail only (`feature-checks.md`) |
+| `app-shots.mjs` | Before-and-after screenshots of every app on a laptop and a phone, with a pixel diff; `--settings` shoots with a setting on (`{"os":"wii"}`: every channel full screen), `--scheme dark` fakes a dark computer (`design` skill, section 4) |
+| `preferences-check.mjs` | System Preferences: every setting, reloads, the early script, uploads, Restore Defaults, blocked storage, sizes (`shell-checks.md`) |
+| `dark-mode-check.mjs` | Dark mode: System following the computer live, Light and Dark, the first paint, reloads, Graphite, Restore Defaults, the Appearance tiles (`shell-checks.md`) |
+| `contrast-scan.mjs` | Every app's text against what's behind it, the Apple menu and the windows it opens too (or, under the Wii, its menu, channel screen and HOME Menu), in dark or light, with the failures listed (`checking.md`) |
+| `apple-menu-check.mjs` | The Apple menu: mouse, keyboard and touch, every row, `showApp`, Sleep, Restart, the phone, and screenshots in each look (`shell-checks.md`) |
+| `minimize-check.mjs` | Minimize: state kept, Music, Camera, Field Guide's map, the Dock's tiles and triangles, Dock clicks, the Scale effect, double-click, the window buttons, the phone; pass/fail only (`shell-checks.md`) |
+| `wii-check.mjs` | The Wii theme: choosing it, the HOME Menu, the grid with mouse, keys and touch, channels full screen, state kept and Reset, the round buttons, back to the Mac, the reload before React, dark and Graphite, the phone; pass/fail only (`shell-checks.md`) |
 
 ## Adding an entry
 

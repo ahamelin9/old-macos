@@ -106,7 +106,7 @@ still makes one terminal dark in either theme.
 - `know-how/dark-mode-check.mjs`: System follows the computer both ways
   live, Light and Dark override it, the first paint of a first visit on a
   dark computer, reloads, an older save, Graphite, Restore Defaults, and the
-  pane's tiles at every size (know-how, `feature-checks.md`).
+  pane's tiles at every size (know-how, `shell-checks.md`).
 - `know-how/contrast-scan.mjs`: every app's text against what is behind
   it, in dark by default (`--theme light` for light).
 - `app-shots.mjs … --settings '{"theme":"dark"}'` shoots every app in

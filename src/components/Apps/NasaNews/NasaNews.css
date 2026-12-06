@@ -385,7 +385,7 @@
   font-size: var(--text-sm);
   color: var(--nasa-blue-ink);
   text-decoration: underline;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .nasa-container .hd-active {

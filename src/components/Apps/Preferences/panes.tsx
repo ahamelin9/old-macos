@@ -1,4 +1,4 @@
-// The four panes of System Preferences. Each reads and changes the shared
+// The panes of System Preferences. Each reads and changes the shared
 // settings (useSettings); nothing here is saved by the pane itself.
 // React
 import React, { useId, useRef, useState } from 'react';
@@ -7,6 +7,8 @@ import { format } from 'date-fns';
 // Context
 import { useSettings } from '../../../contexts/useSettings';
 import { WALLPAPERS, clockPattern, type Settings, type WallpaperId } from '../../../contexts/settings';
+import { SYSTEMS, type OsId } from '../../OS/systems';
+import { PICTURES } from '../../OS/pictures';
 
 interface Option<T> { value: T; label: React.ReactNode }
 
@@ -58,6 +60,51 @@ const Check: React.FC<{ label: string; text: string; checked: boolean; onChange:
     </div>
   </div>
 );
+
+/** A theme's own little picture (it lives with the theme: OS/pictures.ts), in the pane's frame */
+const ThemePicture: React.FC<{ id: OsId }> = ({ id }) => {
+  const Picture = PICTURES[id];
+  return <span className="preferences-system-picture"><Picture /></span>;
+};
+
+/**
+ * The OS theme: which system the whole site dresses up as. Each is a big
+ * picture with its name and a line about it, as radio buttons. Switching
+ * keeps every app open as it is (OS/Shell.tsx).
+ */
+export const ThemesPane: React.FC = () => {
+  const { settings, change } = useSettings();
+  const id = useId();
+  return (
+    <div className="preferences-pane">
+      <div className="preferences-systems" role="radiogroup" aria-label="Theme">
+        {SYSTEMS.map(system => (
+          <label
+            key={system.id}
+            className={`preferences-system${settings.os === system.id ? ' preferences-system-selected' : ''}`}
+          >
+            <input
+              type="radio"
+              className="preferences-system-input"
+              name={id}
+              checked={settings.os === system.id}
+              onChange={() => change({ os: system.id })}
+            />
+            <ThemePicture id={system.id} />
+            <span className="preferences-system-name">
+              {system.name} <span className="preferences-system-year">{system.year}</span>
+            </span>
+            <span className="preferences-system-blurb">{system.blurb}</span>
+          </label>
+        ))}
+      </div>
+      <p className="preferences-note">
+        The whole site changes, every app with it. Your open apps stay open as they are, and your other
+        settings, light or dark included, carry over.
+      </p>
+    </div>
+  );
+};
 
 const swatchBackground = (id: WallpaperId, pictureUrl: string | null) =>
   id === 'custom' ? `url(${pictureUrl}) var(--wallpaper-custom)` : `var(--wallpaper-${id})`;
@@ -216,7 +263,7 @@ export const DateTimePane: React.FC = () => {
   ];
   return (
     <div className="preferences-pane">
-      <Choice label="Menu bar clock" value={settings.clock} options={clocks} onChange={clock => change({ clock })} />
+      <Choice label="Clock" value={settings.clock} options={clocks} onChange={clock => change({ clock })} />
       <Check
         label=""
         text="Show seconds"

@@ -51,7 +51,7 @@
 .preferences-app .preferences-show-all:disabled {
   background: var(--gradient-platinum);
   box-shadow: none;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .preferences-app .preferences-title {
@@ -220,6 +220,31 @@
     var(--white-a60);
 }
 
+/* Themes: a little Mac screen with a Wii channel in front of it */
+.preferences-app .preferences-icon-themes::before {
+  left: 0;
+  top: 2px;
+  width: 24px;
+  height: 18px;
+  border: 1px solid var(--preferences-icon-edge);
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(var(--preferences-mac-bar), var(--preferences-mac-bar)) top / 100% 3px no-repeat,
+    var(--wallpaper-aqua);
+  box-shadow: var(--shadow-raised);
+}
+
+.preferences-app .preferences-icon-themes::after {
+  right: 0;
+  bottom: 2px;
+  width: 20px;
+  height: 14px;
+  border: 2px solid var(--preferences-wii-blue);
+  border-radius: var(--radius-sm);
+  background: var(--preferences-wii-tile);
+  box-shadow: 0 0 4px var(--preferences-wii-blue), var(--shadow-raised);
+}
+
 /* Date & Time: a clock at a quarter to four */
 .preferences-app .preferences-icon-datetime {
   border: 2px solid var(--preferences-icon-edge);
@@ -285,7 +310,7 @@
   align-items: center;
   gap: 5px;
   line-height: 1.5;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .preferences-app .preferences-example {
@@ -306,7 +331,7 @@
   border: 1px solid var(--color-border);
   background: var(--gradient-platinum);
   box-shadow: var(--shadow-raised);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .preferences-app .preferences-radio {
@@ -360,7 +385,7 @@
   gap: 4px;
   font-size: var(--text-sm);
   line-height: 1.3;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 /* The radio button itself is hidden; its picture shows the choice */
@@ -425,6 +450,73 @@
 /* System: the light window over the dark one, cut on the diagonal */
 .preferences-app .preferences-theme-window-dark + .preferences-theme-window-light {
   clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+/* Themes: a card per OS theme, its picture, name and a line about it */
+.preferences-app .preferences-systems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.preferences-app .preferences-system {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  cursor: var(--cursor-pointer);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.preferences-app .preferences-system-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-light);
+}
+
+.preferences-app .preferences-system:has(.preferences-system-input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The radio button itself is hidden; the card shows the choice */
+.preferences-app .preferences-system-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.preferences-app .preferences-system-name {
+  margin-top: 4px;
+  font-size: var(--text-base);
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.preferences-app .preferences-system-year {
+  font-weight: normal;
+  color: var(--color-text-muted);
+}
+
+/* The frame each theme's picture fills (OS/pictures.ts) */
+.preferences-app .preferences-system-picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-raised);
 }
 
 /* The highlight colours, as little gels beside their names */

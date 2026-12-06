@@ -5,7 +5,7 @@ Part of the `system-map` skill. The index is in `SKILL.md`.
 ## Contents
 
 1. [The window manager](#1-the-window-manager)
-2. [A window](#2-a-window)
+2. [A window](#2-a-window), and full screen
 3. [Minimize](#3-minimize)
 4. [The Dock](#4-the-dock)
 5. [Decisions](#5-decisions)
@@ -23,7 +23,7 @@ the provider file exports only a component (react-refresh).
 | `openApp(appId, request?)` | Opens a new window of an app from `src/components/Apps/apps.ts`, whatever is open already |
 | `openWindow(title, content)` | Adds a window with any content and no app. Every window opens in front: 400×300 at a random spot near the top left, shrunk and clamped to fit a phone. Ids come from a counter |
 | `closeWindow(id)` | Removes it from the list, which unmounts its app |
-| `focusWindow(id)` | Brings it to the front (no change, and no re-render, if it's already there) |
+| `focusWindow(id)` | Brings it to the front (no change, and no re-render, if it's already there). The front window gets a z-index one above the rest; past 900 they are all numbered again from 2, in order, so no window climbs over the menu bar, the Dock or the Wii's bars (`zOrder.ts`, tested) |
 | `setWindowFrame(id, position, size)` | Saves where it is. Window calls it when a drag or resize ends |
 | `minimizeWindow(id)` / `restoreWindow(id)` | Hide it in the Dock, numbering it (`minimizedAt`) so the tiles keep their order / bring it back in front, where it was |
 | `maximizeWindow(id, position, size)` / `unmaximizeWindow(id)` | Fill the desktop, remembering the old frame / go back to it |
@@ -32,6 +32,11 @@ the provider file exports only a component (react-refresh).
   Window keeps the moving frame in local state and saves it on pointer-up.
 - Each window carries its app's `appId`; `showApp` finds windows by it,
   never by title.
+- `WindowLayer.tsx` draws them all in the OS theme's frame, and
+  `layer.ts` (tested) says which is in front (`frontWindow`: the highest one
+  not minimized) and which are out of sight (`isHidden`). The shell draws
+  it at the same place whatever the theme, so a theme change keeps every
+  window mounted ([`themes.md`](themes.md)).
 - `content` is a React element made when the window opens (`launchApp` in
   `Apps/launch.tsx`). It stays mounted until the window closes, minimized or
   not; closing loses an app's state unless the app saves it.
@@ -44,15 +49,32 @@ the provider file exports only a component (react-refresh).
 
 - Drag it by the title bar, resize it from the bottom-right handle (minimum
   300×200). The pointer is captured by the title bar or the handle, not the
-  whole window, so a double-click still lands on the title bar.
+  whole window, so a double-click still lands on the title bar. The frame
+  kept at the end comes from where the pointer is let go (`frameAfter`),
+  not the last frame drawn: Chrome can deliver the last move with the
+  release, before React draws it, and every drag stopped one step short
+  (`window-check` failed so on 2026-12-05, on the last commit too: a newer
+  Chrome, not a code change).
 - **Double-click the title bar to minimize**, as in Mac OS X.
 - Maximize fills the space between the 26px menu bar and the Dock, which it
   measures from `.dock`, and re-measures when the browser resizes.
 - A press anywhere inside a window brings it to the front. The front window
-  is the highest one showing; Desktop marks it `window-active`.
+  is the highest one showing; `WindowLayer` marks it `window-active`.
 - Content sits in `.window-content`, which is the element that scrolls.
   Music, NASA News and System Preferences fill it edge to edge and scroll
   their own panes (`.window-content:has(…)`).
+- **Full screen** (`frame="fullscreen"`, under the Wii): no title bar or
+  resize handle; `.window-fullscreen` fills the screen down to
+  `--os-frame-bottom`, the theme's own bar. Only the front window shows;
+  every other one is `window-hidden` (invisible, inert, aria-hidden, and
+  told it is minimized through `useOwnWindow`) and comes back with a quick
+  zoom. Its frame and maximized state are left alone, so a return to the
+  Mac finds each window where it was. The content keeps its place among the
+  window's children in both frames, so nothing remounts. Scope every
+  full-screen rule to `.window-fullscreen`: an unscoped
+  `.window-hidden { visibility: hidden }` once hid the Mac's minimized
+  windows at once, before the Scale effect could play (2026-12-05;
+  `minimize-check` caught it).
 - **The buttons** are Aqua gems, 14px: a darker rim, a glow rising from the
   bottom and a white shine on the top half (`::before`). Their ×, − and +
   are drawn with gradients in `--window-glyph`, see-through until the pointer
@@ -72,11 +94,12 @@ the provider file exports only a component (react-refresh).
 - **A minimized window stays mounted, hidden**, so its app keeps its state:
   Terminal its typed text, Field Guide its search and its map (hidden by
   `visibility`, the map keeps its size, so Leaflet never sees it shrink),
-  Music keeps playing. Desktop draws every window. A minimized one has
+  Music keeps playing. `WindowLayer` draws every window. A minimized one has
   `window-minimized` (invisible), `inert` and `aria-hidden`, and no inline
   z-index, so it never counts as the front window.
 - **An app that should stop while hidden reads `useOwnWindow().minimized`.**
-  Camera turns the webcam off, so the camera light isn't on for a hidden
+  It is true for any window out of sight: minimized, or, full screen under
+  the Wii, behind the front one. Camera turns the webcam off, so the camera light isn't on for a hidden
   window, and back on when restored.
 - **The Scale effect**: the window shrinks into its Dock tile in 250ms and
   grows back out on restore. Window aims it: it measures its tile's
@@ -84,8 +107,9 @@ the provider file exports only a component (react-refresh).
   again while minimized when other tiles come or go, or the screen resizes,
   so a restore grows from where the tile is now. `styles.css` runs it, above
   the other windows and under the Dock (z-index 999), and hides the window
-  once it lands. Reduced motion makes it instant. The Dock comes before the
-  windows in `Desktop.tsx`, so it has fitted itself before a window measures.
+  once it lands. Reduced motion makes it instant. The Dock (in the Mac's
+  chrome, `Desktop.tsx`) comes before the windows, as `Shell` draws the
+  chrome first, so it has fitted itself before a window measures.
 - Force Quit lists minimized windows too (`apple-menu.md`).
 
 ## 4. The Dock
@@ -137,4 +161,4 @@ All 2026-11-15.
 
 `know-how/minimize-check.mjs` proves all of this in a real browser, and
 `know-how/window-check.mjs` the dragging, resizing and maximizing
-(know-how, `feature-checks.md` and `checking.md`).
+(know-how, `shell-checks.md` and `checking.md`).

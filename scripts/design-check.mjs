@@ -9,6 +9,9 @@
 //    src/styles/base.css styles bare elements.
 //  - No !important (the cascade layers make it unnecessary).
 //  - No raw colours in .ts/.tsx files either (inline styles drift).
+//  - The pointer comes from a token (cursor: var(--cursor-pointer)), not
+//    the bare pointer, default, grab or grabbing, so an OS theme's own
+//    pointer (the Wii's hand) reaches every app.
 //  - Text, fills and borders follow dark mode. The palette (--grey-*,
 //    --blue-*) looks the same in light and dark, so outside an app's own
 //    palette a --grey-* is flagged (use a role, a --tone-* or, in a
@@ -40,6 +43,9 @@ const BASELINE = join(ROOT, 'scripts/design-baseline.json');
 
 export const TOKENS = 'src/styles/tokens.css';
 export const BASE = 'src/styles/base.css';
+// Each OS theme's tokens (src/styles/os/<id>.css): raw values are allowed, as
+// in tokens.css, but only as custom properties under :root[data-os="<id>"]
+export const OS_TOKENS = /^src\/styles\/os\/([\w-]+)\.css$/;
 
 // Each stylesheet, and the class prefixes its selectors may start with. A
 // class matches a prefix when it equals it or starts with "<prefix>-". The
@@ -49,6 +55,10 @@ export const PREFIXES = {
   'src/components/Desktop/styles.css': ['desktop', 'mac-menu-bar'],
   'src/components/Dock/styles.css': ['dock'],
   'src/components/Window/styles.css': ['window'],
+  'src/components/OS/Wii/Wii.css': ['wii'],
+  'src/components/OS/Wii/WiiPicture.css': ['wii'],
+  'src/components/OS/Mac/MacPicture.css': ['os-mac'],
+  'src/components/OS/Wii/banners/banners.css': ['wii'],
   'src/components/Apps/AboutThisMac/AboutThisMac.css': ['about'],
   'src/components/Apps/Calculator/Calculator.css': ['calculator'],
   'src/components/Apps/Camera/Camera.css': ['camera'],
@@ -140,9 +150,32 @@ export const parseCss = (text) => {
   return { rules, keyframes };
 };
 
+/**
+ * An OS theme's tokens: only custom properties, and only under its own
+ * :root[data-os="<id>"], so a theme can change values but never restyle an
+ * app, and is inert while another theme is on.
+ */
+const checkOsTokens = (text, id) => {
+  const problems = [];
+  const scope = `:root[data-os="${id}"]`;
+  const { rules, keyframes } = parseCss(text);
+  for (const k of keyframes) problems.push({ line: k.line, text: `@keyframes ${k.name}`, hint: 'an OS theme\'s tokens file holds tokens only: put motion in the theme\'s own stylesheet' });
+  for (const rule of rules) {
+    for (const sel of splitSelectors(rule.selector)) {
+      if (!sel.startsWith(scope)) problems.push({ line: rule.line, text: sel, hint: `scope every rule to the theme: start it with ${scope}` });
+    }
+    for (const d of rule.decls) {
+      if (!d.prop.startsWith('--')) problems.push({ line: d.line, text: `${d.prop}: ${d.value}`, hint: 'set tokens (custom properties) only: the apps follow them' });
+    }
+  }
+  return problems;
+};
+
 /** Every design problem in one stylesheet, as { line, text, hint }. */
 export const checkCss = (rel, text) => {
   if (rel === TOKENS) return [];
+  const os = rel.match(OS_TOKENS);
+  if (os) return checkOsTokens(text, os[1]);
   const problems = [];
   const add = (line, text, hint) => problems.push({ line, text, hint });
   const prefixes = PREFIXES[rel];
@@ -182,6 +215,7 @@ export const checkCss = (rel, text) => {
       if (d.prop === 'font-size' && /\d/.test(bare)) add(d.line, `${d.prop}: ${value}`, 'use a text size, e.g. var(--text-md)');
       if (/^border(-[a-z]+)*-radius$/.test(d.prop) && /[1-9]/.test(bare)) add(d.line, `${d.prop}: ${value}`, 'use a corner, e.g. var(--radius)');
       if (d.prop === 'font' && /\d|[a-z]{4,}/i.test(bare.replace(/\b(inherit|bold|normal|italic)\b/g, ''))) add(d.line, `${d.prop}: ${value}`, 'set font-size and font-family from tokens instead of the font shorthand');
+      if (d.prop === 'cursor' && /\b(pointer|default|grabbing|grab)\b/.test(bare)) add(d.line, `${d.prop}: ${value}`, 'use a pointer token, e.g. var(--cursor-pointer), so an OS theme\'s own pointer shows');
     }
   }
   return problems;

@@ -23,7 +23,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-field);
     padding: 4px 6px;
     box-shadow: var(--shadow-inset);
   }
@@ -31,32 +31,34 @@
   .mac-field:focus {
     outline: 2px solid var(--color-accent-light);
     outline-offset: 0;
+    box-shadow: var(--shadow-field-focus);
   }
 
-  /* The blue Aqua button, for the one main action in a view */
+  /* The blue Aqua button, for the one main action in a view (an OS theme
+     can draw it its own way: tokens.css, Controls) */
   .mac-button-primary {
-    background: var(--gradient-aqua);
-    border-color: var(--blue-800);
-    color: var(--color-text-on-accent);
-    text-shadow: var(--shadow-text-dark);
+    background: var(--gradient-button-primary);
+    border-color: var(--color-button-primary-edge);
+    color: var(--color-button-primary-text);
+    text-shadow: var(--shadow-button-primary-text);
   }
 
   .mac-button-primary:hover {
-    background: var(--gradient-aqua);
+    background: var(--gradient-button-primary);
     filter: brightness(1.08);
   }
 
   .mac-button-primary:active {
-    background: var(--blue-700);
+    background: var(--gradient-button-primary-pressed);
   }
 
   /* Waiting on something (Camera before the webcam starts): dimmed, not clickable-looking */
   .mac-button-primary:disabled {
-    background: var(--gradient-aqua);
+    background: var(--gradient-button-primary);
     box-shadow: none;
     filter: saturate(0.4);
     opacity: 0.6;
-    cursor: default;
+    cursor: var(--cursor-default);
   }
 
   /* Loading, empty and error messages, centred in the window */
@@ -76,7 +78,7 @@
   .mac-list-row {
     padding: 4px 6px;
     border-radius: var(--radius);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .mac-list-row:hover,
@@ -159,7 +161,7 @@
     padding: 2px 14px 2px 20px;
     line-height: 1.4;
     white-space: nowrap;
-    cursor: default;
+    cursor: var(--cursor-default);
     user-select: none;
     outline: none;
   }

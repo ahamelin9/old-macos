@@ -1,0 +1,42 @@
+/* The Mac's picture in the Themes pane (MacPicture.tsx) */
+.os-mac-picture {
+  --os-mac-picture-bar: var(--white-a80);
+  --os-mac-picture-page: var(--grey-100);
+  --os-mac-picture-title: linear-gradient(#6d8cbe, #4769a5);
+  --os-mac-picture-dock: var(--white-a50);
+
+  position: absolute;
+  inset: 0;
+  background: var(--wallpaper-aqua);
+}
+
+.os-mac-picture-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7%;
+  background: var(--os-mac-picture-bar);
+}
+
+.os-mac-picture-window {
+  position: absolute;
+  left: 14%;
+  top: 18%;
+  width: 52%;
+  height: 50%;
+  border-radius: var(--radius-xs);
+  background:
+    var(--os-mac-picture-title) top / 100% 16% no-repeat,
+    var(--os-mac-picture-page);
+  box-shadow: var(--shadow-raised);
+}
+
+.os-mac-picture-dock {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 4%;
+  height: 12%;
+  border: 1px solid var(--white-a60);
+  border-radius: var(--radius-xs);
+  background: var(--os-mac-picture-dock);
+}

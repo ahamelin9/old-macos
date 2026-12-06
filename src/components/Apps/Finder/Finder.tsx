@@ -16,7 +16,8 @@ import {
 import { back, canGoBack, canGoForward, current, forward, startHistory, visit, type History } from './finderHistory';
 // Parts
 import FinderIcon from './FinderIcon';
-import TextDocument, { DocText } from './TextDocument';
+import { DocText } from './TextDocument';
+import { useShowDocument } from './useShowDocument';
 // Styling
 import './Finder.css';
 
@@ -78,7 +79,8 @@ const InfoPane: React.FC<{ node: FinderNode; folderShowing: boolean; onOpen: () 
  * project as the real app, a link in a new tab.
  */
 const Finder: React.FC = () => {
-  const { windows, openWindow, focusWindow, restoreWindow, showApp } = useWindows();
+  const { showApp } = useWindows();
+  const showDocument = useShowDocument();
   const [history, setHistory] = useState<History>(() => startHistory('home'));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<View>(readView);
@@ -109,13 +111,9 @@ const Finder: React.FC = () => {
       case 'link':
         window.open(node.url, '_blank', 'noopener,noreferrer');
         return;
-      case 'document': {
+      case 'document':
         // One window per document: opening it again brings that one back
-        const already = windows.find(w => !w.appId && w.title === node.name);
-        if (!already) openWindow(node.name, <TextDocument body={node.body} />);
-        else if (already.minimized) restoreWindow(already.id);
-        else focusWindow(already.id);
-      }
+        showDocument(node);
     }
   };
 

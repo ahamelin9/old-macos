@@ -22,6 +22,10 @@ describe('checkCss', () => {
     expect(problems('.planes-a { color: #333; } .planes-b { background: linear-gradient(white, rgba(0,0,0,.2)); } .planes-c { border: 1px solid red; }')).toHaveLength(3);
   });
 
+  it('wants the pointer from a token, so an OS theme can draw its own', () => {
+    expect(problems('.planes-a { cursor: pointer; } .planes-b { cursor: var(--cursor-grab); } .planes-c { cursor: progress; }')).toEqual(['cursor: pointer']);
+  });
+
   it('leaves words that only contain a colour name alone', () => {
     expect(problems('.planes-a { filter: grayscale(100%); white-space: nowrap; background: url(red.png); content: "black"; }')).toEqual([]);
   });
@@ -60,5 +64,25 @@ describe('checkScript', () => {
   it('flags every colour string, but not other strings or marked lines', () => {
     expect(checkScript('x.tsx', `style={{ color: '#ff4444', background: "rgba(0,0,0,0.1)" }}\nconst id = '#main';\nconst c = '#1DB954'; // design-exception: Spotify green`).map(p => p.text))
       .toEqual(['#ff4444', 'rgba(0,0,0,0.1)']);
+  });
+});
+
+describe('an OS theme\'s tokens (src/styles/os/)', () => {
+  const OS = 'src/styles/os/wii.css';
+
+  it('allows raw values as custom properties under its own data-os', () => {
+    expect(problems('@layer tokens { :root[data-os="wii"] { --blue-450: #34beed; --radius: 8px; } :root[data-os="wii"]:not([data-highlight="graphite"]) { --blue-600: #0b7fb0; } }', OS)).toEqual([]);
+  });
+
+  it('flags a rule outside its own data-os, and anything but a custom property', () => {
+    expect(problems(':root { --blue-450: #34beed; } :root[data-os="mac"] { --radius: 8px; } :root[data-os="wii"] { color: red; }', OS)).toEqual([
+      ':root',
+      ':root[data-os="mac"]',
+      'color: red'
+    ]);
+  });
+
+  it('flags keyframes: motion belongs in the theme\'s own stylesheet', () => {
+    expect(problems('@keyframes wii-spin { from { --x: 0 } }', OS)).toEqual(['@keyframes wii-spin']);
   });
 });

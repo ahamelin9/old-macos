@@ -3,7 +3,10 @@
 Part of the `apis` skill. Used by NASA News
 (`src/components/Apps/NasaNews/`: `apod.ts` fetches and reads a post,
 `apodDays.ts` fetches the sidebar's past days, searches and dates, and
-`NasaNews.tsx` shows them).
+`NasaNews.tsx` shows them), and by the Wii's NASA channel banner, which
+calls `fetchApod` once per page load when the Wii Menu first draws
+(`OS/Wii/banners/live.ts`; it draws its own starry sky on a video day or a
+failure).
 
 ## What the site uses
 
