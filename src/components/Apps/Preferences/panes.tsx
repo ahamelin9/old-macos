@@ -1,14 +1,15 @@
-// The panes of System Preferences. Each reads and changes the shared
-// settings (useSettings); nothing here is saved by the pane itself.
+// The Mac's panes of System Preferences, in the Mac OS X style. Each reads
+// and changes the shared settings (useSettings); nothing here is saved by
+// the pane itself. The choices each offers come from choices.ts, which
+// every theme's Settings screen shares.
 // React
 import React, { useId, useRef, useState } from 'react';
-// Packages
-import { format } from 'date-fns';
 // Context
 import { useSettings } from '../../../contexts/useSettings';
-import { WALLPAPERS, clockPattern, type Settings, type WallpaperId } from '../../../contexts/settings';
+import { WALLPAPERS, type Settings, type WallpaperId } from '../../../contexts/settings';
 import { SYSTEMS, type OsId } from '../../OS/systems';
 import { PICTURES } from '../../OS/pictures';
+import { clockExample, optionsFor } from './choices';
 
 interface Option<T> { value: T; label: React.ReactNode }
 
@@ -164,12 +165,6 @@ export const DesktopPane: React.FC = () => {
   );
 };
 
-const THEMES: Option<Settings['theme']>[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' }
-];
-
 /**
  * Light, dark or the computer's own setting, as three small pictures of a
  * window, after Mac OS X's appearance picker. Each is a radio button, so
@@ -181,7 +176,7 @@ const ThemeChoice: React.FC<{ value: Settings['theme']; onChange: (theme: Settin
     <div className="preferences-row" role="radiogroup" aria-labelledby={`${id}-label`}>
       <span id={`${id}-label`} className="preferences-label">Appearance:</span>
       <div className="preferences-themes">
-        {THEMES.map(option => (
+        {optionsFor('theme').map(option => (
           <label key={option.value} className="preferences-theme">
             <input
               type="radio"
@@ -202,24 +197,18 @@ const ThemeChoice: React.FC<{ value: Settings['theme']; onChange: (theme: Settin
   );
 };
 
-const TEXT_SIZES: Option<Settings['textSize']>[] = [
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-  { value: 'larger', label: 'Larger' }
-];
-
-const HIGHLIGHTS: Option<Settings['highlight']>[] = [
-  { value: 'blue', label: <><span className="preferences-dot preferences-dot-blue" aria-hidden="true" />Blue</> },
-  { value: 'graphite', label: <><span className="preferences-dot preferences-dot-graphite" aria-hidden="true" />Graphite</> }
-];
+// Each highlight colour with its swatch dot beside it
+const HIGHLIGHTS: Option<Settings['highlight']>[] = optionsFor('highlight').map(option => ({
+  value: option.value,
+  label: <><span className={`preferences-dot preferences-dot-${option.value}`} aria-hidden="true" />{option.label}</>
+}));
 
 export const AppearancePane: React.FC = () => {
   const { settings, change } = useSettings();
   return (
     <div className="preferences-pane">
       <ThemeChoice value={settings.theme} onChange={theme => change({ theme })} />
-      <Choice label="Text size" value={settings.textSize} options={TEXT_SIZES} onChange={textSize => change({ textSize })} />
+      <Choice label="Text size" value={settings.textSize} options={optionsFor('textSize')} onChange={textSize => change({ textSize })} />
       <Choice label="Highlight colour" value={settings.highlight} options={HIGHLIGHTS} onChange={highlight => change({ highlight })} />
       <p className="preferences-note">
         System follows your computer's light or dark setting, and changes when it does. Text size changes the
@@ -229,17 +218,11 @@ export const AppearancePane: React.FC = () => {
   );
 };
 
-const DOCK_SIZES: Option<Settings['dockSize']>[] = [
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' }
-];
-
 export const DockPane: React.FC = () => {
   const { settings, change } = useSettings();
   return (
     <div className="preferences-pane">
-      <Choice label="Icon size" value={settings.dockSize} options={DOCK_SIZES} onChange={dockSize => change({ dockSize })} />
+      <Choice label="Icon size" value={settings.dockSize} options={optionsFor('dockSize')} onChange={dockSize => change({ dockSize })} />
       <Check
         label="Magnification"
         text="Icons grow under the pointer"
@@ -251,16 +234,13 @@ export const DockPane: React.FC = () => {
   );
 };
 
-// A fixed time for the examples beside each choice, so they read the same all day
-const EXAMPLE = new Date(2000, 0, 1, 15, 45, 30);
-
 export const DateTimePane: React.FC = () => {
   const { settings, change } = useSettings();
-  const example = (clock: Settings['clock']) => format(EXAMPLE, clockPattern({ clock, clockSeconds: settings.clockSeconds }));
-  const clocks: Option<Settings['clock']>[] = [
-    { value: '12', label: <>12-hour <span className="preferences-example">({example('12')})</span></> },
-    { value: '24', label: <>24-hour <span className="preferences-example">({example('24')})</span></> }
-  ];
+  // Each clock with how it would show a quarter to four
+  const clocks: Option<Settings['clock']>[] = optionsFor('clock').map(option => ({
+    value: option.value,
+    label: <>{option.label} <span className="preferences-example">({clockExample(option.value, settings.clockSeconds)})</span></>
+  }));
   return (
     <div className="preferences-pane">
       <Choice label="Clock" value={settings.clock} options={clocks} onChange={clock => change({ clock })} />

@@ -117,7 +117,9 @@ A theme's own parts (the Wii Menu) are like an app: a stylesheet in
 `src/components/OS/<Name>/`, its prefix in `PREFIXES` in the check, its own
 palette at the top of its root class (`.wii-shell`), and `light-dark()` for
 a palette colour that needs a dark twin (`dark-mode.md`, section 3). Its
-keyframes carry its prefix, and reduced motion stills them.
+keyframes carry its prefix, and reduced motion stills them. A Settings
+screen of its own (`themes.md`, step 5) is the same: the Wii's is
+`WiiSettings.css`, with the Wii's palette and its glossy pills.
 
 ## 4. Proving it
 

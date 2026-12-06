@@ -11,7 +11,8 @@
 //
 // --settings '{"os":"wii"}' scans the Wii instead: the Wii Menu, a channel's
 // screen ("Channel screen"), every channel and System Preferences full
-// screen, the channel bar and the HOME Menu ("HOME Menu"). The Mac's menu
+// screen (as the Wii's Settings: each page of its list, and each setting's
+// page), the channel bar and the HOME Menu ("HOME Menu"). The Mac's menu
 // bar, Dock and Apple menu aren't there to scan.
 //
 // The theme defaults to dark. For each element with its own text, it takes
@@ -269,7 +270,29 @@ try {
       channelBar = true;
       report('the channel bar', await t.ev(SCAN(`document.querySelector('.wii-channel-bar')`)));
     }
-    if (app === 'System Preferences') {
+    if (app === 'System Preferences' && await t.ev(`!!${frontWindow}.querySelector('.wii-settings')`)) {
+      // The Wii's Settings: each page of the list, then each setting's page and Restore Defaults'
+      const inSettings = (sel) => `${frontWindow}.querySelector(${JSON.stringify(sel)})`;
+      const ids = [];
+      for (let page = 1; page < 5; page++) {
+        report(`Settings, page ${page}`, await t.ev(SCAN(frontWindow)));
+        ids.push(...await t.ev(`[...${frontWindow}.querySelectorAll('.wii-settings-item')].map(b => b.dataset.item)`));
+        if (await t.ev(`${inSettings('.wii-settings-arrow:not(.wii-settings-arrow-left)')}.disabled`)) break;
+        await t.ev(`${inSettings('.wii-settings-arrow:not(.wii-settings-arrow-left)')}.click()`);
+        await sleep(400);
+      }
+      for (const id of ids) {
+        if (!(await t.ev(`!!${inSettings(`[data-item="${id}"]`)}`))) {
+          await t.ev(`${inSettings('.wii-settings-arrow:not(:disabled)')}.click()`);
+          await sleep(400);
+        }
+        await t.ev(`${inSettings(`[data-item="${id}"]`)}.click()`);
+        await sleep(450);
+        report(`Settings, ${await t.ev(`${inSettings('.wii-settings-title')}.textContent`)}`, await t.ev(SCAN(frontWindow)));
+        await t.ev(`${inSettings('.wii-settings-back')}.click()`);
+        await sleep(400);
+      }
+    } else if (app === 'System Preferences') {
       // Every pane it shows (the Wii leaves out Desktop and Dock)
       const panes = await t.ev(`[...${frontWindow}.querySelectorAll('.preferences-pane-button')].map(b => b.textContent.trim())`);
       for (const pane of panes) {

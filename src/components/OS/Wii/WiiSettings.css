@@ -1,0 +1,407 @@
+/*
+ * System Preferences under the Wii (WiiSettings.tsx): a title band, big
+ * buttons four to a page between two arrows, and a page of big choices for
+ * each setting, with Back at the bottom left. The buttons share the Wii's
+ * glossy white look with its other pills (Wii.css, "Every round thing and
+ * pill"); the colours are the Wii's own palette, set on .wii-shell.
+ * Sized from the screen it fills (a size container), so it fits a laptop,
+ * a phone and a phone on its side.
+ */
+.wii-settings {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, var(--wii-lines) 3px 4px),
+    var(--wii-bg);
+  color: var(--wii-ink);
+  font-family: var(--font-system);
+}
+
+/* ---- The title band, with the page dots */
+.wii-settings .wii-settings-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 32px;
+  background: linear-gradient(to bottom, var(--wii-bar-top), var(--wii-bar-bottom));
+  border-bottom: 3px solid var(--wii-blue);
+  animation: wii-settings-band-down 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.wii-settings .wii-settings-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-2xl);
+  font-weight: bold;
+}
+
+.wii-settings .wii-settings-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.wii-settings .wii-settings-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  background: var(--wii-button-ring);
+}
+
+.wii-settings .wii-settings-dot-on {
+  background: var(--wii-blue);
+  box-shadow: 0 0 0 3px var(--wii-glow);
+}
+
+/* ---- The middle: scrolls only when a choice's pictures can't fit */
+.wii-settings .wii-settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Centred, but never pushed above the top where it can't be scrolled to */
+  justify-content: flex-start;
+  justify-content: safe center;
+  gap: 18px;
+  padding: 20px 16px;
+}
+
+/* ---- The list: the arrows either side of the page of buttons */
+.wii-settings .wii-settings-pager {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 780px);
+}
+
+.wii-settings .wii-settings-list {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2.4cqh, 18px);
+}
+
+.wii-settings .wii-settings-item {
+  width: 100%;
+  min-height: clamp(48px, 10.5cqh, 70px);
+  padding: 6px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xl);
+  text-align: left;
+}
+
+.wii-settings .wii-settings-item-value {
+  font-size: var(--text-lg);
+  color: var(--color-accent-text);
+}
+
+.wii-settings .wii-settings-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: var(--radius-round);
+  font-size: var(--text-2xl);
+}
+
+.wii-settings .wii-settings-arrow .wii-glyph {
+  color: var(--color-accent-text);
+}
+
+.wii-settings .wii-settings-arrow-left .wii-glyph {
+  transform: scaleX(-1);
+}
+
+/* No page that way: the arrow keeps its place, unseen */
+.wii-settings .wii-settings-arrow:disabled {
+  visibility: hidden;
+}
+
+.wii-settings .wii-settings-note {
+  margin: 0;
+  max-width: 620px;
+  text-align: center;
+  font-size: var(--text-md);
+  color: var(--wii-ink-soft);
+}
+
+/* ---- A setting's page: a line about it, then its choices */
+.wii-settings .wii-settings-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: min(100%, 680px);
+  animation: wii-settings-rise 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.wii-settings .wii-settings-about {
+  margin: 0;
+  max-width: 560px;
+  text-align: center;
+  font-size: var(--text-lg);
+  color: var(--wii-ink-soft);
+}
+
+.wii-settings .wii-settings-choices {
+  width: 100%;
+  display: grid;
+  /* How many side by side comes from the component, by the number of choices */
+  grid-template-columns: repeat(var(--wii-settings-columns), minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wii-settings .wii-settings-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: clamp(52px, 11cqh, 76px);
+  padding: 8px 16px;
+  border-radius: var(--radius-xl);
+  font-size: var(--text-xl);
+}
+
+.wii-settings .wii-settings-choices-pictures .wii-settings-choice {
+  padding: 12px;
+}
+
+/* The chosen one is lit, as the console lit it */
+.wii-settings .wii-settings-choice.wii-settings-choice-chosen {
+  color: var(--wii-ink-lit);
+  border-color: var(--wii-blue);
+  box-shadow: 0 0 0 3px var(--wii-glow), 0 2px 8px var(--wii-tile-shadow);
+}
+
+/* The radio button itself is hidden; the big button shows the choice and its focus */
+.wii-settings .wii-settings-radio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-settings .wii-settings-choice:has(.wii-settings-radio:focus-visible) {
+  color: var(--wii-ink-lit);
+  border-color: var(--wii-blue);
+  box-shadow: 0 0 0 5px var(--wii-glow), 0 2px 8px var(--wii-tile-shadow);
+  transform: scale(1.04);
+}
+
+.wii-settings .wii-settings-choice-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+/* A round lamp beside each choice: hollow, or blue and glowing when chosen */
+.wii-settings .wii-settings-lamp {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wii-button-ring);
+  border-radius: var(--radius-round);
+  background: var(--wii-bg);
+}
+
+.wii-settings .wii-settings-choice-chosen .wii-settings-lamp {
+  border-color: var(--wii-blue);
+  background: var(--wii-blue);
+  box-shadow: 0 0 6px var(--wii-glow);
+}
+
+.wii-settings .wii-settings-example {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: var(--text-md);
+  font-weight: normal;
+  color: var(--wii-ink-soft);
+}
+
+/* A theme's own little picture (OS/pictures.ts), as small as the screen needs */
+.wii-settings .wii-settings-picture {
+  position: relative;
+  display: block;
+  width: min(100%, 34cqh * 1.6);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--wii-tile-ring);
+  border-radius: var(--radius-lg);
+}
+
+/* ---- Restore Defaults' two buttons, and Back */
+.wii-settings .wii-settings-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.wii-settings .wii-settings-button {
+  min-width: min(190px, 38cqw);
+  height: 54px;
+  padding: 0 28px;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xl);
+}
+
+.wii-settings .wii-settings-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 8px 28px 16px;
+}
+
+/* ---- Motion: the band drops in, a page slides the way it was turned, a setting's page rises */
+.wii-settings .wii-settings-from-right {
+  animation: wii-settings-from-right 280ms cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+
+.wii-settings .wii-settings-from-left {
+  animation: wii-settings-from-left 280ms cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+
+.wii-settings .wii-settings-from-none {
+  animation: wii-settings-rise 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes wii-settings-band-down {
+  from { transform: translateY(-100%); }
+}
+
+@keyframes wii-settings-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+@keyframes wii-settings-from-right {
+  from { opacity: 0; transform: translateX(48px); }
+}
+
+@keyframes wii-settings-from-left {
+  from { opacity: 0; transform: translateX(-48px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-settings,
+  .wii-settings * {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---- Phones, and a phone on its side */
+@container (max-width: 560px) {
+  .wii-settings .wii-settings-head {
+    min-height: 54px;
+    padding: 8px 18px;
+  }
+
+  .wii-settings .wii-settings-title {
+    font-size: var(--text-xl);
+  }
+
+  .wii-settings .wii-settings-body {
+    padding: 16px 12px;
+  }
+
+  .wii-settings .wii-settings-pager {
+    gap: 6px;
+  }
+
+  .wii-settings .wii-settings-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: var(--text-lg);
+  }
+
+  .wii-settings .wii-settings-item {
+    padding: 6px 20px;
+    font-size: var(--text-lg);
+  }
+
+  .wii-settings .wii-settings-item-value {
+    font-size: var(--text-md);
+  }
+
+  .wii-settings .wii-settings-choices {
+    gap: 10px;
+  }
+
+  .wii-settings .wii-settings-choice {
+    padding: 8px 10px;
+    font-size: var(--text-lg);
+  }
+
+  .wii-settings .wii-settings-foot {
+    padding: 6px 16px 12px;
+  }
+}
+
+@container (max-height: 440px) {
+  .wii-settings .wii-settings-head {
+    min-height: 46px;
+    padding-block: 4px;
+  }
+
+  .wii-settings .wii-settings-title {
+    font-size: var(--text-xl);
+  }
+
+  .wii-settings .wii-settings-body {
+    gap: 10px;
+    padding-block: 10px;
+  }
+
+  .wii-settings .wii-settings-page {
+    gap: 12px;
+  }
+
+  .wii-settings .wii-settings-about {
+    font-size: var(--text-md);
+  }
+
+  .wii-settings .wii-settings-picture {
+    width: min(100%, 24cqh * 1.6);
+  }
+
+  .wii-settings .wii-settings-button {
+    height: 44px;
+  }
+
+  .wii-settings .wii-settings-foot {
+    padding-block: 4px 8px;
+  }
+}

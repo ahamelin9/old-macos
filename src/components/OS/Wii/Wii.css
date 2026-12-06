@@ -73,8 +73,8 @@
   flex: none;
 }
 
-/* Every round thing and pill of the theme's own: glossy white in a grey ring */
-.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel) {
+/* Every round thing and pill of the theme's own, Settings' too (WiiSettings.css): glossy white in a grey ring */
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel, .wii-settings-item, .wii-settings-choice, .wii-settings-button, .wii-settings-arrow) {
   background: linear-gradient(to bottom, var(--wii-button-top), var(--wii-button-bottom));
   border: 2px solid var(--wii-button-ring);
   color: var(--wii-ink-soft);
@@ -89,7 +89,7 @@
     color 160ms ease-out;
 }
 
-.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):focus-visible {
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel, .wii-settings-item, .wii-settings-choice, .wii-settings-button, .wii-settings-arrow):focus-visible {
   outline: none;
   color: var(--wii-ink-lit);
   border-color: var(--wii-blue);
@@ -98,7 +98,7 @@
 }
 
 @media (hover: hover) {
-  .wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):hover {
+  .wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel, .wii-settings-item, .wii-settings-choice, .wii-settings-button, .wii-settings-arrow):hover {
     color: var(--wii-ink-lit);
     border-color: var(--wii-blue);
     box-shadow: 0 0 0 3px var(--wii-glow), 0 2px 8px var(--wii-tile-shadow);
@@ -106,7 +106,7 @@
   }
 }
 
-.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel):active {
+.wii-shell :is(.wii-round, .wii-pill, .wii-home-button, .wii-homemenu-close, .wii-homemenu-big, .wii-homemenu-channel, .wii-settings-item, .wii-settings-choice, .wii-settings-button, .wii-settings-arrow):active {
   transform: scale(0.97);
   box-shadow: inset 0 2px 4px var(--wii-tile-shadow);
 }

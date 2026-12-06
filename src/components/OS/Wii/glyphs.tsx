@@ -29,3 +29,10 @@ export const PageGlyph = () => (
     <path fill="currentColor" d="M6 2.5h8l5 5v13c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5v-17C5 3.2 5.2 2.5 6 2.5Zm7 1.8V8.5h4.2ZM8 12v1.6h8V12Zm0 3.4V17h8v-1.6Z" />
   </svg>
 );
+
+/** A page arrow for Settings, pointing right; the left one is turned round in CSS */
+export const ArrowGlyph = () => (
+  <svg className="wii-glyph" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M8.2 3.6c-.9-.6-2.1 0-2.1 1.1v14.6c0 1.1 1.2 1.7 2.1 1.1l10.6-7.3c.8-.5.8-1.7 0-2.2Z" />
+  </svg>
+);

@@ -52,6 +52,7 @@ remount every app on a theme change; don't.
 | `src/styles/os/<id>.css` | A theme's tokens, and its font if it brings one (`@import`ed at the top), imported in `main.tsx` after `tokens.css` |
 | `src/components/OS/pictures.ts` | `PICTURES`: each theme's little CSS picture for the Themes pane, drawn in the theme's own folder (`Mac/MacPicture.tsx`, `Wii/WiiPicture.tsx`, each with its stylesheet) |
 | `src/components/Apps/Preferences/panes.tsx` | `ThemesPane`: a card per theme in `SYSTEMS`, with its picture from `PICTURES` |
+| `src/components/OS/settingsScreens.ts` | `SETTINGS_SCREENS`: a theme's own System Preferences screen, if it has one (the Wii's); the rest show the Mac's. Each takes `SettingsScreenProps` (the open pane, shared, so a change of theme keeps the place) and draws the settings in `Apps/Preferences/choices.ts` |
 
 The early script in `index.html` sets `data-os` before the first paint like
 any other setting, so a returning visitor's Wii never flashes the Mac first.
@@ -67,6 +68,7 @@ any other setting, so a returning visitor's Wii never flashes the Mac first.
 | `ClockBar.tsx` | The bar along the bottom: the round Wii button (System Preferences), the clock and date (following the clock settings), and the letter button (Finder's About Me, through `Finder/useShowDocument.tsx`) |
 | `ChannelBar.tsx` | The bar under an open channel: its name, and the HOME button (a round house, as on the Wii Remote; "HOME Menu" to a screen reader) |
 | `HomeMenu.tsx` | Wii Menu, Reset (Close Page for a document), Close, and every open channel to jump to |
+| `WiiSettings.tsx`, `WiiSettings.css` | System Preferences as the console's Settings (below) |
 | `channels.ts` | Which apps are channels, the empty slots, which windows go home (tested) |
 | `banners/` | Each channel's banner (below) |
 | `glyphs.tsx` | The house, envelope, cross and page, drawn so a phone never makes them emoji |
@@ -105,14 +107,21 @@ How it behaves:
 - **An open channel** fills the screen down to the channel bar
   (`--os-frame-bottom`, 52px, in `src/styles/os/wii.css`). The bar sits
   under the app, never over it, so it covers none of an app's own controls.
-- **System Preferences** leaves out the Desktop and Dock panes
-  (`hidesPanes`). Graphite still greys the Wii's blue: its ramp is scoped
-  `:not([data-highlight="graphite"])`.
+- **System Preferences is the Wii's Settings** (`WiiSettings.tsx`): a
+  title band, then big buttons four to a page, each a setting with its
+  choice, between arrows (the arrow keys and a sideways swipe turn the
+  page too). A setting opens a page of big choices, the chosen one lit
+  with a blue lamp, applying at once; Back goes to the list, the focus on
+  the button pressed. Restore Defaults asks first. The list has no way
+  home of its own: HOME is that. It leaves out the desktop picture and
+  the Dock (`hidesPanes`). Graphite still greys the Wii's blue: its ramp
+  is scoped `:not([data-highlight="graphite"])`.
 - **Motion**: the home screen settles in, tiles glow and shine, a channel's
   screen zooms out of its tile, the bars slide in, the HOME Menu's buttons
   pop. Reduced motion stills the Wii's own parts and the banners.
 
-`know-how/wii-check.mjs` proves all of this in a real browser (know-how,
+`know-how/wii-check.mjs` proves all of this in a real browser, and
+`wii-settings-check.mjs` the Settings screen in depth (know-how,
 `shell-checks.md`).
 
 ## 4. Adding a theme
@@ -120,7 +129,8 @@ How it behaves:
 Everything a theme is lives in its own files: its tokens and font in
 `src/styles/os/<id>.css`, its chrome and picture in
 `src/components/OS/<Name>/`. Beyond those it takes one line each in
-`SYSTEMS`, `SHELLS`, `PICTURES` and `main.tsx`, and nothing in any app.
+`SYSTEMS`, `SHELLS`, `PICTURES` and `main.tsx` (and `SETTINGS_SCREENS` if
+it lays out Settings its own way), and nothing in any app.
 
 1. **Register it**: a line in `SYSTEMS` (`systems.ts`). The setting, its
    validation and the early script pick it up with no other change.
@@ -143,10 +153,15 @@ Everything a theme is lives in its own files: its tokens and font in
    stylesheet in its folder (the stylesheet's prefix in `PREFIXES`), and a
    line in `PICTURES` (`OS/pictures.ts`; TypeScript insists). It fills the
    card's frame, `position: absolute; inset: 0`.
-5. **Prove it**: a browser check like `wii-check.mjs`, with a row in
+5. **Its Settings screen**, if it wants its own (the Mac's shows
+   otherwise): a component in its folder taking `SettingsScreenProps`,
+   drawing `settingsFor(os)` from `Apps/Preferences/choices.ts` so every
+   setting reaches it, and a line in `SETTINGS_SCREENS`
+   (`OS/settingsScreens.ts`). `WiiSettings.tsx` is the example.
+6. **Prove it**: a browser check like `wii-check.mjs`, with a row in
    `RULES` in `scripts/check.mjs`; at 400×300 where it frames windows,
    maximized, on a phone, light and dark.
-6. **Keep Finder's notes true**: the macOS 1999 and System Preferences
+7. **Keep Finder's notes true**: the macOS 1999 and System Preferences
    projects in `finderFiles.ts` name the themes.
 
 ### Loading themes on demand
@@ -207,6 +222,13 @@ All 2026-12-05.
   Gothic, the fallback on a Mac, has none). It is served with the site from
   `@fontsource/m-plus-rounded-1c`: Latin and Latin Extended, regular and
   bold, about 116 KB, fetched only while the Wii is on.
+- **Each theme lays out Settings its own way** (Alex, 2026-12-06), as
+  the system it dresses up as did: the Wii's are big buttons four to a
+  page, not the Mac's Show All. The settings stay in one list
+  (`choices.ts`), so a new setting reaches every theme's screen.
+- **No Wii Menu button in Settings** (Alex, 2026-12-06): the channel
+  bar's HOME button is already the way home; Back stays on a setting's
+  page, since it goes somewhere HOME can't.
 - **The apps turn Wii through tokens alone** (Alex, 2026-12-06): plain
   buttons are white pills that glow blue under the pointer, the main
   action is the Start pill, fields are rounder and glow while typed in,

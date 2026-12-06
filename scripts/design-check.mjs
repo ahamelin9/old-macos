@@ -19,6 +19,10 @@
 //    use a --tint-*) and deep blue text (use --color-accent-text or a
 //    --tint-*). A grey meant to stay put in dark goes in the app's palette
 //    under its own name: --term-dark-bg: var(--grey-13).
+//  - Every var(--x) with no fallback names a property set somewhere: in a
+//    stylesheet, a style={{ '--x': … }} or a setProperty. A browser drops a
+//    value whose property was never set, without a word, and what it drew
+//    goes missing (the Themes icon was an empty square for a day).
 //
 // A line that really needs an exception says why, in a comment containing
 // "design-exception:". How to fix each kind of problem: the `design` skill.
@@ -57,6 +61,7 @@ export const PREFIXES = {
   'src/components/Window/styles.css': ['window'],
   'src/components/OS/Wii/Wii.css': ['wii'],
   'src/components/OS/Wii/WiiPicture.css': ['wii'],
+  'src/components/OS/Wii/WiiSettings.css': ['wii'],
   'src/components/OS/Mac/MacPicture.css': ['os-mac'],
   'src/components/OS/Wii/banners/banners.css': ['wii'],
   'src/components/Apps/AboutThisMac/AboutThisMac.css': ['about'],
@@ -231,6 +236,27 @@ export const checkScript = (rel, text) => {
   return problems;
 };
 
+// Where a custom property is set: a declaration (--x: …), a key in a style
+// object ('--x': …) or setProperty('--x', …). Where one is used bare: var(--x)
+const SETS = [/(--[\w-]+)\s*:/g, /["'](--[\w-]+)["']\s*:/g, /setProperty\(\s*["'`](--[\w-]+)/g];
+const USED_BARE = /var\(\s*(--[\w-]+)\s*\)/g;
+
+/** var(--x) with no fallback where --x is set nowhere in the files given ({ path: text }) */
+export const checkUnset = (sources) => {
+  const set = new Set();
+  for (const text of Object.values(sources)) for (const re of SETS) for (const m of text.matchAll(re)) set.add(m[1]);
+  const problems = {};
+  for (const [rel, text] of Object.entries(sources)) {
+    text.split('\n').forEach((line, i) => {
+      if (EXCEPTION.test(line)) return;
+      for (const m of line.matchAll(USED_BARE)) {
+        if (!set.has(m[1])) (problems[rel] ??= []).push({ line: i + 1, text: `var(${m[1]})`, hint: `${m[1]} is set nowhere, so the browser drops this value and what it draws goes missing: set it (the app's palette, or tokens.css) or fix the name` });
+      }
+    });
+  }
+  return problems;
+};
+
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e => {
   const p = join(dir, e.name);
   return e.isDirectory() ? walk(p) : [p];
@@ -243,9 +269,13 @@ export const checkFile = (rel) => {
   return [];
 };
 
+const sourceFiles = () => walk(join(ROOT, 'src')).map(p => relative(ROOT, p)).filter(f => /\.(css|ts|tsx)$/.test(f)).sort();
+/** Every stylesheet and script, for checkUnset: a property may be set in one and used in another */
+const unsetProblems = () => checkUnset(Object.fromEntries(sourceFiles().map(f => [f, readFileSync(join(ROOT, f), 'utf8')])));
+
 const scanAll = () => {
-  const files = walk(join(ROOT, 'src')).map(p => relative(ROOT, p)).filter(f => /\.(css|ts|tsx)$/.test(f)).sort();
-  return Object.fromEntries(files.map(f => [f, checkFile(f)]));
+  const unset = unsetProblems();
+  return Object.fromEntries(sourceFiles().map(f => [f, [...checkFile(f), ...(unset[f] ?? [])]]));
 };
 
 const main = () => {
@@ -255,9 +285,10 @@ const main = () => {
   };
 
   if (args.length && !args[0].startsWith('--')) {
+    const unset = unsetProblems();
     for (const rel of args.map(a => a.replace(/^\.\//, ''))) {
       if (!existsSync(join(ROOT, rel))) { console.log(`${rel}: no such file`); continue; }
-      const problems = checkFile(rel);
+      const problems = [...checkFile(rel), ...(unset[rel] ?? [])];
       console.log(`${rel}: ${problems.length} problem(s)`);
       show(rel, problems);
     }

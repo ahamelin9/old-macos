@@ -24,7 +24,7 @@ const KNOW_HOW = '.claude/skills/know-how';
 // Which browser checks a changed file needs. First match wins for each
 // rule; a file can match several rules. Test files only need the unit tests.
 const BROWSER_CHECKS = ['smoke-check', 'window-check', 'app-check', 'minimize-check', 'apple-menu-check',
-  'preferences-check', 'dark-mode-check', 'nasa-check', 'pokemon-forms-check', 'planes-check', 'finder-check', 'wii-check'];
+  'preferences-check', 'dark-mode-check', 'nasa-check', 'pokemon-forms-check', 'planes-check', 'finder-check', 'wii-check', 'wii-settings-check'];
 const SHELL = ['smoke-check', 'window-check', 'minimize-check', 'apple-menu-check'];
 const RULES = [
   [/\.test\.[jt]sx?$/, []],
@@ -35,10 +35,10 @@ const RULES = [
   [/^src\/components\/Apps\/(Camera|Safari)\//, ['app-check']],
   [/^src\/components\/Apps\/Music\/|^src\/contexts\/(Spotify|useSpotify)/, ['app-check', 'minimize-check']],
   // The Themes pane, the os setting and the early script's data-os are the Wii's way in
-  [/^src\/components\/Apps\/(Preferences)\/|^src\/contexts\/(Settings|settings|useSettings|storage|desktopPicture)|^index\.html$/, ['preferences-check', 'dark-mode-check', 'wii-check']],
+  [/^src\/components\/Apps\/(Preferences)\/|^src\/contexts\/(Settings|settings|useSettings|storage|desktopPicture)|^index\.html$/, ['preferences-check', 'dark-mode-check', 'wii-check', 'wii-settings-check']],
   [/^src\/components\/Apps\/(AboutThisMac|ForceQuit)\/|^src\/components\/Desktop\/(AppleMenu|RestartAlert|SleepScreen|menuKeys)/, ['apple-menu-check']],
   // The OS themes: the Wii's own parts and tokens; the shell and the windows' frames serve both themes
-  [/^src\/components\/OS\/Wii\/|^src\/styles\/os\//, ['wii-check']],
+  [/^src\/components\/OS\/Wii\/|^src\/styles\/os\//, ['wii-check', 'wii-settings-check']],
   [/^src\/components\/(OS|Window)\//, [...SHELL, 'wii-check']],
   [/^src\/components\/(Desktop|Dock)\/|^src\/contexts\/(WindowContext|useWindows|showApp)|^src\/(App|main)\.tsx$/, SHELL],
   [/^src\/components\/Kit\//, ['smoke-check', 'planes-check']],

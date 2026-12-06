@@ -2,7 +2,7 @@
 
 Part of the `know-how` skill. The index is in `SKILL.md`. Each entry is a
 browser check for a part of the shell every app shares: System Preferences,
-dark mode, the Apple menu, minimize and the Wii theme. One app's own checks
+dark mode, the Apple menu, minimize, the Wii theme and its Settings. One app's own checks
 are in [feature-checks.md](feature-checks.md). How to run any of them, and
 the checks every change needs, are in [checking.md](checking.md). Day to day
 they run through `npm run check`, with canned API replies and no
@@ -182,17 +182,18 @@ node .claude/skills/know-how/wii-check.mjs http://127.0.0.1:5199
 About 40 seconds, pass/fail only, no screenshots. Every app opens once as a
 channel, so its outside requests come from the canned replies. Its header
 lists every check: the Mac by default, and choosing Wii in the Themes pane
-turning the page into the Wii at once (Preferences full screen, still on
-Themes, Terminal kept with its text); the HOME Menu's Close, Escape and a
+turning the page into the Wii at once (Preferences full screen as the
+Wii's Settings, still at the theme, Terminal kept with its text); the HOME Menu's Close, Escape and a
 press on the dimmed channel, each handing the focus back to HOME, and its
 Wii Menu; the grid (one channel per Dock app but System Preferences and the
 Trash, in Dock order, empty slots to 12, 4 wide and fitting); the light
 under the mouse, the focus and a finger sliding along a row; a channel's
 screen with Escape, Wii Menu and Start; full screen down to the channel
 bar; state kept, Reset and switching channels from the HOME Menu's band;
-the Wii button (no Desktop or Dock pane) and the letter button (About
-Me.txt, Close Page); every channel opening full screen; back to the Mac
-with the windows sent home as Dock tiles; Restore Defaults; a reload with
+the Wii button (Settings, without the desktop picture or the Dock) and the
+letter button (About Me.txt, Close Page); every channel opening full
+screen; back to the Mac with the windows sent home as Dock tiles and
+Preferences on its Themes pane; Settings' Restore Defaults; a reload with
 `data-os` and the Wii's tokens on before React draws; dark and Graphite;
 and a 390px phone (2 columns, scrolling, nothing past the edges, the clock
 bar at its widest, the HOME Menu). Run it after any change to
@@ -224,3 +225,33 @@ Lessons from writing it:
 - **`launch` waits for the Dock**, so the check starts on the Mac and, where
   it needs the Wii from the start, saves `{"os":"wii"}` and reloads,
   waiting for `.wii-grid` itself.
+
+## Does the Wii's Settings still work?
+
+*2026-12-06*
+
+```bash
+node .claude/skills/know-how/wii-settings-check.mjs http://127.0.0.1:5199
+```
+
+About 20 seconds, pass/fail only, with real clicks, keys and a finger. Its
+header lists every check: the Wii button opening Settings, not the Mac's
+Show All; the list four to a page with each choice, its dots and arrows,
+and no way home but HOME; the arrows, the arrow keys and a swipe turning
+the page, the focus kept on the list; a setting's page (a radio group named
+by its title, the choice lit and focused, a click and the arrow keys
+choosing at once, saved); Back to the right page with the focus on the
+button pressed; Clock's examples with and without seconds; Theme's
+pictures; Restore Defaults' Cancel; dark; every page fitting a phone
+upright and on its side at Larger text; and Mac OS from the Theme page
+landing on the Mac's Themes pane. Run it after a change to
+`OS/Wii/WiiSettings*`, `Apps/Preferences/` or the settings.
+
+Lessons:
+
+- **A press "on the dimmed channel" has to miss the HOME Menu's buttons.**
+  `wii-check.mjs` presses the dim behind the HOME Menu over a choice, to
+  prove the press shuts the menu and clicks nothing. When Settings put
+  that choice in the middle of the screen, the press landed on the HOME
+  Menu's Wii Menu button and went home. It now tries the choice's corners
+  for one where `elementFromPoint` is inside the menu but in no button.

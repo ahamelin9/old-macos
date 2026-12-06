@@ -2,9 +2,10 @@
 // mouse, key and touch events, pass/fail only, and checks that:
 //   - the Mac is the default (no .wii-shell), and choosing Wii in System
 //     Preferences' Themes pane turns the page into the Wii at once: data-os,
-//     no menu bar or Dock, Preferences full screen and still on the Themes
-//     pane, the channel bar with the HOME button; Terminal, opened on the
-//     Mac, stays mounted with its typed text;
+//     no menu bar or Dock, Preferences full screen as the Wii's Settings,
+//     still at the theme (its Theme page), the channel bar with the HOME
+//     button; Terminal, opened on the Mac, stays mounted with its typed
+//     text;
 //   - the HOME Menu opens (focus on its first button) and closes with Close,
 //     Escape and a press on the dimmed channel, each handing the focus back
 //     to HOME; a press there clicks nothing underneath; its Wii Menu sends
@@ -20,14 +21,16 @@
 //   - an app keeps its state when sent home and opened again; Reset starts
 //     it afresh; the HOME Menu's bottom band lists the open channels and
 //     switches between them;
-//   - the Wii button opens System Preferences without the Desktop and Dock
-//     panes; the letter button opens About Me.txt full screen, whose HOME
+//   - the Wii button opens System Preferences, as Settings without the
+//     desktop picture and the Dock (Settings in depth:
+//     wii-settings-check.mjs); the letter button opens About Me.txt full screen, whose HOME
 //     Menu says Close Page and closes it;
 //   - every channel opens full screen from the grid, with its icon and
 //     title on the channel bar, and a running light on its tile after;
-//   - choosing the Mac again keeps every window (Terminal's text), with the
-//     ones sent home as minimized tiles in the Dock; Restore Defaults goes
-//     back to the Mac;
+//   - choosing the Mac again (on Settings' Theme page) keeps every window
+//     (Terminal's text), with the ones sent home as minimized tiles in the
+//     Dock, and Preferences on the Mac's Themes pane; Settings' Restore
+//     Defaults goes back to the Mac;
 //   - a reload keeps the Wii: the early script sets data-os and the Wii's
 //     tokens apply before React draws, and the first thing React draws is
 //     the Wii, never the Mac;
@@ -80,10 +83,46 @@ const openPane = async (t, name) => {
   if (await clickIn(t, PREFS, '.preferences-pane-button', name) !== 'ok') throw new Error(`no pane "${name}"`);
   await t.waitFor(`${PREFS}.querySelector('.preferences-title').textContent === ${JSON.stringify(name)}`, `the ${name} pane`, 5000);
 };
-/** The Themes pane's card for a system ("Wii", "Mac OS") */
+/** The Themes pane's card for a system ("Wii", "Mac OS"), or under the Wii its Settings' Theme page's */
 const chooseSystem = async (t, name) => {
-  if (await clickIn(t, PREFS, '.preferences-system', name) !== 'ok') throw new Error(`no theme card "${name}"`);
+  const wii = await t.ev(`!!${PREFS}.querySelector('.wii-settings')`);
+  if (await clickIn(t, PREFS, wii ? '.wii-settings-choice' : '.preferences-system', name) !== 'ok') throw new Error(`no theme card "${name}"`);
   await t.settle();
+};
+/** Under the Wii, Settings' title, and its list (Back until there) */
+const wiiTitle = (t) => t.ev(`${PREFS}.querySelector('.wii-settings-title')?.textContent`);
+const wiiList = async (t) => {
+  for (let i = 0; i < 3 && (await wiiTitle(t)) !== 'Settings'; i++) {
+    await t.ev(`${PREFS}.querySelector('.wii-settings-back')?.click()`);
+    await sleep(100);
+  }
+  if ((await wiiTitle(t)) !== 'Settings') throw new Error(`Settings' list never came: ${await wiiTitle(t)}`);
+};
+/** Under the Wii, a button in Settings' list, by its setting ("os", "restore"), turning pages to find it */
+const wiiOpen = async (t, item) => {
+  await wiiList(t);
+  for (let i = 0; i < 4 && !(await t.ev(`!!${PREFS}.querySelector('[data-item="${item}"]')`)); i++) {
+    await t.ev(`${PREFS}.querySelector('.wii-settings-arrow:not(.wii-settings-arrow-left)').click()`);
+    await sleep(100);
+  }
+  await t.ev(`${PREFS}.querySelector('[data-item="${item}"]').click()`);
+  await t.settle();
+};
+/** Every button in Settings' list, page by page, ending on the first page */
+const wiiItems = async (t) => {
+  await wiiList(t);
+  const ids = [];
+  for (let i = 0; i < 4; i++) {
+    ids.push(...await t.ev(`[...${PREFS}.querySelectorAll('.wii-settings-item')].map(b => b.dataset.item)`));
+    if (await t.ev(`${PREFS}.querySelector('.wii-settings-arrow:not(.wii-settings-arrow-left)').disabled`)) break;
+    await t.ev(`${PREFS}.querySelector('.wii-settings-arrow:not(.wii-settings-arrow-left)').click()`);
+    await sleep(100);
+  }
+  while (!(await t.ev(`${PREFS}.querySelector('.wii-settings-arrow-left').disabled`))) {
+    await t.ev(`${PREFS}.querySelector('.wii-settings-arrow-left').click()`);
+    await sleep(100);
+  }
+  return ids;
 };
 const openHome = async (t) => {
   await t.ev(`document.querySelector('.wii-home-button').click()`);
@@ -205,8 +244,9 @@ try {
   t.check('the page is the Wii: .wii-shell, no menu bar, no Dock, no desktop', await t.ev(`!!document.querySelector('.wii-shell') && !document.querySelector('.mac-menu-bar, .dock, .desktop')`));
   const fs = await fullScreen(t);
   t.check('Preferences is the one window showing, full screen down to the channel bar', fs.ok && fs.title === 'Preferences', fs.detail);
-  t.check('…still on the Themes pane, with Wii chosen', (await t.ev(`${PREFS}.querySelector('.preferences-title').textContent`)) === 'Themes'
-    && /Wii/.test(await t.ev(`${PREFS}.querySelector('.preferences-system-selected')?.textContent`)));
+  t.check('…now the Wii\'s Settings, still at the theme: its Theme page, with Wii chosen', (await wiiTitle(t)) === 'Theme'
+    && !(await t.ev(`!!${PREFS}.querySelector('.preferences-toolbar')`))
+    && /Wii/.test(await t.ev(`${PREFS}.querySelector('.wii-settings-choice-chosen')?.textContent`)), await wiiTitle(t));
   t.check('the channel bar names it, with the HOME button', (await t.ev(`document.querySelector('.wii-channel-bar-title')?.textContent`)) === 'Preferences'
     && (await t.ev(`document.querySelector('.wii-home-button')?.getAttribute('aria-expanded')`)) === 'false');
   t.check('Terminal stays mounted, hidden and inert, with its text', (await terminalText()) === 'typed on the Mac (same field)'
@@ -227,10 +267,16 @@ try {
   await t.settle();
   t.check('Escape shuts it and focuses HOME', !(await t.ev(`!!document.querySelector('.wii-homemenu')`)) && (await focused(t)) === 'wii-home-button', await focused(t));
   await openHome(t);
-  // A press on the dimmed channel, right over the Themes pane's Mac card
-  const mac = await box(t, `[...${PREFS}.querySelectorAll('.preferences-system')].find(e => e.textContent.includes('Mac OS'))`);
-  const pressAt = { x: mac.cx, y: Math.max(mac.cy, 120) };
-  t.check('(the spot pressed is the dimmed channel)', /wii-homemenu/.test(await t.ev(`document.elementFromPoint(${pressAt.x}, ${pressAt.y})?.className`)));
+  // A press on the dimmed channel, right over Settings' Mac OS choice: a
+  // corner of it the HOME Menu leaves dimmed, not under one of its buttons
+  const pressAt = await t.ev(`(() => {
+    const b = [...${PREFS}.querySelectorAll('.wii-settings-choice')].find(e => e.textContent.includes('Mac OS')).getBoundingClientRect();
+    const spots = [[b.left + 12, b.top + 12], [b.left + 12, b.bottom - 12], [b.right - 12, b.top + 12], [b.right - 12, b.bottom - 12]];
+    const dimmed = ([x, y]) => { const e = document.elementFromPoint(x, y); return e?.closest('.wii-homemenu') && !e.closest('button') && y > 120; };
+    const [x, y] = spots.find(dimmed) ?? [-1, -1];
+    return { x, y };
+  })()`);
+  t.check('(the spot pressed is the dimmed channel, over the Mac OS choice, on none of the HOME Menu\'s buttons)', pressAt.x >= 0, JSON.stringify(pressAt));
   await t.clickAt(pressAt.x, pressAt.y);
   await t.settle();
   t.check('a press on the dimmed channel shuts it, and clicks nothing underneath', !(await t.ev(`!!document.querySelector('.wii-homemenu')`)) && (await attr(t)) === 'wii');
@@ -354,10 +400,8 @@ try {
   await t.settle();
   const prefsFs = await fullScreen(t);
   t.check('the Wii button opens System Preferences full screen', prefsFs.ok && prefsFs.title === 'Preferences', prefsFs.title);
-  await t.ev(`${PREFS}.querySelector('.preferences-show-all').click()`);
-  await sleep(50);
-  const panes = await t.ev(`[...${PREFS}.querySelectorAll('.preferences-pane-name')].map(e => e.textContent)`);
-  t.check('…whose panes leave out Desktop and Dock', !panes.includes('Desktop') && !panes.includes('Dock') && panes.includes('Themes') && panes.includes('Appearance') && panes.includes('Date & Time'), panes.join());
+  const listed = await wiiItems(t);
+  t.check('…as the Wii\'s Settings, leaving out the desktop picture and the Dock', listed.join() === 'os,theme,textSize,highlight,clock,clockSeconds,restore', listed.join());
   await goHome(t);
   await t.ev(`document.querySelector('.wii-round-right').click()`);
   await t.waitFor(`${SHOWING}.length === 1`, 'About Me.txt', 5000);
@@ -390,11 +434,12 @@ try {
   // ---- Back to the Mac
   await t.ev(`document.querySelector('.wii-round-left').click()`);
   await t.waitFor(`${SHOWING}.length === 1`, 'Preferences', 5000);
-  await openPane(t, 'Themes');
+  await wiiOpen(t, 'os');
   const windowsBefore = await t.ev(`document.querySelectorAll('.window').length`);
   await chooseSystem(t, 'Mac OS');
   t.check('choosing Mac OS: data-os="mac", the desktop, menu bar and Dock, no Wii', (await attr(t)) === 'mac'
     && await t.ev(`!!document.querySelector('.desktop .mac-menu-bar') && !!document.querySelector('.dock') && !document.querySelector('.wii-shell, .wii-channel-bar')`));
+  t.check('…and Preferences is the Mac\'s again, still at the theme: its Themes pane', (await t.ev(`${PREFS}.querySelector('.preferences-title')?.textContent`)) === 'Themes');
   const mac2 = await t.ev(`({ windows: document.querySelectorAll('.window').length, fullscreen: document.querySelectorAll('.window-fullscreen, .window-hidden:not(.window-minimized)').length,
     minimized: [...document.querySelectorAll('.window.window-minimized')].map(w => w.dataset.windowId), tiles: [...document.querySelectorAll('.dock .minimized-window')].flatMap(d => d.dataset.windowIds.split(' ')),
     front: document.querySelector('.window.window-active .window-title')?.textContent })`);
@@ -409,12 +454,8 @@ try {
   await t.settle();
   await chooseSystem(t, 'Wii');
   t.check('(the Wii again, Preferences in front)', (await attr(t)) === 'wii' && (await fullScreen(t)).title === 'Preferences');
-  await t.ev(`${PREFS}.querySelector('.preferences-show-all').click()`);
-  await sleep(50);
-  await clickIn(t, PREFS, 'button', 'Restore Defaults');
-  await t.waitFor(`${PREFS}.querySelector('.preferences-sheet .mac-button-primary')`, 'the Restore Defaults sheet', 3000);
-  await t.settle();
-  await clickIn(t, `${PREFS}.querySelector('.preferences-sheet')`, '.mac-button-primary', 'Restore Defaults');
+  await wiiOpen(t, 'restore');
+  await clickIn(t, PREFS, '.wii-settings-button', 'Restore');
   await t.waitFor(`document.documentElement.dataset.os === 'mac'`, 'the Mac', 5000);
   await t.settle();
   t.check('Restore Defaults in the Wii goes back to the Mac, nothing saved', (await t.ev(`!!document.querySelector('.desktop .dock')`)) && (await saved(t)) === null);

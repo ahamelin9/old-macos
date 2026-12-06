@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCss, checkScript, parseCss } from './design-check.mjs';
+import { checkCss, checkScript, checkUnset, parseCss } from './design-check.mjs';
 
 const APP = 'src/components/Apps/Planes/Planes.css';
 const problems = (css, rel = APP) => checkCss(rel, css).map(p => p.text);
@@ -84,5 +84,16 @@ describe('an OS theme\'s tokens (src/styles/os/)', () => {
 
   it('flags keyframes: motion belongs in the theme\'s own stylesheet', () => {
     expect(problems('@keyframes wii-spin { from { --x: 0 } }', OS)).toEqual(['@keyframes wii-spin']);
+  });
+});
+
+describe('checkUnset', () => {
+  it('flags var(--x) when --x is set nowhere, wherever it might have been', () => {
+    const found = checkUnset({
+      'src/a.css': '.a { --a-x: 1px; top: var(--a-x); left: var(--a-typo); right: var(--a-typo, 0); }',
+      'src/b.tsx': "<div style={{ '--b-y': 2 }} />; el.style.setProperty('--b-z', '1');",
+      'src/b.css': '.b { width: var(--b-y); height: var(--b-z); margin: var(--a-x); }'
+    });
+    expect(found).toEqual({ 'src/a.css': [expect.objectContaining({ line: 1, text: 'var(--a-typo)' })] });
   });
 });

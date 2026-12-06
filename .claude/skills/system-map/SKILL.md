@@ -100,7 +100,7 @@ browser and nowhere else (no cookies, no network).
 | `src/contexts/desktopPicture.ts` | Checking an upload, shrinking it, and keeping it in IndexedDB |
 | `index.html`, the inline `<script>` | The early script (below) |
 | `src/styles/tokens.css`, its **Settings** block | What each choice looks like (the `design` skill, **Settings reach the styles through tokens**; dark mode in its `dark-mode.md`) |
-| `src/components/Apps/Preferences/` | The app: `Preferences.tsx` (Show All grid, toolbar, the Restore Defaults sheet; it leaves out the panes the OS theme hides), `panes.tsx` (the five panes, the Themes pane's pictures of each theme, and the Appearance pane's light, dark and System tiles) |
+| `src/components/Apps/Preferences/` | The app: `Preferences.tsx` (keeps which pane is open and shows it in the OS theme's own Settings screen, or the Mac's: Show All grid, toolbar, the Restore Defaults sheet; it leaves out the panes the theme hides), `choices.ts` (the panes, and each setting's name, choices and a line about it, shared by every theme's screen), `panes.tsx` (the Mac's five panes, the Themes pane's pictures of each theme, and the Appearance pane's light, dark and System tiles) |
 | `src/components/OS/systems.ts`, `src/styles/os/` | The OS themes the `os` setting chooses from, and each one's tokens ([`themes.md`](themes.md)) |
 
 How a setting flows:
@@ -150,8 +150,9 @@ look: [`themes.md`](themes.md).
    older save without it gets the default; no new key is needed.
 2. Give it values in `tokens.css`'s Settings block:
    `:root[data-<setting>="<value>"] { … }`.
-3. Add the choice to a pane in `panes.tsx` (`<Choice>`), and a row to
-   `know-how/preferences-check.mjs`.
+3. Describe it in `SETTINGS_INFO` in `choices.ts` (TypeScript insists):
+   the Wii's Settings shows it from that alone. Lay it out in a Mac pane
+   in `panes.tsx` (`<Choice>`), and add a row to `preferences-check.mjs`.
 
 A change older code can't read gets a new key (`…-v2`) and an entry in
 `OLDER_FORMATS` saying how to upgrade the old value; the tests show the path.
@@ -177,7 +178,7 @@ and on a phone. `Apps/launch.tsx` says what each draws.
 | Camera | `Camera` | Webcam preview and snapshot; Save downloads a JPEG. The webcam is off while the window is minimized and once it closes | `getUserMedia` | |
 | Calculator | `Calculator` | Calculator | none | |
 | Terminal | `Terminal` | Fake shell: `help clear echo date ls cd cat pwd whoami theme history`. It follows the site's light or dark; `theme dark/light` darkens or lightens this one terminal (`--term-bg`/`--term-text`) | none | |
-| System Preferences | `Preferences` | Themes (Mac OS or Wii: [`themes.md`](themes.md)), Desktop (seven CSS wallpapers, the photo, or your own picture), Appearance (System, Light or Dark; text size; Blue or Graphite), Dock (size, magnification), Date & Time (12/24-hour, seconds), and Restore Defaults. Its `pane` prop opens it at a pane. [Section 3](#3-settings-system-preferences) | none; IndexedDB and localStorage only | from the Apple menu (the phone Dock leaves it out); the Wii button on the Wii |
+| System Preferences | `Preferences` | Themes (Mac OS or Wii: [`themes.md`](themes.md)), Desktop (seven CSS wallpapers, the photo, or your own picture), Appearance (System, Light or Dark; text size; Blue or Graphite), Dock (size, magnification), Date & Time (12/24-hour, seconds), and Restore Defaults. Its `pane` prop opens it at a pane. Under the Wii it is the console's Settings instead: big buttons four to a page ([`themes.md`](themes.md)). [Section 3](#3-settings-system-preferences) | none; IndexedDB and localStorage only | from the Apple menu (the phone Dock leaves it out); the Wii button on the Wii |
 | Trash | `Trash` | Placeholder text | none | |
 | (Apple menu) About This Mac | `AboutThisMac` | The logo (the 🍎 on an Aqua gel), "macOS 1999", a version line, and this browser's cores, memory and display. [`apple-menu.md`](apple-menu.md) | none | ✓ |
 | (Apple menu) Force Quit | `ForceQuit` | Every other open window, minimized ones too, with its app's icon; Force Quit closes the picked one | none | ✓ |
@@ -280,9 +281,8 @@ when it gets in the way.
   (the `design` skill, **Show a skeleton while something loads**).
 - At Larger text, Dock labels are cut short ("Nasa N…"), and Pokémon's
   18-column type chart loses Dark, Steel and Fairy in the 400px window
-  (it already loses Steel and Fairy at Medium). A container query giving
-  it 9 columns in a narrow window, like its phone rule, would fix both
-  sizes.
+  (Steel and Fairy at Medium too). A container query giving it 9 columns
+  in a narrow window, like its phone rule, would fix both sizes.
 - `npm run build` warns that the main JavaScript chunk is over 500 kB (632 kB,
   196 kB gzipped, on 2026-12-05, after the Wii theme). It's a warning, not an
   error; lazy-loading the apps and each theme's chrome would clear it (for

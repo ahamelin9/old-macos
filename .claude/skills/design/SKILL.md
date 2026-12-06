@@ -107,13 +107,18 @@ header says exactly what each rule matches.
    'var(--color-…)' }}`. Leaflet shapes take a `className` (MapPreview's
    zone circle), and HTML handed to Leaflet takes classes too. A colour that
    must reach another service as a value (iNaturalist's tile colours) lives
-   in one palette file, each line marked as an exception (rule 7):
+   in one palette file, each line marked as an exception (rule 8):
    `FieldGuide/palette.ts`.
 6. **The pointer comes from a token**: `cursor: var(--cursor-pointer)`,
    never the bare `pointer`, `default`, `grab` or `grabbing`, so an OS
    theme's own pointer reaches every app ([`os-themes.md`](os-themes.md)).
    The rest (`text`, `progress`, `not-allowed`) stay the system's.
-7. **A real exception says why**, in a comment containing
+7. **Every `var(--x)` names a property set somewhere**, unless it has a
+   fallback: in a stylesheet, a `style={{ '--x': … }}` or a
+   `setProperty`. A browser drops a value whose property was never set,
+   without a word, so whatever it drew goes missing (the Themes icon was
+   an empty square for a day, 2026-12-06).
+8. **A real exception says why**, in a comment containing
    `design-exception:` on the same line. Use it rarely; a pattern of
    exceptions means a missing token.
 
@@ -220,7 +225,7 @@ is worth the same.
 
 It prints each problem with a one-line fix. If a fix seems wrong for the
 case, it is probably a missing token (add one) or a real exception (mark it,
-rule 7). Every file passed in November 2026, so there is no baseline: any
+rule 8). Every file passed in November 2026, so there is no baseline: any
 new problem fails the lint. (The check still supports one, `--update`, for a
 future migration.)
 

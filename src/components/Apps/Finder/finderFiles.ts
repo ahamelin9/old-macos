@@ -164,9 +164,10 @@ const PROJECTS: AppNode[] = [
     name: 'System Preferences',
     summary: 'Themes, wallpaper, light or dark, text size and the Dock',
     about:
-      'Change the whole site: a 1999 Mac or a 2006 Wii, seven wallpapers or your own picture, light, dark or follow the computer, four text sizes, Blue or Graphite, the Dock\'s size and magnification, and the clock.',
+      'Change the whole site: a 1999 Mac or a 2006 Wii, seven wallpapers or your own picture, light, dark or follow the computer, four text sizes, Blue or Graphite, the Dock\'s size and magnification, and the clock. On the Wii it becomes the console\'s Settings, big buttons four to a page.',
     built: [
       'Every setting reaches every app through CSS custom properties, so no app reads a setting itself',
+      'Each theme lays the same list of settings out its own way: Mac OS X panes on the Mac, pages of big buttons on the Wii',
       'A small script in the page sets them before the first paint, so a returning visitor never sees the default flash first',
       'Your own picture is shrunk in the browser and kept in IndexedDB; nothing is uploaded'
     ],
