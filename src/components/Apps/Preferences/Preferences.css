@@ -12,6 +12,14 @@
   --preferences-clock-face: radial-gradient(circle, var(--grey-100) 55%, var(--grey-87) 100%);
   --preferences-clock-hand: var(--grey-13);
   --preferences-clock-hand-long: var(--grey-20);
+  /* The Themes icon: a Mac screen behind a Wii screen of channels, in the
+     Wii theme's own blue whichever theme and highlight are on */
+  --preferences-mac-bar: var(--grey-97);
+  --preferences-mac-window: var(--grey-100);
+  --preferences-mac-window-title: var(--grey-77);
+  --preferences-wii-screen: var(--grey-100);
+  --preferences-wii-channel: var(--grey-84);
+  --preferences-wii-blue: #34beed;
 
   /* The Appearance pane's pictures of a light and a dark window. They stay
      put whichever theme is on; the dark one copies tokens.css's dark page
@@ -220,29 +228,40 @@
     var(--white-a60);
 }
 
-/* Themes: a little Mac screen with a Wii channel in front of it */
+/* Themes: a little Mac screen (menu bar, Aqua wallpaper, a window) with a
+   Wii screen in front of it, its channels in a grid and its edge glowing */
 .preferences-app .preferences-icon-themes::before {
   left: 0;
-  top: 2px;
-  width: 24px;
-  height: 18px;
+  top: 3px;
+  width: 22px;
+  height: 17px;
   border: 1px solid var(--preferences-icon-edge);
   border-radius: var(--radius-xs);
   background:
     linear-gradient(var(--preferences-mac-bar), var(--preferences-mac-bar)) top / 100% 3px no-repeat,
+    linear-gradient(var(--preferences-mac-window-title), var(--preferences-mac-window-title)) 3px 6px / 9px 2px no-repeat,
+    linear-gradient(var(--preferences-mac-window), var(--preferences-mac-window)) 3px 6px / 9px 6px no-repeat,
     var(--wallpaper-aqua);
   box-shadow: var(--shadow-raised);
 }
 
+/* The channels: each 5px cell is a 4px tile with a 1px gap right and
+   below, repeated from 2px in; the inset ring is the screen's margin */
 .preferences-app .preferences-icon-themes::after {
   right: 0;
-  bottom: 2px;
+  bottom: 3px;
   width: 20px;
-  height: 14px;
-  border: 2px solid var(--preferences-wii-blue);
+  height: 15px;
+  border: 1px solid var(--preferences-wii-blue);
   border-radius: var(--radius-sm);
-  background: var(--preferences-wii-tile);
-  box-shadow: 0 0 4px var(--preferences-wii-blue), var(--shadow-raised);
+  background:
+    linear-gradient(to right, transparent 4px, var(--preferences-wii-screen) 4px) 2px 2px / 5px 5px,
+    linear-gradient(to bottom, transparent 4px, var(--preferences-wii-screen) 4px) 2px 2px / 5px 5px,
+    var(--preferences-wii-channel);
+  box-shadow:
+    inset 0 0 0 2px var(--preferences-wii-screen),
+    0 0 3px var(--preferences-wii-blue),
+    var(--shadow-raised);
 }
 
 /* Date & Time: a clock at a quarter to four */
