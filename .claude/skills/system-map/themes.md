@@ -8,6 +8,8 @@ Part of the `system-map` skill. The index is in `SKILL.md`.
 2. [Where it lives](#2-where-it-lives)
 3. [The Wii](#3-the-wii)
 4. [Adding a theme](#4-adding-a-theme)
+   - [Loading themes on demand](#loading-themes-on-demand): what each
+     theme costs a visitor, and when to load them only when chosen
 5. [Decisions](#5-decisions)
 
 ## 1. What a theme is
@@ -147,9 +149,33 @@ Everything a theme is lives in its own files: its tokens and font in
 6. **Keep Finder's notes true**: the macOS 1999 and System Preferences
    projects in `finderFiles.ts` name the themes.
 
-With several themes, load each theme's chrome only when it is chosen
-(`React.lazy` in `SHELLS`); its tokens stay in the main bundle for the
-first paint.
+### Loading themes on demand
+
+Today every theme's chrome comes down with the site, chosen or not.
+Measured on 2026-12-06 (`know-how/load-timing.mjs`, the live site, median
+of 3, no cache):
+
+| Connection | Desktop drawn | Each more theme the Wii's size |
+|---|---|---|
+| Broadband (50 Mbps) | 0.47 s | about +8 ms |
+| Phone on good 4G (9 Mbps, CPU 4× slower) | 0.69 s | about +41 ms |
+| Phone on slow 4G (1.6 Mbps, CPU 4× slower) | 1.83 s | about +115 ms |
+
+- **A Wii-sized theme costs every visitor about 18 kB gzipped**: its
+  chrome's JavaScript (6.5 kB) and its stylesheets (11.9 kB, 7.4 kB of it
+  the banners). Its font and pointer pictures come down only while it is
+  on.
+- **The cost grows in a straight line**, one theme's worth per theme, not
+  faster: themes don't load each other. React (59 kB) and Leaflet (43 kB)
+  are the big pieces, whatever the theme count.
+- **The fix, when it is time:** `React.lazy` for each theme's shell in
+  `SHELLS`, so its chrome and the stylesheets it imports load only when it
+  is chosen. Its tokens (`src/styles/os/<id>.css`) stay in the main bundle,
+  because the early script in `index.html` sets `data-os` before React and
+  the first paint needs them. That leaves about 1 kB a theme for everyone.
+
+**Not yet** (Alex, 2026-12-06): at two themes the saving is too small to
+be worth the extra moving part. Look again when the next theme is added.
 
 ## 5. Decisions
 

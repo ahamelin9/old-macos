@@ -107,6 +107,7 @@ picked from what changed. Run one by hand with
 | `preferences-check.mjs` | System Preferences: every setting, reloads, the early script, uploads, Restore Defaults, blocked storage, sizes (`shell-checks.md`) |
 | `dark-mode-check.mjs` | Dark mode: System following the computer live, Light and Dark, the first paint, reloads, Graphite, Restore Defaults, the Appearance tiles (`shell-checks.md`) |
 | `contrast-scan.mjs` | Every app's text against what's behind it, the Apple menu and the windows it opens too (or, under the Wii, its menu, channel screen and HOME Menu), in dark or light, with the failures listed (`checking.md`) |
+| `load-timing.mjs` | How fast a first visit draws the desktop on broadband, good 4G and slow 4G, and how many kB came down; run it on a build or the live site, not the dev server (`system-map` skill, `themes.md`, **Loading themes on demand**) |
 | `apple-menu-check.mjs` | The Apple menu: mouse, keyboard and touch, every row, `showApp`, Sleep, Restart, the phone, and screenshots in each look (`shell-checks.md`) |
 | `minimize-check.mjs` | Minimize: state kept, Music, Camera, Field Guide's map, the Dock's tiles and triangles, Dock clicks, the Scale effect, double-click, the window buttons, the phone; pass/fail only (`shell-checks.md`) |
 | `wii-check.mjs` | The Wii theme: choosing it, the HOME Menu, the grid with mouse, keys and touch, channels full screen, state kept and Reset, the round buttons, back to the Mac, the reload before React, dark and Graphite, the phone; pass/fail only (`shell-checks.md`) |

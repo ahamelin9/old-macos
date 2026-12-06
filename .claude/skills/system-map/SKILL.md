@@ -285,8 +285,8 @@ when it gets in the way.
   sizes.
 - `npm run build` warns that the main JavaScript chunk is over 500 kB (632 kB,
   196 kB gzipped, on 2026-12-05, after the Wii theme). It's a warning, not an
-  error; splitting the apps, and each OS theme's chrome (`themes.md`), into
-  lazy-loaded chunks would clear it.
+  error; lazy-loading the apps and each theme's chrome would clear it (for
+  themes, wait for the next one: `themes.md`, **Loading themes on demand**).
 - The local Spotify backend listens on `0.0.0.0:8000` (`backend/main.py`), so
   other devices on the same network can reach it while it runs. `127.0.0.1`
   would be enough, since Vite's proxy is on the same Mac.
