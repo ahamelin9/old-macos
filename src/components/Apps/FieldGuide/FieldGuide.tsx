@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import MapPreview from './MapPreview';
 import SpeciesRange, { TaxonSuggestion, TaxonDetail, TaxonAncestor } from './SpeciesRange';
 import { useGridColumns } from './useGridColumns';
@@ -18,6 +18,9 @@ import {
   speciesFilterParams
 } from './establishmentStatus';
 import { fetchPlaceSuggestions } from './photon';
+import { CATEGORY_TABS, type TabType } from './categoryTabs';
+import { countByTab, loadNewSpecies, matchesQuery, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import NewSpeciesView from './NewSpeciesView';
 import './FieldGuide.css';
 
 interface Taxon {
@@ -50,6 +53,8 @@ const ITALIC_RANKS = new Set(['genus', 'subgenus', 'species', 'subspecies', 'var
 interface SpeciesResult {
   count: number;
   taxon: Taxon;
+  /** The year the name was published, when it came from New Species */
+  named?: number;
 }
 
 interface LocationInfo {
@@ -68,55 +73,14 @@ interface LocationSuggestion {
   lon: string;
 }
 
-type TabType =
-  | 'all'
-  | 'plants'
-  | 'fungi'
-  | 'birds'
-  | 'mammals'
-  | 'herps'
-  | 'insects'
-  | 'fish'
-  | 'molluscs';
-
-interface CategoryTab {
-  id: TabType;
-  icon: string;
-  label: string;
-  /** Tooltip: what the tab really holds, where the label has to be short */
-  title: string;
-  /** species_counts params for this group; empty means no filter at all */
-  filter: string;
-  /** "Of 312 bird species within 25 km" -- also names the group when the tabs are icons only */
-  noun: string;
-}
-
-/**
- * The category tabs. "All" sends no group filter: iNaturalist's iconic taxon
- * "Animalia" means "other animals" (slugs, crabs, worms...), so the old
- * Plantae,Animalia,Fungi list left out every bird, mammal, insect and fish --
- * about half of what lives in Tokyo. Fish goes by taxon id because sharks and
- * rays have no iconic taxon of their own (they fall under "Animalia").
- */
-const CATEGORY_TABS: CategoryTab[] = [
-  { id: 'all', icon: '🌍', label: 'All Species', title: 'Everything recorded here', filter: '', noun: 'species' },
-  { id: 'plants', icon: '🌿', label: 'Plants', title: 'Plants', filter: 'iconic_taxa=Plantae', noun: 'plant species' },
-  { id: 'fungi', icon: '🍄', label: 'Fungi', title: 'Mushrooms, lichens and other fungi', filter: 'iconic_taxa=Fungi', noun: 'species of fungi' },
-  { id: 'birds', icon: '🦅', label: 'Birds', title: 'Birds', filter: 'iconic_taxa=Aves', noun: 'bird species' },
-  { id: 'mammals', icon: '🦌', label: 'Mammals', title: 'Mammals', filter: 'iconic_taxa=Mammalia', noun: 'mammal species' },
-  { id: 'herps', icon: '🐸', label: 'Reptiles & Amphibians', title: 'Reptiles and amphibians', filter: 'iconic_taxa=Reptilia,Amphibia', noun: 'reptile & amphibian species' },
-  { id: 'insects', icon: '🦋', label: 'Insects & Spiders', title: 'Insects, plus spiders, ticks, mites and other arachnids', filter: 'iconic_taxa=Insecta,Arachnida', noun: 'insect & spider species' },
-  { id: 'fish', icon: '🐟', label: 'Fish', title: 'Bony fish, sharks and rays', filter: 'taxon_id=47178,47273', noun: 'fish species' },
-  { id: 'molluscs', icon: '🐚', label: 'Molluscs', title: 'Snails, slugs, clams, octopuses and squid', filter: 'iconic_taxa=Mollusca', noun: 'mollusc species' }
-];
-
 const TAB_FILTERS = Object.fromEntries(CATEGORY_TABS.map(tab => [tab.id, tab.filter])) as Record<TabType, string>;
 
 /**
  * 'places' searches a location and lists what lives there.
  * 'species' searches a plant or animal and maps where it is native.
+ * 'new' lists the species named in the last few years, newest first.
  */
-type SearchMode = 'places' | 'species';
+type SearchMode = 'places' | 'species' | 'new';
 
 type StatusFilter = 'all' | EstablishmentStatus;
 
@@ -131,7 +95,7 @@ interface NavSpot {
   searchInput: string;
   scrollTop: number;
   location: LocationInfo;
-  /** The places-mode inspector that was open, reopened on the way back. */
+  /** The inspector that was open (places or New Species), reopened on the way back. */
   inspected: SpeciesResult | null;
   selectedTaxon: TaxonSuggestion | null;
 }
@@ -396,6 +360,11 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   const [searchMode, setSearchMode] = useState<SearchMode>('places');
   const [speciesList, setSpeciesList] = useState<SpeciesResult[]>([]);
   const [filterQuery, setFilterQuery] = useState('');
+  // New Species: the list (loaded the first time the mode opens) and its tab.
+  // Its filter is the search box, searchInput.
+  const [newList, setNewList] = useState<NewSpeciesList | null>(null);
+  const [newListFailed, setNewListFailed] = useState(false);
+  const [newTab, setNewTab] = useState<TabType>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   // Native/introduced status comes from iNaturalist checklists for the places
@@ -622,6 +591,8 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     const val = e.target.value;
     setSearchInput(val);
     const request = ++suggestionRequestRef.current;
+    // New Species filters as you type; there is nothing to suggest
+    if (searchMode === 'new') return;
 
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
@@ -673,6 +644,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     setBackStack([]);
     setSearchMode(mode);
     setSearchInput('');
+    setNewTab('all');
     setSelectedTaxon(null);
     setShowSuggestions(false);
     setLocationSuggestions([]);
@@ -867,6 +839,43 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
 
   const currentTotals = statusTotals?.key === totalsKey ? statusTotals : undefined;
   const activeTabInfo = CATEGORY_TABS.find(tab => tab.id === activeTab)!;
+
+  // New Species: fetched once, the first time the mode opens. Try Again
+  // clears the failure, which runs this again.
+  useEffect(() => {
+    if (searchMode !== 'new' || newList || newListFailed) return;
+    let cancelled = false;
+    loadNewSpecies()
+      .then(list => { if (!cancelled) setNewList(list); })
+      .catch(() => { if (!cancelled) setNewListFailed(true); });
+    return () => { cancelled = true; };
+  }, [searchMode, newList, newListFailed]);
+
+  // The tab counts follow the filter box, so a tab never promises cards it
+  // then hides
+  const newMatching = useMemo(
+    () => (newList?.species ?? []).filter(species => matchesQuery(species, searchInput)),
+    [newList, searchInput]
+  );
+  const newCounts = useMemo(() => countByTab(newMatching), [newMatching]);
+  const newShown = newTab === 'all' ? newMatching : newMatching.filter(species => species.tab === newTab);
+  const newTabInfo = CATEGORY_TABS.find(tab => tab.id === newTab)!;
+
+  // A New Species card opens the same Specimen Inspector as a place's
+  const inspectNewSpecies = (species: NewSpecies) => {
+    setSelectedSpecies({
+      count: species.sightings,
+      named: species.year,
+      taxon: {
+        id: species.id,
+        name: species.name,
+        preferred_common_name: species.common,
+        rank: 'species',
+        iconic_taxon_name: species.iconic,
+        default_photo: { medium_url: species.photo, attribution: species.credit }
+      }
+    });
+  };
   const seasonPhrase = seasonMonth ? ` seen in ${MONTH_NAMES[seasonMonth - 1]}` : '';
   const totalsByStatus = currentTotals?.totals?.byStatus;
 
@@ -1138,7 +1147,9 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
       label:
         searchMode === 'places'
           ? currentLocation.name
-          : selectedTaxon?.preferred_common_name || selectedTaxon?.name || 'species',
+          : searchMode === 'new'
+            ? 'New Species'
+            : selectedTaxon?.preferred_common_name || selectedTaxon?.name || 'species',
       searchInput,
       scrollTop: getScrollParent()?.scrollTop ?? 0,
       location: currentLocation,
@@ -1315,7 +1326,9 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             <span className="mode-switch-hint">
               {searchMode === 'places'
                 ? 'What lives near a location?'
-                : 'Where in the world is it native?'}
+                : searchMode === 'species'
+                  ? 'Where in the world is it native?'
+                  : 'What has science named lately?'}
             </span>
           </span>
           <div className="mode-switch-buttons" role="group" aria-label="Search mode">
@@ -1335,6 +1348,14 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             >
               🐾 <span className="mode-tab-verb">Search </span>Species
             </button>
+            <button
+              type="button"
+              className={`retro-tab mode-tab ${searchMode === 'new' ? 'active' : ''}`}
+              onClick={() => switchMode('new')}
+              aria-pressed={searchMode === 'new'}
+            >
+              ✨ New<span className="mode-tab-verb"> Species</span>
+            </button>
           </div>
         </div>
 
@@ -1345,7 +1366,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
               e.preventDefault();
               if (searchMode === 'species') {
                 searchTaxa(searchInput);
-              } else {
+              } else if (searchMode === 'places') {
                 searchLocation(searchInput);
               }
             }}
@@ -1364,8 +1385,11 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                 placeholder={
                   searchMode === 'species'
                     ? 'Search a plant or animal (e.g. red fox, monarch butterfly, giant sequoia...)'
-                    : 'Search location (e.g. Tokyo, Kyoto, Yellowstone, Maui...)'
+                    : searchMode === 'new'
+                      ? 'Filter the new species by name (e.g. frog, gecko, Quercus...)'
+                      : 'Search location (e.g. Tokyo, Kyoto, Yellowstone, Maui...)'
                 }
+                aria-label={searchMode === 'new' ? 'Filter the new species by name' : undefined}
               />
               {searchInput && (
                 <button
@@ -1427,15 +1451,18 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                 </ul>
               )}
             </div>
-            <button
-              type="submit"
-              className="retro-button search-btn"
-              disabled={searchMode === 'species' ? isSearchingTaxa : isSearchingLocation}
-            >
-              {searchMode === 'species'
-                ? (isSearchingTaxa ? 'Tracking...' : 'Track')
-                : (isSearchingLocation ? 'Locating...' : 'Explore')}
-            </button>
+            {/* New Species filters as you type, so it has no button */}
+            {searchMode !== 'new' && (
+              <button
+                type="submit"
+                className="retro-button search-btn"
+                disabled={searchMode === 'species' ? isSearchingTaxa : isSearchingLocation}
+              >
+                {searchMode === 'species'
+                  ? (isSearchingTaxa ? 'Tracking...' : 'Track')
+                  : (isSearchingLocation ? 'Locating...' : 'Explore')}
+              </button>
+            )}
             {searchMode === 'places' && (
               <button
                 type="button"
@@ -1463,7 +1490,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
 
           <div
             className="fieldguide-quick-locations"
-            style={searchMode === 'species' ? { display: 'none' } : undefined}
+            style={searchMode !== 'places' ? { display: 'none' } : undefined}
           >
             <span className="quick-label">Hotspots:</span>
             {POPULAR_LOCATIONS.map((loc) => (
@@ -1490,85 +1517,97 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
         </div>
       </div>
 
-      {/* Location Status, Map & Category Tabs (places mode only) */}
+      {/* Location Status & Map (places mode only) */}
       {searchMode === 'places' && (
-        <>
-          <div className="fieldguide-location-banner">
-            <div className="location-info-bar">
-              <div className="location-title-row">
-                <span className="location-badge">📍 {currentLocation.name}</span>
-                <span className="location-coords">
-                  ({currentLocation.lat.toFixed(4)}°, {currentLocation.lng.toFixed(4)}°)
-                </span>
-              </div>
-              <div className="location-controls-row">
-                <div className="radius-selector-group">
-                  <label htmlFor="radius-select">Radius:</label>
-                  <select
-                    id="radius-select"
-                    className="retro-select"
-                    value={radiusKm}
-                    onChange={(e) => setRadiusKm(Number(e.target.value))}
-                  >
-                    <option value={10}>10 km</option>
-                    <option value={25}>25 km</option>
-                    <option value={50}>50 km</option>
-                    <option value={100}>100 km</option>
-                  </select>
-                </div>
-                <label
-                  className={`season-toggle ${inSeasonOnly ? 'active' : ''}`}
-                  title={`Only species with sightings within ${radiusKm} km in ${MONTH_NAMES[thisMonth - 1]} (any year): what is likely to be out there this month`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={inSeasonOnly}
-                    onChange={(e) => setInSeasonOnly(e.target.checked)}
-                  />
-                  In season now
-                </label>
-                <button
-                  type="button"
-                  className="retro-button map-toggle-btn"
-                  onClick={() => setShowMap(!showMap)}
-                >
-                  {showMap ? '▲ Hide Map' : '▼ Show Map'}
-                </button>
-              </div>
+        <div className="fieldguide-location-banner">
+          <div className="location-info-bar">
+            <div className="location-title-row">
+              <span className="location-badge">📍 {currentLocation.name}</span>
+              <span className="location-coords">
+                ({currentLocation.lat.toFixed(4)}°, {currentLocation.lng.toFixed(4)}°)
+              </span>
             </div>
-
-            {showMap && (
-              <MapPreview
-                lat={currentLocation.lat}
-                lng={currentLocation.lng}
-                locationName={currentLocation.name}
-                radiusKm={radiusKm}
-              />
-            )}
+            <div className="location-controls-row">
+              <div className="radius-selector-group">
+                <label htmlFor="radius-select">Radius:</label>
+                <select
+                  id="radius-select"
+                  className="retro-select"
+                  value={radiusKm}
+                  onChange={(e) => setRadiusKm(Number(e.target.value))}
+                >
+                  <option value={10}>10 km</option>
+                  <option value={25}>25 km</option>
+                  <option value={50}>50 km</option>
+                  <option value={100}>100 km</option>
+                </select>
+              </div>
+              <label
+                className={`season-toggle ${inSeasonOnly ? 'active' : ''}`}
+                title={`Only species with sightings within ${radiusKm} km in ${MONTH_NAMES[thisMonth - 1]} (any year): what is likely to be out there this month`}
+              >
+                <input
+                  type="checkbox"
+                  checked={inSeasonOnly}
+                  onChange={(e) => setInSeasonOnly(e.target.checked)}
+                />
+                In season now
+              </label>
+              <button
+                type="button"
+                className="retro-button map-toggle-btn"
+                onClick={() => setShowMap(!showMap)}
+              >
+                {showMap ? '▲ Hide Map' : '▼ Show Map'}
+              </button>
+            </div>
           </div>
 
-          {/* Category Tabs. The bar is a size container so the filters can move
-              above the tabs when the *window* is narrow, whatever the viewport. */}
-          <div className="fieldguide-tabs-bar">
-            <div className="fieldguide-tabs-container">
-              <div className="fieldguide-tabs" role="tablist" aria-label="Species group">
-                {CATEGORY_TABS.map(tab => (
+          {showMap && (
+            <MapPreview
+              lat={currentLocation.lat}
+              lng={currentLocation.lng}
+              locationName={currentLocation.name}
+              radiusKm={radiusKm}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Category Tabs, for a place's list and for New Species (where each
+          says how many it holds). The bar is a size container so the filters
+          can move above the tabs when the *window* is narrow, whatever the
+          viewport. */}
+      {searchMode !== 'species' && (
+        <div className="fieldguide-tabs-bar">
+          <div className="fieldguide-tabs-container">
+            <div className="fieldguide-tabs" role="tablist" aria-label="Species group">
+              {CATEGORY_TABS.map(tab => {
+                const isNew = searchMode === 'new';
+                const selected = (isNew ? newTab : activeTab) === tab.id;
+                const count = isNew && newList ? newCounts[tab.id] : undefined;
+                return (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
-                    aria-selected={activeTab === tab.id}
-                    className={`retro-tab category-tab ${activeTab === tab.id ? 'active' : ''}`}
-                    onClick={() => setActiveTab(tab.id)}
-                    title={tab.title}
-                    aria-label={tab.label}
+                    aria-selected={selected}
+                    className={`retro-tab category-tab ${selected ? 'active' : ''}`}
+                    onClick={() => (isNew ? setNewTab(tab.id) : setActiveTab(tab.id))}
+                    title={count === undefined ? tab.title : `${tab.title}: ${count} newly named`}
+                    aria-label={count === undefined ? tab.label : `${tab.label}, ${count}`}
                   >
                     <span aria-hidden="true">{tab.icon}</span>
                     <span className="category-tab-label">{tab.label}</span>
+                    {count !== undefined && (
+                      <span className="category-tab-count" aria-hidden="true">{count}</span>
+                    )}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
+            {searchMode === 'places' && (
               <div className="fieldguide-filter-box">
                 <div className="subfilter-field">
                   <input
@@ -1589,9 +1628,9 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                   )}
                 </div>
               </div>
-            </div>
+            )}
           </div>
-        </>
+        </div>
       )}
 
       {/* Error Message */}
@@ -1627,7 +1666,18 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             />
           </div>
         )}
-        {searchMode === 'species' ? (
+        {searchMode === 'new' ? (
+          <NewSpeciesView
+            list={newList}
+            failed={newListFailed}
+            onRetry={() => setNewListFailed(false)}
+            shown={newShown}
+            noun={newTabInfo.noun}
+            query={searchInput}
+            onInspect={inspectNewSpecies}
+            getTaxonIcon={getTaxonIcon}
+          />
+        ) : searchMode === 'species' ? (
           selectedTaxon ? null : (
             <div className="featured-species-view">
               <div className="featured-intro">
@@ -1968,6 +2018,15 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                         {selectedSpecies.taxon.iconic_taxon_name}
                       </span>
                     </div>
+                    {selectedSpecies.named && (
+                      <div className="stat-row">
+                        <span className="stat-label">Named:</span>
+                        <span className="stat-value">
+                          {selectedSpecies.named}
+                          <span className="status-source">the year its name was published</span>
+                        </span>
+                      </div>
+                    )}
                     <div className="stat-row">
                       <span className="stat-label">Global Status:</span>
                       <span className="stat-value">
@@ -2014,11 +2073,11 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     )}
                     <div className="stat-row">
                       <span className="stat-label">
-                        {searchMode === 'species' ? 'Worldwide Sightings:' : 'Local Sightings:'}
+                        {searchMode === 'places' ? 'Local Sightings:' : 'Worldwide Sightings:'}
                       </span>
                       <span className="stat-value">
                         {selectedSpecies.count.toLocaleString()}{' '}
-                        {searchMode === 'species' ? 'observations' : 'research observations'}
+                        {searchMode === 'places' ? 'research observations' : 'observations'}
                       </span>
                     </div>
                   </div>

@@ -45,6 +45,16 @@ const PROBES = {
     const d = await json('https://en.wikipedia.org/api/rest_v1/page/summary/Grey_heron');
     expect(d.type === 'standard' && d.wikibase_item === 'Q25273', `${d.type} ${d.wikibase_item} (want standard Q25273)`);
   },
+  // Only the New Species build calls these (species-names.md). QLever is
+  // left out, to keep its hourly query budget for the build.
+  'species-names': async () => {
+    const col = await json('https://api.checklistbank.org/dataset/3LR/nameusage/search?q=Leopardus%20tilcayo&limit=1');
+    const u = col.result?.[0]?.usage;
+    expect(u?.status === 'accepted' && u?.name?.combinationAuthorship?.year === '2026', `Catalogue of Life: ${u?.status} ${u?.name?.authorship} (want accepted, 2026)`);
+    await new Promise(r => setTimeout(r, 1000));
+    const ipni = (await json('https://www.ipni.org/api/1/search?q=Aciphylla%20latipinna')).results?.[0];
+    expect(ipni?.publicationYear === 2026, `IPNI: ${ipni?.name} ${ipni?.publicationYear} (want 2026)`);
+  },
   openstreetmap: async () => {
     const n = await get('https://nominatim.openstreetmap.org/search?q=Kyoto&format=json&limit=1');
     expect(n.ok, `nominatim ${n.status}`);

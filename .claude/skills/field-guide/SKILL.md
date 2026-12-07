@@ -1,17 +1,20 @@
 ---
 name: field-guide
-description: The Field Guide app (src/components/Apps/FieldGuide/), the biggest app on the site. Covers what it does (Search Places, Search Species, the Specimen Inspector, Back), which file holds what, what iNaturalist's API fields really mean, the decisions behind the tabs, the badges and the range map, how native/endemic/introduced is decided, and the live spot-checks that prove the data is right. Read it before any Field Guide change, when Alex asks whether its information is accurate, or when its data looks wrong (missing species, wrong badges, an empty chip, a wrong Wikipedia article).
+description: The Field Guide app (src/components/Apps/FieldGuide/), the biggest app on the site. Covers what it does (Search Places, Search Species, New Species, the Specimen Inspector, Back), which file holds what, what iNaturalist's API fields really mean, the decisions behind the tabs, the badges and the range map, how native/endemic/introduced is decided, and the live spot-checks that prove the data is right, and how New Species' list of newly named species is built and checked. Read it before any Field Guide change, when Alex asks whether its information is accurate, or when its data looks wrong (missing species, wrong badges, an empty chip, a wrong Wikipedia article).
 ---
 
 # Field Guide
 
-A naturalist's field guide in a retro Mac window. It has two modes:
+A naturalist's field guide in a retro Mac window. It has three modes:
 
 - **Search Places** lists what lives around a place.
 - **Search Species** shows where a plant or animal lives.
+- **New Species** lists species named in the last few years, newest first.
 
-All of its data comes live from iNaturalist, plus OpenStreetMap for
-places and Wikipedia for summaries. No key is needed.
+Its data comes live from iNaturalist, plus OpenStreetMap for places and
+Wikipedia for summaries, except New Species' list, which is built ahead
+from Wikidata and checked against Catalogue of Life and IPNI. No key is
+needed.
 
 ## Contents
 
@@ -23,6 +26,11 @@ places and Wikipedia for summaries. No key is needed.
 6. [Checking the data is right](#6-checking-the-data-is-right)
 7. [Testing a change](#7-testing-a-change)
 8. [Ideas not done yet](#8-ideas-not-done-yet)
+
+Topic files:
+
+- [new-species.md](new-species.md): New Species, where its list comes
+  from, the monthly job that rebuilds it, and checking it.
 
 ---
 
@@ -70,6 +78,12 @@ itself when pressed.
   - similar species.
 - Click a country to explore that place.
 
+**New Species**: cards for species named this year and in the five
+before, newest first, each with the year it was named; the category tabs
+with a count on each; the search box filters by name. A card opens the
+inspector. All of it, the list's build included:
+[new-species.md](new-species.md).
+
 **Specimen Inspector** (the modal you get by clicking a species):
 
 - photo, stats, the status here, and the global IUCN status;
@@ -85,14 +99,16 @@ itself when pressed.
   species, the scroll position, and the inspector if one was open.
 - It works both ways (place → species range, and range → place), up to 20
   steps (`MAX_BACK_STEPS`).
-- Clicking the Search Places or Search Species tab yourself starts fresh and
-  clears the Back history.
+- Clicking a mode tab yourself (Search Places, Search Species, New Species)
+  starts fresh and clears the Back history.
 
 ## 2. Which file holds what
 
 | File | Holds |
 |---|---|
-| `FieldGuide.tsx` | The app: state, the places list, the inspector, Back, Near Me, the tabs (`CATEGORY_TABS`), the hotspots (`POPULAR_LOCATIONS`), the Wikipedia guard (`isArticleAboutTaxon`), the month histogram |
+| `FieldGuide.tsx` | The app: state, the modes, the places list, the inspector, Back, Near Me, the hotspots (`POPULAR_LOCATIONS`), the Wikipedia guard (`isArticleAboutTaxon`), the month histogram |
+| `categoryTabs.ts` | The group tabs (`CATEGORY_TABS`): label, tooltip, the `species_counts` filter and the noun ("bird species"), shared by Search Places and New Species |
+| `newSpecies.ts`, `newSpecies.json`, `NewSpeciesView.tsx` | New Species: its loader and helpers (tested in `newSpecies.test.ts`), the built list, and the cards ([new-species.md](new-species.md)) |
 | `SpeciesRange.tsx` | The range view in Search Species. Exports `TaxonSuggestion`, `TaxonAncestor`, `TaxonDetail` |
 | `RangeMap.tsx` | The Leaflet map with the `taxon_ranges` and `grid` tile layers |
 | `MapPreview.tsx` | The small Leaflet map of the search circle |
@@ -225,14 +241,17 @@ and Wikipedia).
 
 ## 7. Testing a change
 
-1. `npm test` covers the status rules and the month runs. Add a test to
-   `establishmentStatus.test.ts` for any rule change. Its `fetch` mock shows
-   how to fake the checklist responses.
+1. `npm test` covers the status rules, the month runs and New Species'
+   list and helpers. Add a test to `establishmentStatus.test.ts` for any
+   rule change. Its `fetch` mock shows how to fake the checklist responses.
 2. `npx tsc -b`, then `npx eslint src/components/Apps/FieldGuide/`. One
    warning is expected: the infinite-scroll `useEffect` doesn't list
    `loadMoreSpecies` in its dependencies.
-3. Check it in a real browser with know-how (`checking.md`). It covers the
-   helper, pacing and window sizes. What's specific to the Field Guide:
+3. `npm run check` runs `new-species-check` for any Field Guide change (it
+   also drives the inspector, the range jump and Back from New Species).
+   Check the rest in a real browser with know-how (`checking.md`). It
+   covers the helper, pacing and window sizes. What's specific to the Field
+   Guide:
    - `openFieldGuide()` opens the window; maximize it for list checks;
    - a list is ready when `.species-card` exists and
      `.fieldguide-loading-box` is gone;
@@ -246,6 +265,8 @@ Selectors that held up in tests:
 - `.species-card .species-badge`, `.location-badge`
 - `.fieldguide-quick-locations button`, `.fieldguide-back-btn`
 - `.near-me-btn`
+- `.mode-tab` (by its text: Places, Species, New), `.new-species-view`,
+  `.category-tab-count`, `.new-species-year`
 
 ## 8. Ideas not done yet
 

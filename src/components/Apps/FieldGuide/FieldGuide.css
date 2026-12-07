@@ -622,6 +622,15 @@
   }
 }
 
+/* New Species: how many each tab holds, smaller than the label, in its
+   colour (a lighter grey was too faint on the closed tabs' gradient). It
+   stays when the label goes, so even an icon-only tab says "🦌 3". */
+.fieldguide-app .category-tab-count {
+  font-size: var(--text-2xs);
+  font-weight: normal;
+  margin-left: 2px;
+}
+
 /* Error Banner */
 .fieldguide-app .fieldguide-error-banner {
   background: var(--color-error-bg);
@@ -750,6 +759,12 @@
   border-color: var(--blue-600);
   box-shadow: 0 3px 6px color-mix(in srgb, var(--blue-600) 25%, transparent);
   background: var(--color-surface);
+}
+
+/* New Species' cards take the keyboard focus (they are role="button") */
+.fieldguide-app .species-card:focus-visible {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 1px;
 }
 
 .fieldguide-app .species-photo-container {
@@ -894,6 +909,21 @@
 .fieldguide-app .inspect-link {
   color: var(--color-text-muted);
   font-size: var(--text-2xs);
+}
+
+/* New Species: the year the name was published, where the other galleries
+   show sightings */
+.fieldguide-app .new-species-year {
+  color: var(--tint-600);
+  font-weight: bold;
+}
+
+.fieldguide-app .new-species-sci-title {
+  font-style: italic;
+}
+
+.fieldguide-app .new-species-built {
+  white-space: nowrap;
 }
 
 .fieldguide-app .species-card:hover .inspect-link {

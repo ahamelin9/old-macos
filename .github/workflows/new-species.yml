@@ -1,0 +1,63 @@
+# Rebuilds Field Guide's New Species list once a month and commits it to
+# main, which Cloudflare Pages then deploys. Nobody has to do anything (Alex
+# wants no upkeep). A month whose sources fail, or whose list fails its
+# tests, ends quietly with a warning and leaves the last list in place; the
+# next month tries again. More: the field-guide skill, new-species.md.
+name: Rebuild New Species
+
+on:
+  schedule:
+    - cron: '17 6 3 * *'   # 06:17 UTC on the 3rd of every month
+  workflow_dispatch:        # gh workflow run new-species.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: new-species
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Rebuild the list
+        id: build
+        continue-on-error: true
+        run: npm run new-species -- --fresh
+
+      - name: Check it
+        id: check
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm test
+
+      - name: Commit it
+        if: steps.build.outcome == 'success' && steps.check.outcome == 'success'
+        run: |
+          file=src/components/Apps/FieldGuide/newSpecies.json
+          if git diff --quiet -- "$file"; then
+            echo "The list hasn't changed."
+            exit 0
+          fi
+          count=$(node -p "require('./$file').species.length")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$file"
+          git commit -m "New Species' list was rebuilt for $(date -u '+%B %Y'), with $count species."
+          git pull --rebase
+          git push
+
+      - name: Say why the list was kept
+        if: steps.build.outcome != 'success' || steps.check.outcome != 'success'
+        run: echo "::warning::The rebuild or its tests failed, so last month's list stays. See the step above."

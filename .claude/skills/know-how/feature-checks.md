@@ -63,6 +63,38 @@ Lessons from writing it:
 - `window.open` is replaced in the page to record the links instead of
   opening tabs headless Chrome would leave behind.
 
+## Does Field Guide's New Species still work?
+
+*2026-12-06*
+
+```bash
+node .claude/skills/know-how/new-species-check.mjs http://127.0.0.1:5199 <outDir>
+```
+
+It drives New Species in the 400×300 window, maximized, on a 390px phone,
+maximized in dark, and full screen under the Wii: the list newest first
+with a year on every card, a count on every tab (icons-only tabs too), a
+tab showing exactly its count, the search box filtering as you type with
+the counts following, an empty tab saying so, and nothing running sideways.
+It measures the contrast of the year, the counts and the intro (4.5:1).
+Maximized, it also opens the inspector from a card by keyboard, jumps to
+the range and comes Back to the same tab with the inspector open. Its
+header lists every check. The list is the site's own file; the inspector's
+iNaturalist and Wikipedia replies are canned. Any Field Guide change runs
+it, with the smoke check.
+
+Lessons from writing it:
+
+- A contrast check has to look at the closed tabs, not only the open one:
+  the first tab counts were a lighter grey that passed on the open tab's
+  flat face and failed (3.6:1) on the closed tabs' gradient. The check
+  judges a gradient by its worst stop.
+- Leave the check on a tab other than All before measuring, so All's count
+  is measured closed.
+- To start a size under the Wii or in dark, write the setting
+  (`macos-1999-settings-v1`) to localStorage and `Page.reload`, then wait
+  for the Dock or the Wii's tiles.
+
 ## Do Pokémon's forms still work?
 
 *2026-11-15*

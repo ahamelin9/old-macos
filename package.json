@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "node scripts/check.mjs",
-    "probe": "node .claude/skills/apis/probe.mjs"
+    "probe": "node .claude/skills/apis/probe.mjs",
+    "new-species": "node .claude/skills/field-guide/new-species.mjs"
   },
   "dependencies": {
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
