@@ -85,7 +85,9 @@ same breakdown, so compare with this rather than trust these numbers.
 ## 3. Rebuilding it
 
 **It rebuilds itself every month** (Alex wants no upkeep, 2026-12-06).
-`.github/workflows/new-species.yml` runs on the 3rd at 06:17 UTC: it runs
+`.github/workflows/new-species.yml` runs on the 1st at 06:17 UTC (off the
+hour: GitHub warns that schedules at busy times can be delayed or dropped,
+and the top of the hour on the 1st is the busiest): it runs
 `npm run new-species -- --fresh`, then `npm test`, and only if both pass
 commits the list straight to `main` as github-actions[bot] ("New Species'
 list was rebuilt for January 2027, with 281 species."). Cloudflare Pages
