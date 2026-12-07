@@ -18,8 +18,8 @@ import {
   speciesFilterParams
 } from './establishmentStatus';
 import { fetchPlaceSuggestions } from './photon';
-import { CATEGORY_TABS, type TabType } from './categoryTabs';
-import { countByTab, loadNewSpecies, matchesQuery, namedLong, paperUrl, type Naming, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import { CATEGORY_TABS, drawFromFor, type TabType } from './categoryTabs';
+import { countByTab, loadNewSpecies, namedLong, paperUrl, type Naming, type NewSpecies, type NewSpeciesList } from './newSpecies';
 import NewSpeciesView from './NewSpeciesView';
 import './FieldGuide.css';
 
@@ -53,7 +53,7 @@ const ITALIC_RANKS = new Set(['genus', 'subgenus', 'species', 'subspecies', 'var
 interface SpeciesResult {
   count: number;
   taxon: Taxon;
-  /** When and where the name was published, when it came from New Species */
+  /** When and where the name was published, when it came from Newly Named */
   named?: Naming;
 }
 
@@ -77,10 +77,21 @@ const TAB_FILTERS = Object.fromEntries(CATEGORY_TABS.map(tab => [tab.id, tab.fil
 
 /**
  * 'places' searches a location and lists what lives there.
- * 'species' searches a plant or animal and maps where it is native.
- * 'new' lists the species named in the last few years, newest first.
+ * 'species' searches a plant or animal and maps where it is native; until
+ * one is chosen it shows a gallery (BrowseSide).
  */
-type SearchMode = 'places' | 'species' | 'new';
+type SearchMode = 'places' | 'species';
+
+/**
+ * Species mode's gallery, chosen by the toggle beside Track: the species
+ * named lately, newest first (📅, the default), or a random draw (🎲).
+ */
+type BrowseSide = 'named' | 'random';
+
+const BROWSE_SIDES: { id: BrowseSide; icon: string; label: string; title: string }[] = [
+  { id: 'named', icon: '📅', label: 'Newly named', title: 'Species named lately, newest first' },
+  { id: 'random', icon: '🎲', label: 'Random', title: 'A random draw from the archive' }
+];
 
 type StatusFilter = 'all' | EstablishmentStatus;
 
@@ -95,9 +106,13 @@ interface NavSpot {
   searchInput: string;
   scrollTop: number;
   location: LocationInfo;
-  /** The inspector that was open (places or New Species), reopened on the way back. */
+  /** The inspector that was open (places or Newly Named), reopened on the way back. */
   inspected: SpeciesResult | null;
   selectedTaxon: TaxonSuggestion | null;
+  /** Species mode's gallery: which side, its group tab, Newly Named's year */
+  browse: BrowseSide;
+  galleryTab: TabType;
+  namedIn: number | null;
 }
 
 const MAX_BACK_STEPS = 20;
@@ -163,26 +178,10 @@ const POPULAR_LOCATIONS: { name: string; query: string; displayName: string; lat
   { name: '🗽 New York City (Unova)', query: 'New York City, USA', displayName: 'New York City, USA', lat: 40.7128, lng: -74.0060 }
 ];
 
-/**
- * Ancestor taxon ids used to pull a random discovery feed. `/v1/taxa` ignores
- * `iconic_taxa` entirely (it returns the same page whatever you pass), but
- * `taxon_id` filters to descendants, so this is how you actually get "a random
- * bird" rather than another page of common plants.
- */
-const RANDOM_GROUPS: { id: number; name: string }[] = [
-  { id: 40151, name: 'Mammals' },
-  { id: 3, name: 'Birds' },
-  { id: 26036, name: 'Reptiles' },
-  { id: 20978, name: 'Amphibians' },
-  { id: 47158, name: 'Insects' },
-  { id: 47119, name: 'Arachnids' },
-  { id: 47126, name: 'Plants' },
-  { id: 47178, name: 'Fish' },
-  { id: 47115, name: 'Molluscs' }
-];
-
-// Each batch draws from a few groups at once so rows stay mixed. Page depth is
-// capped well inside every group's total so a draw never lands on an empty page.
+// Each batch draws three pages at once, from three different groups under
+// All so rows stay mixed, from the tab's own group(s) otherwise. Page depth
+// is capped well inside every group's total (sharks and rays, the smallest,
+// have about 1,275) so a draw never lands on an empty page.
 const GROUPS_PER_BATCH = 3;
 const PER_GROUP = 8;
 const MAX_RANDOM_PAGE = 25;
@@ -376,11 +375,14 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   const [searchMode, setSearchMode] = useState<SearchMode>('places');
   const [speciesList, setSpeciesList] = useState<SpeciesResult[]>([]);
   const [filterQuery, setFilterQuery] = useState('');
-  // New Species: the list (loaded the first time the mode opens) and its tab.
-  // Its filter is the search box, searchInput.
+  // Species mode's gallery: which side of the toggle, the group tab (both
+  // sides share it), and for Newly Named the list (loaded the first time it
+  // shows) and its year (null is "Lately": every year, newest first)
+  const [browse, setBrowse] = useState<BrowseSide>('named');
   const [newList, setNewList] = useState<NewSpeciesList | null>(null);
   const [newListFailed, setNewListFailed] = useState(false);
-  const [newTab, setNewTab] = useState<TabType>('all');
+  const [galleryTab, setGalleryTab] = useState<TabType>('all');
+  const [namedIn, setNamedIn] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   // Native/introduced status comes from iNaturalist checklists for the places
@@ -428,7 +430,13 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   const [isSearchingTaxa, setIsSearchingTaxa] = useState(false);
   const [featuredTaxa, setFeaturedTaxa] = useState<TaxonSuggestion[]>([]);
   const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
-  const featuredRequestedRef = useRef(false);
+  // Which tab the draw on show is for; a new tab starts a new draw. Each new
+  // draw bumps featuredDrawRef, so a batch still loading for the old tab is
+  // dropped rather than mixed in. The loading flag is a ref too: the state
+  // would still read true in the render that starts the new draw.
+  const featuredForRef = useRef<TabType | null>(null);
+  const featuredDrawRef = useRef(0);
+  const featuredLoadingRef = useRef(false);
   const seenFeaturedIdsRef = useRef<Set<number>>(new Set());
   const gallerySentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -618,8 +626,6 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     const val = e.target.value;
     setSearchInput(val);
     const request = ++suggestionRequestRef.current;
-    // New Species filters as you type; there is nothing to suggest
-    if (searchMode === 'new') return;
 
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
@@ -671,11 +677,26 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     setBackStack([]);
     setSearchMode(mode);
     setSearchInput('');
-    setNewTab('all');
+    setGalleryTab('all');
+    setNamedIn(null);
     setSelectedTaxon(null);
     setShowSuggestions(false);
     setLocationSuggestions([]);
     setTaxonSuggestions([]);
+    setErrorMessage(null);
+  };
+
+  // The toggle beside Track: shows that gallery, leaving a tracked species
+  // the way the search box's × does
+  const showGallery = (side: BrowseSide) => {
+    setBrowse(side);
+    if (!selectedTaxon) return;
+    suggestionRequestRef.current++;
+    scrollContentTo(0);
+    setSelectedTaxon(null);
+    setSearchInput('');
+    setTaxonSuggestions([]);
+    setShowSuggestions(false);
     setErrorMessage(null);
   };
 
@@ -867,28 +888,32 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   const currentTotals = statusTotals?.key === totalsKey ? statusTotals : undefined;
   const activeTabInfo = CATEGORY_TABS.find(tab => tab.id === activeTab)!;
 
-  // New Species: fetched once, the first time the mode opens. Try Again
-  // clears the failure, which runs this again.
+  // Newly Named: fetched once, the first time it shows. Try Again clears
+  // the failure, which runs this again.
   useEffect(() => {
-    if (searchMode !== 'new' || newList || newListFailed) return;
+    if (searchMode !== 'species' || browse !== 'named' || newList || newListFailed) return;
     let cancelled = false;
     loadNewSpecies()
       .then(list => { if (!cancelled) setNewList(list); })
       .catch(() => { if (!cancelled) setNewListFailed(true); });
     return () => { cancelled = true; };
-  }, [searchMode, newList, newListFailed]);
+  }, [searchMode, browse, newList, newListFailed]);
 
-  // The tab counts follow the filter box, so a tab never promises cards it
-  // then hides
+  // The years the list holds, newest first, for "Named in"
+  const namedYears = useMemo(
+    () => [...new Set((newList?.species ?? []).map(species => species.year))].sort((a, b) => b - a),
+    [newList]
+  );
+  // The tab counts follow the year, so a tab never promises cards it then hides
   const newMatching = useMemo(
-    () => (newList?.species ?? []).filter(species => matchesQuery(species, searchInput)),
-    [newList, searchInput]
+    () => (newList?.species ?? []).filter(species => namedIn === null || species.year === namedIn),
+    [newList, namedIn]
   );
   const newCounts = useMemo(() => countByTab(newMatching), [newMatching]);
-  const newShown = newTab === 'all' ? newMatching : newMatching.filter(species => species.tab === newTab);
-  const newTabInfo = CATEGORY_TABS.find(tab => tab.id === newTab)!;
+  const newShown = galleryTab === 'all' ? newMatching : newMatching.filter(species => species.tab === galleryTab);
+  const galleryTabInfo = CATEGORY_TABS.find(tab => tab.id === galleryTab)!;
 
-  // A New Species card opens the same Specimen Inspector as a place's
+  // A Newly Named card opens the same Specimen Inspector as a place's
   const inspectNewSpecies = (species: NewSpecies) => {
     setSelectedSpecies({
       count: species.sightings,
@@ -1023,19 +1048,25 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMore, isLoadingSpecies, isLoadingMore, page, currentLocation, radiusKm, activeTab, seasonMonth, canAutoLoadNow, statusFilter, filteredSpecies.length, searchMode]);
 
-  // Pull one more batch of random species for the discovery gallery
-  const loadFeaturedBatch = async () => {
-    if (isLoadingFeatured) return;
+  // Pull one more batch of random species for the 🎲 gallery, from the tab's
+  // group(s). `fresh` starts a new draw, even while the last one loads.
+  const loadFeaturedBatch = async (fresh = false) => {
+    if (featuredLoadingRef.current && !fresh) return;
+    const draw = featuredDrawRef.current;
+    featuredLoadingRef.current = true;
     setIsLoadingFeatured(true);
 
     try {
-      const groups = pickRandom(RANDOM_GROUPS, GROUPS_PER_BATCH);
+      const pool = drawFromFor(galleryTab);
+      const groups = galleryTab === 'all'
+        ? pickRandom(pool, GROUPS_PER_BATCH)
+        : Array.from({ length: GROUPS_PER_BATCH }, (_, i) => pool[i % pool.length]);
       const batches = await Promise.all(
         groups.map(async (group) => {
           const page = Math.floor(Math.random() * MAX_RANDOM_PAGE) + 1;
           try {
             const res = await fetchWithRetry(
-              `https://api.inaturalist.org/v1/taxa?is_active=true&rank=species&taxon_id=${group.id}` +
+              `https://api.inaturalist.org/v1/taxa?is_active=true&rank=species&taxon_id=${group}` +
                 `&order_by=observations_count&order=desc&per_page=${PER_GROUP}&page=${page}`
             );
             if (!res.ok) return [];
@@ -1047,35 +1078,43 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
         })
       );
 
+      if (draw !== featuredDrawRef.current) return;   // the tab changed meanwhile
       // Interleave the groups so a row is a mix rather than eight beetles
-      const fresh = pickRandom(batches.flat(), Number.MAX_SAFE_INTEGER).filter(
+      const drawn = pickRandom(batches.flat(), Number.MAX_SAFE_INTEGER).filter(
         t => t.default_photo && !seenFeaturedIdsRef.current.has(t.id)
       );
-      fresh.forEach(t => seenFeaturedIdsRef.current.add(t.id));
-      if (fresh.length > 0) setFeaturedTaxa(prev => [...prev, ...fresh]);
+      drawn.forEach(t => seenFeaturedIdsRef.current.add(t.id));
+      if (drawn.length > 0) setFeaturedTaxa(prev => [...prev, ...drawn]);
     } finally {
-      setIsLoadingFeatured(false);
+      if (draw === featuredDrawRef.current) {
+        featuredLoadingRef.current = false;
+        setIsLoadingFeatured(false);
+      }
     }
   };
 
-  // Seed the gallery the first time species mode is opened. The ref guard
-  // matters: tracking "already requested" in state would change a dependency
-  // mid-flight, and the re-run's cleanup would cancel the request.
-  useEffect(() => {
-    if (searchMode !== 'species' || featuredRequestedRef.current) return;
-    featuredRequestedRef.current = true;
-    loadFeaturedBatch();
+  // Draw for the tab when 🎲 first shows, and afresh whenever the tab is
+  // changed. Coming back to 🎲 on the same tab keeps the draw. The refs
+  // matter: tracking "already drawn" in state would change a dependency
+  // mid-flight, and the re-run's cleanup would cancel the request. A layout
+  // effect, so the old tab's cards (or "Couldn't draw") never paint first.
+  useLayoutEffect(() => {
+    if (searchMode !== 'species' || browse !== 'random' || featuredForRef.current === galleryTab) return;
+    featuredForRef.current = galleryTab;
+    featuredDrawRef.current++;
+    setFeaturedTaxa([]);
+    loadFeaturedBatch(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchMode]);
+  }, [searchMode, browse, galleryTab]);
 
   // Endless discovery scroll for the gallery
   useEffect(() => {
     const target = gallerySentinelRef.current;
-    if (!target || searchMode !== 'species' || selectedTaxon) return;
+    if (!target || searchMode !== 'species' || browse !== 'random' || selectedTaxon) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !isLoadingFeatured) {
+        if (entries[0].isIntersecting && !featuredLoadingRef.current) {
           loadFeaturedBatch();
         }
       },
@@ -1085,7 +1124,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     observer.observe(target);
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchMode, selectedTaxon, isLoadingFeatured, featuredTaxa.length]);
+  }, [searchMode, browse, galleryTab, selectedTaxon, isLoadingFeatured, featuredTaxa.length]);
 
   // Fetch Wikipedia summary when species is selected
   useEffect(() => {
@@ -1174,14 +1213,17 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
       label:
         searchMode === 'places'
           ? currentLocation.name
-          : searchMode === 'new'
-            ? 'New Species'
-            : selectedTaxon?.preferred_common_name || selectedTaxon?.name || 'species',
+          : selectedTaxon
+            ? selectedTaxon.preferred_common_name || selectedTaxon.name
+            : browse === 'named' ? 'Newly Named' : 'the Random Draw',
       searchInput,
       scrollTop: getScrollParent()?.scrollTop ?? 0,
       location: currentLocation,
       inspected: selectedSpecies,
-      selectedTaxon
+      selectedTaxon,
+      browse,
+      galleryTab,
+      namedIn
     };
     setBackStack(stack => [...stack, spot].slice(-MAX_BACK_STEPS));
   };
@@ -1205,6 +1247,9 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
       setCurrentLocation(spot.location);
     } else {
       setSelectedTaxon(spot.selectedTaxon);
+      setBrowse(spot.browse);
+      setGalleryTab(spot.galleryTab);
+      setNamedIn(spot.namedIn);
     }
     // Reopens the inspector when the jump was made from it
     setSelectedSpecies(spot.inspected);
@@ -1353,9 +1398,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             <span className="mode-switch-hint">
               {searchMode === 'places'
                 ? 'What lives near a location?'
-                : searchMode === 'species'
-                  ? 'Where in the world is it native?'
-                  : 'What has science named lately?'}
+                : 'Where in the world is it native?'}
             </span>
           </span>
           <div className="mode-switch-buttons" role="group" aria-label="Search mode">
@@ -1374,14 +1417,6 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
               aria-pressed={searchMode === 'species'}
             >
               {darkGlyph('🐾')} <span className="mode-tab-verb">Search </span>Species
-            </button>
-            <button
-              type="button"
-              className={`retro-tab mode-tab ${searchMode === 'new' ? 'active' : ''}`}
-              onClick={() => switchMode('new')}
-              aria-pressed={searchMode === 'new'}
-            >
-              ✨ New<span className="mode-tab-verb"> Species</span>
             </button>
           </div>
         </div>
@@ -1412,11 +1447,8 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                 placeholder={
                   searchMode === 'species'
                     ? 'Search a plant or animal (e.g. red fox, monarch butterfly, giant sequoia...)'
-                    : searchMode === 'new'
-                      ? 'Filter the new species by name (e.g. frog, gecko, Quercus...)'
-                      : 'Search location (e.g. Tokyo, Kyoto, Yellowstone, Maui...)'
+                    : 'Search location (e.g. Tokyo, Kyoto, Yellowstone, Maui...)'
                 }
-                aria-label={searchMode === 'new' ? 'Filter the new species by name' : undefined}
               />
               {searchInput && (
                 <button
@@ -1478,17 +1510,36 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                 </ul>
               )}
             </div>
-            {/* New Species filters as you type, so it has no button */}
-            {searchMode !== 'new' && (
-              <button
-                type="submit"
-                className="retro-button search-btn"
-                disabled={searchMode === 'species' ? isSearchingTaxa : isSearchingLocation}
-              >
-                {searchMode === 'species'
-                  ? (isSearchingTaxa ? 'Tracking...' : 'Track')
-                  : (isSearchingLocation ? 'Locating...' : 'Explore')}
-              </button>
+            <button
+              type="submit"
+              className="retro-button search-btn"
+              disabled={searchMode === 'species' ? isSearchingTaxa : isSearchingLocation}
+            >
+              {searchMode === 'species'
+                ? (isSearchingTaxa ? 'Tracking...' : 'Track')
+                : (isSearchingLocation ? 'Locating...' : 'Explore')}
+            </button>
+            {/* Species mode's two galleries, where Near Me sits in places
+                mode. Neither side is down while a species is tracked. */}
+            {searchMode === 'species' && (
+              <div className="browse-toggle" role="group" aria-label="Browse species">
+                {BROWSE_SIDES.map(side => {
+                  const on = !selectedTaxon && browse === side.id;
+                  return (
+                    <button
+                      key={side.id}
+                      type="button"
+                      className={`retro-button browse-toggle-btn ${on ? 'active' : ''}`}
+                      onClick={() => showGallery(side.id)}
+                      aria-pressed={on}
+                      title={side.title}
+                    >
+                      <span aria-hidden="true">{side.icon}</span>
+                      <span className="browse-toggle-label">{side.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
             {searchMode === 'places' && (
               <button
@@ -1601,18 +1652,18 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
         </div>
       )}
 
-      {/* Category Tabs, for a place's list and for New Species (where each
-          says how many it holds). The bar is a size container so the filters
-          can move above the tabs when the *window* is narrow, whatever the
-          viewport. */}
-      {searchMode !== 'species' && (
+      {/* Category Tabs, for a place's list and for species mode's two
+          galleries, which share one tab (on Newly Named each says how many
+          it holds). The bar is a size container so the filters can move
+          above the tabs when the *window* is narrow, whatever the viewport. */}
+      {(searchMode === 'places' || !selectedTaxon) && (
         <div className="fieldguide-tabs-bar">
           <div className="fieldguide-tabs-container">
             <div className="fieldguide-tabs" role="tablist" aria-label="Species group">
               {CATEGORY_TABS.map(tab => {
-                const isNew = searchMode === 'new';
-                const selected = (isNew ? newTab : activeTab) === tab.id;
-                const count = isNew && newList ? newCounts[tab.id] : undefined;
+                const inGallery = searchMode === 'species';
+                const selected = (inGallery ? galleryTab : activeTab) === tab.id;
+                const count = inGallery && browse === 'named' && newList ? newCounts[tab.id] : undefined;
                 return (
                   <button
                     key={tab.id}
@@ -1620,7 +1671,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     role="tab"
                     aria-selected={selected}
                     className={`retro-tab category-tab ${selected ? 'active' : ''}`}
-                    onClick={() => (isNew ? setNewTab(tab.id) : setActiveTab(tab.id))}
+                    onClick={() => (inGallery ? setGalleryTab(tab.id) : setActiveTab(tab.id))}
                     title={count === undefined ? tab.title : `${tab.title}: ${count} newly named`}
                     aria-label={count === undefined ? tab.label : `${tab.label}, ${count}`}
                   >
@@ -1654,6 +1705,23 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     </button>
                   )}
                 </div>
+              </div>
+            )}
+
+            {searchMode === 'species' && browse === 'named' && (
+              <div className="fieldguide-filter-box named-in-box">
+                <label htmlFor="named-in-select">Named in:</label>
+                <select
+                  id="named-in-select"
+                  className="retro-select"
+                  value={namedIn ?? ''}
+                  onChange={(e) => setNamedIn(e.target.value ? Number(e.target.value) : null)}
+                >
+                  <option value="">Lately</option>
+                  {namedYears.map(year => (
+                    <option key={year} value={year}>{year}</option>
+                  ))}
+                </select>
               </div>
             )}
           </div>
@@ -1693,14 +1761,14 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             />
           </div>
         )}
-        {searchMode === 'new' ? (
+        {searchMode === 'species' && !selectedTaxon && browse === 'named' ? (
           <NewSpeciesView
             list={newList}
             failed={newListFailed}
             onRetry={() => setNewListFailed(false)}
             shown={newShown}
-            noun={newTabInfo.noun}
-            query={searchInput}
+            noun={galleryTabInfo.noun}
+            year={namedIn}
             onInspect={inspectNewSpecies}
             getTaxonIcon={getTaxonIcon}
           />
@@ -1711,8 +1779,9 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                 <h3>{darkGlyph('🐾')} Track a species across the globe</h3>
                 <p>
                   Search any plant or animal above to see its native range, where it has been
-                  introduced, and everywhere it has been recorded — or keep scrolling for a
-                  random draw from the archive.
+                  introduced, and everywhere it has been recorded. Below, a random draw
+                  {galleryTab === 'all' ? '' : ` of ${galleryTabInfo.noun}`} from the archive: keep
+                  scrolling for more, or press 📅 for the species named lately.
                 </p>
               </div>
 
@@ -1722,6 +1791,17 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     <div className="retro-progress-bar-animated" />
                   </div>
                   <p className="loading-caption">Opening the specimen archive...</p>
+                </div>
+              ) : featuredTaxa.length === 0 ? (
+                // Every page of the draw failed (iNaturalist busy, or offline)
+                <div className="fieldguide-empty-box">
+                  <div className="empty-icon">🎲</div>
+                  <h3>Couldn&rsquo;t draw any {galleryTabInfo.noun} just now</h3>
+                  <p>
+                    <button type="button" className="retro-button" onClick={() => loadFeaturedBatch()}>
+                      Draw Again
+                    </button>
+                  </p>
                 </div>
               ) : (
                 <div
@@ -1796,7 +1876,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     <button
                       type="button"
                       className="retro-button load-more-button"
-                      onClick={loadFeaturedBatch}
+                      onClick={() => loadFeaturedBatch()}
                     >
                       ⬇ Draw More Specimens ({visibleFeaturedTaxa.length} shown)
                     </button>
@@ -2139,7 +2219,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     {/* Completes the loop: species mode sends you to a country,
                         this sends a country's species back to its range map.
                         Hidden when the inspector was opened from that very map. */}
-                    {searchMode !== 'species' && (
+                    {(searchMode === 'places' || !selectedTaxon) && (
                       <button
                         type="button"
                         className="retro-button external-btn range-jump-btn"

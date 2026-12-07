@@ -206,6 +206,53 @@
   flex-shrink: 0;
 }
 
+/* Species mode's gallery toggle, where Near Me sits in places mode: one
+   button in two halves, 📅 Newly named and 🎲 Random. The side showing is
+   pressed in; neither is while a species is tracked. */
+.fieldguide-app .browse-toggle {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.fieldguide-app .browse-toggle-btn {
+  white-space: nowrap;
+  padding: 4px 8px;
+  gap: 4px;
+}
+
+.fieldguide-app .browse-toggle-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.fieldguide-app .browse-toggle-btn + .browse-toggle-btn {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.fieldguide-app .browse-toggle-btn.active {
+  background: linear-gradient(to bottom, var(--tint-100) 0%, var(--tint-200) 100%);
+  border-color: var(--blue-600);
+  color: var(--color-accent-text);
+  box-shadow: inset 1px 1px 2px var(--black-a20);
+  position: relative;
+}
+
+/* A narrow window keeps the icons; the tooltips name them */
+@container (max-width: 640px) {
+  .fieldguide-app .browse-toggle-label {
+    display: none;
+  }
+}
+
+/* "Named in" sits where places mode's filter box does, at the row's end */
+.fieldguide-app .named-in-box {
+  justify-content: flex-end;
+  font-size: var(--text-sm);
+  gap: 4px;
+}
+
 /* Lit up while the results are for the user's own location */
 .fieldguide-app .near-me-btn.active {
   background: linear-gradient(to bottom, var(--tint-100) 0%, var(--tint-200) 100%);
@@ -630,7 +677,7 @@
   }
 }
 
-/* New Species: how many each tab holds, smaller than the label, in its
+/* Newly Named: how many each tab holds, smaller than the label, in its
    colour (a lighter grey was too faint on the closed tabs' gradient). It
    stays when the label goes, so even an icon-only tab says "🦌 3". */
 .fieldguide-app .category-tab-count {
@@ -769,7 +816,7 @@
   background: var(--color-surface);
 }
 
-/* New Species' cards take the keyboard focus (they are role="button") */
+/* Newly Named's cards take the keyboard focus (they are role="button") */
 .fieldguide-app .species-card:focus-visible {
   outline: 2px solid var(--blue-600);
   outline-offset: 1px;
@@ -919,7 +966,7 @@
   font-size: var(--text-2xs);
 }
 
-/* New Species: the year the name was published, where the other galleries
+/* Newly Named: when the name was published, where the other galleries
    show sightings */
 .fieldguide-app .new-species-year {
   color: var(--tint-600);

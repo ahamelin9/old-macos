@@ -2,10 +2,12 @@
 
 Part of the `field-guide` skill. The index is in `SKILL.md`.
 
-Field Guide's third mode: species formally named in the last few years,
+Search Species' 📅 gallery: species formally named in the last few years,
 newest first, so a cat named this year sits near the top. Alex asked for
 "recently discovered species" sorted newest first and filterable by group
-(December 2026).
+(December 2026). It began as a third mode tab, ✨ New Species; it became a
+side of Search Species the same week (decision 9). "New Species" is still
+the list's name: its file, build script and monthly job.
 
 ## Contents
 
@@ -14,11 +16,14 @@ newest first, so a cat named this year sits near the top. Alex asked for
 3. [Rebuilding it](#3-rebuilding-it)
 4. [Checking it is right](#4-checking-it-is-right)
 5. [Decisions](#5-decisions)
+6. [Next: Named in back to 1940](#6-next-named-in-back-to-1940)
 
 ## 1. What it shows
 
-- **✨ New Species**, the third mode tab ("✨ New" in a narrow window). Its
-  hint reads "What has science named lately?".
+- **📅 Newly named**, one side of the toggle beside Track in Search
+  Species; **🎲 Random**, the draw from the archive, is the other. 📅 is
+  what Search Species opens on. The labels go in a narrow window, leaving
+  the icons (the tooltips name them).
 - **Cards, newest first**, by the day each name was published (see 5).
   Each card has the photo, the group badge, the common name (or, for most,
   which have none yet, the scientific name once, in italics) and **Named
@@ -28,23 +33,26 @@ newest first, so a cat named this year sits near the top. Alex asked for
   each with its **count** ("Mammals 3"). The count stays when a narrow
   window hides the label. Groups with no tab (sea stars, corals, woodlice)
   show under All only (`tab: 'other'`).
-- **The search box filters by name as you type**, scientific or common, and
-  the counts follow it. No Track button, no Hotspots, no suggestions.
+- **Named in**: Lately (every year, newest first) or one year, where
+  places mode has its filter box (above the tabs in a narrow window). The
+  counts and the heading ("✨ Named in 2024") follow it. The search box
+  stays Search Species' own: type any species and Track it.
 - **A card opens the Specimen Inspector** (click, Return or Space), with a
   **Named** row ("17 September 2026", "published in Current Biology"), a
   **📄 Read the Paper** button (doi.org) where Wikidata cites the paper,
   and worldwide sightings. Where Else It Lives opens the
-  range; Back returns to New Species on the same tab, with the inspector
-  open again. Clicking the ✨ tab yourself starts fresh, on All.
+  range; Back returns to Newly Named on the same tab and year, with the
+  inspector open again. Clicking the Search Species tab yourself starts
+  fresh, on All and Lately.
 - The intro says the date is when the name was published, that most were
   found a while before, and the day the list was built.
 
 | File | Holds |
 |---|---|
 | `newSpecies.json` | The list: `built`, `from`, and the species newest first. Written only by the build script |
-| `newSpecies.ts` | Its types, `loadNewSpecies()` (fetched once a page load, the first time the mode opens, through a `?url` import so the file is hashed and cached), `countByTab`, `matchesQuery`, `formatBuilt`, `namedShort` ("Sep 2026"), `namedLong` ("17 September 2026"), `paperUrl` |
+| `newSpecies.ts` | Its types, `loadNewSpecies()` (fetched once a page load, the first time 📅 shows, through a `?url` import so the file is hashed and cached), `countByTab`, `formatBuilt`, `namedShort` ("Sep 2026"), `namedLong` ("17 September 2026"), `paperUrl` |
 | `newSpecies.test.ts` | Checks the file itself (ids unique, years in range, dates within their year, at least a third dated, newest first, https photos, a tab each) and the helpers. A bad rebuild fails `npm test` |
-| `NewSpeciesView.tsx` | The intro and the cards. The tabs and search box stay in `FieldGuide.tsx` |
+| `NewSpeciesView.tsx` | The intro and the cards. The toggle, the tabs and Named in stay in `FieldGuide.tsx` |
 | `new-species.mjs` (in this skill's folder) | The build script, `npm run new-species` |
 | `.github/workflows/new-species.yml` | Runs the build monthly and commits the list (section 3) |
 
@@ -202,3 +210,33 @@ has none), which is why plants also ask IPNI.
    the tilcayo in October. A card has room for "Sep 2026"; the
    inspector spells the day out and names the journal. A date is never
    guessed: no date means "Named 2026".
+9. **One Species tab with a 📅 | 🎲 toggle, not a third mode** (Alex,
+   2026-12-06: the Species and New tabs "look very similar"; a toggle
+   with a dice on one side and a calendar on the other, so both views
+   stay). 📅 is the default: it loads one file of our own, where 🎲 asks
+   iNaturalist for three pages. The name filter went with the merge: the
+   search box finds any species, newly named ones included. Named in took
+   its place, and will reach back to 1940 (section 6). The group tabs work
+   on both sides (Alex, the same day): 🎲 then draws only that group, so
+   "a random bird" is one click.
+
+## 6. Next: Named in back to 1940
+
+Alex said yes on 2026-12-06, to build in a later week, when there is more
+usage to spend. The idea: pick the year you were born and see what science
+named that year. Alex first asked for a birthday; an exact day would almost
+always be empty (the 2021–2026 list covers 121 days), so it is by year.
+What was found out:
+
+- Wikidata has about 700–1,400 species a year since 1940 with a naming
+  year (P225 + P574), an iNaturalist id and no basionym; by decade, 7,200
+  (1940s) to 14,125 (2000s). One counting query on QLever took 1.4 s.
+- Show each year's best known: the most-sighted with a photo, about 24 a
+  year, each through the same second opinions (Catalogue of Life, IPNI).
+- Ranking needs iNaturalist's sightings for every candidate: about 100,000
+  ids, 30 a call at one a second, about an hour. So a second list, built
+  apart from `newSpecies.json`: a file per decade, fetched only when a year
+  in it is picked. The old years don't change, so the monthly job would
+  rebuild it once a year (in January), not monthly: still no upkeep.
+- Older names have no DOI, so these cards say "Named 1995", no month.
+- About half a day of work, with its own spot-checks.

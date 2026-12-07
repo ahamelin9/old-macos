@@ -22,7 +22,7 @@ short however much the list grows.
 | Check every app still opens after a shared change | [Does every app still open?](checking.md#does-every-app-still-open) |
 | Check the windows, Camera, Safari, Pokémon or Music volume still work | [Do the windows and the smaller apps still behave?](checking.md#do-the-windows-and-the-smaller-apps-still-behave) |
 | Check Finder: folders, Back and Forward, the info pane, documents, projects opening their apps, as List | [Does Finder still work?](feature-checks.md#does-finder-still-work) |
-| Check Field Guide's New Species: newest first by date, tab counts, filtering, the inspector (its fit on the screen, the paper's link) and Back, dark, the Wii | [Does Field Guide's New Species still work?](feature-checks.md#does-field-guides-new-species-still-work) |
+| Check Field Guide's New Species (Search Species' 📅 gallery): newest first by date, tab counts, Named in, the 📅 \| 🎲 toggle, the inspector (its fit on the screen, the paper's link) and Back, dark, the Wii | [Does Field Guide's New Species still work?](feature-checks.md#does-field-guides-new-species-still-work) |
 | Check NASA News's sidebar: past days, scrolling, search, dates | [Does NASA News's sidebar still work?](feature-checks.md#does-nasa-newss-sidebar-still-work) |
 | Check Pokémon's forms: Megas and Gigantamax in the line, Other forms, live spot-checks | [Do Pokémon's forms still work?](feature-checks.md#do-pokémons-forms-still-work) |
 | Check System Preferences: every setting, reloads, uploads, Restore Defaults, storage blocked, sizes | [Does System Preferences still work?](shell-checks.md#does-system-preferences-still-work) |
@@ -106,7 +106,7 @@ picked from what changed. Run one by hand with
 | `planes-check.mjs` | Planes with a made-up sky: markers, shapes, the panel with its photo and its route test, gliding, refreshing, quiet while minimized, place search, Near Me, Find a Plane and Spotter's Picks (`feature-checks.md`) |
 | `nasa-check.mjs` | NASA News's sidebar at three sizes (`feature-checks.md`) |
 | `finder-check.mjs` | Finder at three sizes: folders, Back and Forward, the info pane, documents, projects opening their apps, as List (`feature-checks.md`) |
-| `new-species-check.mjs` | Field Guide's New Species in the window, maximized, on a phone, in dark and under the Wii: order, tab counts, filtering, contrast, the inspector and Back (`feature-checks.md`) |
+| `new-species-check.mjs` | Field Guide's New Species (📅 Newly named) in the window, maximized, on a phone, in dark and under the Wii: order, tab counts, Named in, the toggle, contrast, the inspector and Back (`feature-checks.md`) |
 | `pokemon-forms-check.mjs` | Pokémon's Megas, Gigantamax and Other forms at three sizes, with spot-checks (`feature-checks.md`) |
 | `style-diff.mjs` | Snapshots every button's computed style, to diff before and after a CSS change (`maps-and-layout.md`) |
 | `app-shots.mjs` | Before-and-after screenshots of every app on a laptop and a phone, with a pixel diff; `--settings` shoots with a setting on (`{"os":"wii"}`: every channel full screen), `--scheme dark` fakes a dark computer (`design` skill, section 4) |

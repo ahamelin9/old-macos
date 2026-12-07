@@ -65,27 +65,32 @@ Lessons from writing it:
 
 ## Does Field Guide's New Species still work?
 
-*2026-12-06*
+*2026-12-06; the 📅 | 🎲 toggle and Named in the same day*
 
 ```bash
 node .claude/skills/know-how/new-species-check.mjs http://127.0.0.1:5199 <outDir>
 ```
 
-It drives New Species in the 400×300 window, maximized, on a 390px phone,
-maximized in dark, and full screen under the Wii: the list newest first
-with a date on every card ("Named Sep 2026", or the year alone), a count
-on every tab (icons-only tabs too), a
-tab showing exactly its count, the search box filtering as you type with
-the counts following, an empty tab saying so, and nothing running sideways.
-It measures the contrast of the date, the counts and the intro (4.5:1),
+It drives Search Species' 📅 Newly named gallery in the 400×300 window,
+maximized, on a 390px phone, maximized in dark, and full screen under the
+Wii: two mode tabs, 📅 down on opening, the list newest first with a date
+on every card ("Named Sep 2026", or the year alone), a count on every tab
+(icons-only tabs too), a tab showing exactly its count, Named in a year
+showing only that year with the counts and heading following, an empty tab
+saying so, Lately bringing every one back, 🎲 drawing on the same tab
+(only reptiles and amphibians, by the cards' badges) with no counts or
+Named in, Birds drawing afresh (only birds), 📅 coming back on Birds,
+and nothing running sideways. It measures the contrast of the date, the counts, the intro, the
+toggle and Named in (4.5:1),
 checks the black 🐾 has its halo in dark and none in light, and that the
 inspector fits between the menu bar and the Dock (on the phone also with
 the overlay shrunk, as a phone browser's bars shrink the screen).
 Maximized, it also opens the inspector from a card by keyboard, with the
 same date spelled out and the paper's doi.org link where there is one,
-jumps to the range and comes Back to the same tab with the inspector open. Its
+jumps to the range (neither side of the toggle down), comes Back to the
+same tab with the inspector open, and leaves a tracked species with 📅. Its
 header lists every check. The list is the site's own file; the inspector's
-iNaturalist and Wikipedia replies are canned. Any Field Guide change runs
+and the draw's iNaturalist and Wikipedia replies are canned. Any Field Guide change runs
 it, with the smoke check.
 
 Lessons from writing it:
@@ -96,6 +101,11 @@ Lessons from writing it:
   judges a gradient by its worst stop.
 - Leave the check on a tab other than All before measuring, so All's count
   is measured closed.
+- The 🎲 draw picks random groups and pages, so its requests never repeat
+  and replay could never find them: the check seeds the page's
+  `Math.random` before pressing 🎲. Each size still draws its own pages
+  (the order of earlier random calls differs), so the first run saves a
+  set per size; after that it replays.
 - To start a size under the Wii or in dark, write the setting
   (`macos-1999-settings-v1`) to localStorage and `Page.reload`, then wait
   for the Dock or the Wii's tiles.

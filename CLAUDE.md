@@ -22,7 +22,7 @@ file first.
 | System Preferences and its settings: the store, the early script in `index.html`, the desktop picture, the theme, adding a setting | the `system-map` skill, **Settings** |
 | OS themes (Mac OS and the Wii): the shell, full-screen windows, the Wii Menu, channels and banners, the HOME button, each theme's Settings screen, adding a theme | the `system-map` skill, `themes.md` |
 | Anything in the Field Guide: places, species, tabs, native/endemic/introduced, maps, Back, the inspector | the `field-guide` skill |
-| New Species: its list of newly named species, rebuilding it (`npm run new-species`), checking it | the `field-guide` skill, `new-species.md` |
+| New Species, Search Species' 📅 gallery: its list of newly named species, rebuilding it (`npm run new-species`), checking it | the `field-guide` skill, `new-species.md` |
 | Any CSS or visual change: the shared tokens, base and kit, skeleton loaders, the design check, before-and-after screenshots | the `design` skill |
 | Dark mode: how it switches, which token to use, an app's own colours, the contrast scan | the `design` skill, `dark-mode.md` |
 | An OS theme's tokens: what its file may change, its font, its controls (buttons, fields, scroll bars), its pointers, its chrome's stylesheet | the `design` skill, `os-themes.md` |

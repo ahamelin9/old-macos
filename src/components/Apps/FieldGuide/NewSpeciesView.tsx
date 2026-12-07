@@ -6,28 +6,29 @@ interface Props {
   list: NewSpeciesList | null;
   failed: boolean;
   onRetry: () => void;
-  /** The species the tab and the filter box let through, newest first */
+  /** The species the tab and the year let through, newest first */
   shown: NewSpecies[];
   /** "mammal species", for the empty message */
   noun: string;
-  query: string;
+  /** "Named in": one year, or null for Lately (every year) */
+  year: number | null;
   onInspect: (species: NewSpecies) => void;
   getTaxonIcon: (iconicName: string) => React.ReactNode;
 }
 
 /**
- * The New Species gallery: an intro, then a card for each species, newest
+ * Species mode's Newly Named gallery (📅): an intro, then a card for each species, newest
  * first, each with the month its name was published (the year, where that
  * is all that's known). A card opens the
- * Specimen Inspector. The tabs and filter box above belong to FieldGuide.
+ * Specimen Inspector. The tabs and "Named in" above belong to FieldGuide.
  */
-const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, query, onInspect, getTaxonIcon }) => (
+const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, year, onInspect, getTaxonIcon }) => (
   <div className="new-species-view">
     <div className="featured-intro">
-      <h3>✨ Newly named</h3>
+      <h3>✨ {year ? `Named in ${year}` : 'Newly named'}</h3>
       <p>
-        Species scientists have formally named{list ? ` since ${list.from}` : ''}, newest first. The
-        date on each card is when its name was published; most were found a while before that.
+        Species scientists have formally named{year ? ` in ${year}` : list ? ` since ${list.from}` : ''}, newest
+        first. The date on each card is when its name was published; most were found a while before that.
         {/* The space stays outside: inside the no-wrap span it would glue "that." to it */}
         {list && <> <span className="new-species-built">List updated {formatBuilt(list.built)}.</span></>}
       </p>
@@ -51,8 +52,8 @@ const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, q
     ) : shown.length === 0 ? (
       <div className="fieldguide-empty-box">
         <div className="empty-icon">🔎</div>
-        <h3>{query ? `No new ${noun} match "${query.trim()}"` : `No ${noun} named since ${list.from} yet`}</h3>
-        <p>{query ? 'Try another name, or clear the filter.' : 'Try another tab.'}</p>
+        <h3>{year ? `No ${noun} named in ${year}` : `No ${noun} named since ${list.from} yet`}</h3>
+        <p>{year ? 'Try another tab, or another year.' : 'Try another tab.'}</p>
       </div>
     ) : (
       <div className="species-grid">

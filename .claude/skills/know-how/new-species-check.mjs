@@ -1,28 +1,37 @@
-// Field Guide's New Species (src/components/Apps/FieldGuide/NewSpeciesView.tsx
-// and newSpecies.ts) in the 400x300 window it opens in, maximized on a
+// Field Guide's Newly Named gallery (Search Species' 📅 side:
+// src/components/Apps/FieldGuide/NewSpeciesView.tsx and newSpecies.ts) and
+// the 📅 | 🎲 toggle, in the 400x300 window it opens in, maximized on a
 // laptop, on a 390px phone, maximized in dark, and full screen under the Wii.
 //
 //   node .claude/skills/know-how/new-species-check.mjs <appUrl> <outDir>
 //
 // At each size it checks:
-//  - the ✨ New tab opens the list: newest first, every card with the month
-//    (or year) its name was published, All chosen, and each tab's count showing even
-//    where the tabs are icons only; the search button and the Hotspots go;
-//    nothing runs sideways out of the window;
+//  - Search Species opens on 📅 Newly named: newest first, every card with
+//    the month (or year) its name was published, All chosen, each tab's
+//    count showing even where the tabs are icons only, Track there and the
+//    Hotspots gone; nothing runs sideways out of the window;
 //  - a tab shows only its group, as many cards as its count says;
-//  - the search box filters as you type, the counts follow, and a tab with
-//    nothing left says so;
-//  - the date, the counts and the intro read clearly (4.5:1) in light and dark;
+//  - "Named in" a year shows only that year, the counts and the heading
+//    follow, a tab with none says so, and Lately brings every one back;
+//  - 🎲 shows the random draw on the same tab (Reptiles & Amphibians: only
+//    reptiles and amphibians), the tabs without counts, no "Named in", the
+//    intro naming the group; another tab draws afresh from its group
+//    (Birds: only birds); 📅 comes back on that tab, its counts back;
+//  - the date, the counts, the intro and the toggle read clearly (4.5:1) in
+//    light and dark;
 //  - the Specimen Inspector fits between the menu bar and the Dock (the Wii's
 //    channel bar), its title bar showing and its body scrolling;
 //  - the black 🐾 gets its light halo in dark, and none in light.
 // In the maximized window it also checks the way through: a card (by
 // keyboard) opens the Specimen Inspector with the day it was named (or the
 // month, or the year), the paper's link where it has one, and worldwide
-// sightings; Where Else It Lives opens the range; Back returns to New
-// Species on the same tab with the inspector open again.
-// The list is the site's own file; the inspector's iNaturalist and
-// Wikipedia replies are canned (fixtures/new-species-check.json.gz).
+// sightings; Where Else It Lives opens the range with neither side of the
+// toggle down; Back returns to Newly Named on the same tab with the
+// inspector open again; and 📅 leaves a tracked species for the gallery.
+// The list is the site's own file; the inspector's and the random draw's
+// iNaturalist and Wikipedia replies are canned
+// (fixtures/new-species-check.json.gz). The draw is random, so the check
+// seeds the page's Math.random first, or its requests would never repeat.
 import { launch } from './cdp.mjs';
 
 const [appUrl, outDir] = process.argv.slice(2);
@@ -35,7 +44,10 @@ const cards = `[...${view}.querySelectorAll('.species-card')]`;
 const modeTab = (text) => `[...${app}.querySelectorAll('.mode-tab')].find(b => b.textContent.includes(${JSON.stringify(text)}))`;
 const groupTab = (label) => `${app}.querySelector('.category-tab[aria-label^="${label}"]')`;
 const countOf = (label) => `Number(${groupTab(label)}.querySelector('.category-tab-count')?.textContent)`;
-const search = `${app}.querySelector('.fieldguide-search-input')`;
+const side = (icon) => `[...${app}.querySelectorAll('.browse-toggle-btn')].find(b => b.textContent.includes(${JSON.stringify(icon)}))`;
+const namedIn = `${app}.querySelector('#named-in-select')`;
+/** Choose a "Named in" option the way a person does: React hears the change event */
+const chooseYear = (value) => `(() => { const s = ${namedIn}; s.value = ${JSON.stringify(String(value))}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`;
 const inspector = `document.querySelector('.retro-modal-window')`;
 /** A card's "Named Sep 2026" as { month: 'Sep', year: 2026 } (month '' when only the year is known) */
 const named = (card) => `(() => { const m = ${card}.querySelector('.new-species-year').textContent.match(/^Named (?:([A-Z][a-z]{2}) )?(\\d{4})$/); return m ? { month: m[1] ?? '', year: Number(m[2]) } : null; })()`;
@@ -92,8 +104,8 @@ for (const size of sizes) {
     }
     await t.openApp('Field Guide');
     if (size.maximize) await t.ev(`document.querySelector('.window .window-maximize').click()`);
-    await t.ev(`${modeTab('New')}.click()`);
-    await t.waitFor(`${view}?.querySelector('.species-card')`, 'the New Species cards', 15000);
+    await t.ev(`${modeTab('Species')}.click()`);
+    await t.waitFor(`${view}?.querySelector('.species-card')`, 'the Newly Named cards', 15000);
     await t.settle();
 
     // ---- Opens on All, newest first
@@ -103,7 +115,8 @@ for (const size of sizes) {
       const years = dates.map(d => d?.year ?? NaN);
       return {
         unreadable: dates.filter(d => !d).length, withMonth: dates.filter(d => d?.month).length,
-        pressed: ${modeTab('New')}.getAttribute('aria-pressed'),
+        pressed: ${modeTab('Species')}.getAttribute('aria-pressed') === 'true' && ${side('📅')}.getAttribute('aria-pressed') === 'true' && ${side('🎲')}.getAttribute('aria-pressed') === 'false' ? 'true' : 'false',
+        modeTabs: ${app}.querySelectorAll('.mode-tab').length,
         all: ${groupTab('All Species')}.getAttribute('aria-selected'),
         cards: years.length, allCount: ${countOf('All Species')},
         newestFirst: years.every((y, i) => i === 0 || y <= years[i - 1]),
@@ -117,13 +130,13 @@ for (const size of sizes) {
         sideways: a.scrollWidth > a.clientWidth + 1 || document.querySelector('.window:not(.window-minimized) .window-content').scrollWidth > document.querySelector('.window:not(.window-minimized) .window-content').clientWidth + 1
       };
     })()`);
-    t.check(step('✨ New opens the list on All, a card for every species'),
-      open.pressed === 'true' && open.all === 'true' && open.cards > 100 && open.cards === open.allCount, `${open.cards} cards, All says ${open.allCount}`);
+    t.check(step('Search Species (one of two mode tabs) opens on 📅 Newly named, on All, a card for every species'),
+      open.modeTabs === 2 && open.pressed === 'true' && open.all === 'true' && open.cards > 100 && open.cards === open.allCount, `${open.modeTabs} mode tabs, ${open.cards} cards, All says ${open.allCount}`);
     t.check(step('…newest first, each with when it was named, most to the month'),
       open.newestFirst && open.first >= open.thisYear - 1 && open.unreadable === 0 && open.withMonth > open.cards / 3,
       `first ${open.first}, ${open.withMonth} of ${open.cards} with a month, ${open.unreadable} unreadable`);
     t.check(step('…every tab shows its count'), open.counts.every(c => Number.isInteger(c)), open.counts.join());
-    t.check(step('…no search button or Hotspots, nothing running sideways'), !open.searchButton && open.hotspots === 'none' && !open.sideways, JSON.stringify(open));
+    t.check(step('…Track there, no Hotspots, nothing running sideways'), open.searchButton && open.hotspots === 'none' && !open.sideways, JSON.stringify(open));
     await t.shot(`${size.name}-all.png`, null, { force: size.name === 'phone' || size.name === 'wii' });
 
     // ---- A tab shows its group
@@ -134,27 +147,73 @@ for (const size of sizes) {
     t.check(step('Mammals shows its count of mammals, and only mammals'),
       tab.cards === mammals && tab.cards > 0 && tab.badges.every(b => b.endsWith('Mammalia')), `${tab.cards} of ${mammals}: ${tab.names.join(', ')}`);
 
-    // ---- The search box filters, and the counts follow
-    await t.typeInto('.fieldguide-search-input', 'frog');
+    // ---- "Named in" a year: only that year, and the counts follow
+    const years = await t.ev(`[...${namedIn}.options].map(o => o.value)`);
+    const year = Number(years[2]);   // the second year down, so not only this one
+    await t.ev(chooseYear(year));
     await t.settle();
-    const frog = await t.ev(`({
-      all: ${countOf('All Species')}, herps: ${countOf('Reptiles & Amphibians')}, mammals: ${countOf('Mammals')},
-      empty: ${view}.querySelector('.fieldguide-empty-box h3')?.textContent ?? ''
-    })`);
-    t.check(step('typing "frog" filters as you type; the counts follow'), frog.all > 0 && frog.all < open.allCount && frog.herps > 0 && frog.mammals === 0, JSON.stringify(frog));
-    t.check(step('…and Mammals says it has none'), /No new mammal species match "frog"/.test(frog.empty), frog.empty);
+    const inYear = await t.ev(`(() => {
+      const shown = ${cards}.map(c => ${named('c')}?.year);
+      const empty = [...${app}.querySelectorAll('.category-tab')].find(tab => tab.querySelector('.category-tab-count')?.textContent === '0');
+      return { all: ${countOf('All Species')}, mammalsTab: ${groupTab('Mammals')}.getAttribute('aria-selected'), shown: shown.length, mammals: ${countOf('Mammals')},
+        wrongYear: shown.filter(y => y !== ${year}).length, heading: ${view}.querySelector('.featured-intro h3').textContent,
+        emptyTab: empty?.getAttribute('aria-label').split(',')[0] ?? null, firstOption: ${JSON.stringify(years[0])} };
+    })()`);
+    t.check(step(`"Named in" ${year} shows only ${year}, the counts follow`),
+      years[0] === '' && years.length >= 3 && inYear.mammalsTab === 'true' && inYear.shown === inYear.mammals && inYear.wrongYear === 0 && inYear.all > 0 && inYear.all < open.allCount && inYear.heading.includes(`Named in ${year}`),
+      JSON.stringify({ years, ...inYear }));
+    await t.ev(`${groupTab('All Species')}.click()`);
+    await t.settle();
+    t.check(step(`…All shows ${year}'s every species`), (await t.ev(`${cards}.length`)) === inYear.all);
+    if (inYear.emptyTab) {
+      await t.ev(`${groupTab(inYear.emptyTab)}.click()`);
+      await t.settle();
+      const empty = await t.ev(`${view}.querySelector('.fieldguide-empty-box h3')?.textContent ?? ''`);
+      t.check(step(`…${inYear.emptyTab}, with none in ${year}, says so`), new RegExp(`^No .+ named in ${year}$`).test(empty), empty);
+    }
+    await t.ev(chooseYear(''));
     await t.ev(`${groupTab('Reptiles & Amphibians')}.click()`);
     await t.settle();
-    t.check(step('…Reptiles & Amphibians shows the frogs'), (await t.ev(`${cards}.length`)) === frog.herps);
-    await t.ev(`${app}.querySelector('.fieldguide-clear-btn').click()`);
+    const lately = await t.ev(`({ all: ${countOf('All Species')}, heading: ${view}.querySelector('.featured-intro h3').textContent })`);
+    t.check(step('Lately brings every one back'), lately.all === open.allCount && lately.heading.includes('Newly named'), JSON.stringify(lately));
+
+    // ---- 🎲 the random draw, and 📅 back to the same tab
+    // Seeded, so the draw asks for the same pages every run and replays canned
+    await t.ev(`(() => { let x = 20261206; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; })()`);
+    await t.ev(`${side('🎲')}.click()`);
+    await t.waitFor(`${app}.querySelector('.featured-species-view .species-card')`, 'the random draw', 15000);
     await t.settle();
-    t.check(step('clearing the box brings every one back'), (await t.ev(`${search}.value === '' && ${countOf('All Species')}`)) === open.allCount);
+    /** What the 🎲 gallery shows: the badges say each card's group */
+    const drawn = `({
+      pressed: ${side('🎲')}.getAttribute('aria-pressed') === 'true' && ${side('📅')}.getAttribute('aria-pressed') === 'false',
+      tab: ${app}.querySelector('.category-tab.active')?.getAttribute('aria-label') ?? null,
+      counts: ${app}.querySelectorAll('.category-tab-count').length, namedIn: !!${namedIn}, view: !!${view},
+      badges: [...${app}.querySelectorAll('.featured-species-view .species-card .species-badge')].map(b => b.textContent.trim().split(' ').pop()),
+      intro: ${app}.querySelector('.featured-species-view .featured-intro p').textContent
+    })`;
+    const random = await t.ev(drawn);
+    t.check(step('🎲 draws on the same tab: only reptiles and amphibians, no counts or "Named in"'),
+      random.pressed && random.tab === 'Reptiles & Amphibians' && random.counts === 0 && !random.namedIn && !random.view &&
+      random.badges.length > 0 && random.badges.every(b => b === 'Reptilia' || b === 'Amphibia') && random.intro.includes('a random draw of reptile & amphibian species'),
+      JSON.stringify(random));
+    await t.ev(`${groupTab('Birds')}.click()`);
+    await t.waitFor(`(() => { const b = [...${app}.querySelectorAll('.featured-species-view .species-card .species-badge')]; return b.length && b.every(x => x.textContent.trim().endsWith('Aves')); })()`, 'a draw of birds', 15000);
+    await t.settle();
+    const birds = await t.ev(drawn);
+    t.check(step('…Birds draws afresh: only birds'), birds.tab === 'Birds' && birds.badges.length > 0 && birds.badges.every(b => b === 'Aves'), JSON.stringify(birds));
+    await t.ev(`${side('📅')}.click()`);
+    await t.waitFor(`${view}?.querySelector('.species-card')`, 'Newly Named again', 5000);
+    await t.settle();
+    const backTo = await t.ev(`({ tab: ${app}.querySelector('.category-tab.active').getAttribute('aria-label'), counts: ${app}.querySelectorAll('.category-tab-count').length, namedIn: !!${namedIn} })`);
+    t.check(step('📅 comes back on Birds, with its counts and "Named in"'), backTo.tab.startsWith('Birds') && backTo.counts > 0 && backTo.namedIn, JSON.stringify(backTo));
 
     // ---- Reads clearly
     for (const [what, selector] of [
       ['the date on a card', '.new-species-year'],
       ['the tab counts', '.fieldguide-app .category-tab-count'],
-      ['the intro', '.new-species-view .featured-intro p']
+      ['the intro', '.new-species-view .featured-intro p'],
+      ['the toggle', '.fieldguide-app .browse-toggle-btn'],
+      ['"Named in"', '.fieldguide-app .named-in-box label']
     ]) {
       const c = await t.ev(worstContrast(selector));
       t.check(step(`${what} reads clearly`), c.worst >= 4.5, `${c.worst}:1 at "${c.where}"`);
@@ -222,15 +281,24 @@ for (const size of sizes) {
       await t.shot(`${size.name}-inspector.png`);
 
       await t.clickButton('Where Else It Lives');
-      await t.waitFor(`${modeTab('Species')}.getAttribute('aria-pressed') === 'true' && !${inspector}`, 'the range', 10000);
+      await t.waitFor(`!${view} && !${inspector} && ${app}.querySelector('.fieldguide-back-btn')`, 'the range', 10000);
       await t.settle();
-      const back = await t.ev(`${app}.querySelector('.fieldguide-back-btn')?.textContent ?? ''`);
-      t.check(step('Where Else It Lives opens the range, with Back to New Species'), back.includes('Back to New Species'), back);
+      const range = await t.ev(`({ back: ${app}.querySelector('.fieldguide-back-btn').textContent, sides: [${side('📅')}, ${side('🎲')}].map(b => b.getAttribute('aria-pressed')), tabs: !!${app}.querySelector('.fieldguide-tabs-bar') })`);
+      t.check(step('Where Else It Lives opens the range, with Back to Newly Named, neither side of the toggle down'),
+        range.back.includes('Back to Newly Named') && range.sides.every(p => p === 'false') && !range.tabs, JSON.stringify(range));
       await t.ev(`${app}.querySelector('.fieldguide-back-btn').click()`);
-      await t.waitFor(`${view} && ${inspector}`, 'New Species again', 10000);
+      await t.waitFor(`${view} && ${inspector}`, 'Newly Named again', 10000);
       await t.settle();
       const returned = await t.ev(`({ tab: ${app}.querySelector('.category-tab.active').getAttribute('aria-label'), title: ${inspector}.querySelector('.inspector-scientific').textContent })`);
-      t.check(step('Back returns to New Species on Mammals, the inspector open again'), returned.tab.startsWith('Mammals') && returned.title === first.name, JSON.stringify(returned));
+      t.check(step('Back returns to Newly Named on Mammals, the inspector open again'), returned.tab.startsWith('Mammals') && returned.title === first.name, JSON.stringify(returned));
+
+      // 📅 while a species is tracked: back to the gallery, the search box cleared
+      await t.clickButton('Where Else It Lives');
+      await t.waitFor(`!${view} && !${inspector}`, 'the range again', 10000);
+      await t.ev(`${side('📅')}.click()`);
+      await t.waitFor(`${view}?.querySelector('.species-card')`, 'Newly Named from the range', 5000);
+      const left = await t.ev(`({ box: ${app}.querySelector('.fieldguide-search-input').value, pressed: ${side('📅')}.getAttribute('aria-pressed') })`);
+      t.check(step('📅 leaves a tracked species for Newly Named'), left.box === '' && left.pressed === 'true', JSON.stringify(left));
     }
   } catch (e) { t.check(step('script'), false, e.message); }
   finally { t.finish(); await t.close(); }

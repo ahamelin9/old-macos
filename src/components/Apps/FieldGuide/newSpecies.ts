@@ -1,4 +1,5 @@
-// New Species: species formally named in the last few years, newest first.
+// Newly Named (Field Guide's species mode, 📅): species formally named in
+// the last few years, newest first.
 // The list is built ahead of time by the field-guide skill's new-species.mjs
 // (Wikidata for the year, iNaturalist for the photo, Catalogue of Life and
 // IPNI to weed out old species under new names, Crossref and IPNI for the
@@ -64,12 +65,6 @@ export const loadNewSpecies = (): Promise<NewSpeciesList> => {
       throw err;
     });
   return loading;
-};
-
-/** Whether the filter box lets a species through: its scientific or common name */
-export const matchesQuery = (species: NewSpecies, query: string) => {
-  const q = query.trim().toLowerCase();
-  return !q || species.name.toLowerCase().includes(q) || !!species.common?.toLowerCase().includes(q);
 };
 
 /** How many species each tab would show; All counts everything, 'other' included */

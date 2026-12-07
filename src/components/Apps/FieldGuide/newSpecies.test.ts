@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_TABS } from './categoryTabs';
-import { countByTab, formatBuilt, matchesQuery, namedLong, namedShort, paperUrl, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import { countByTab, formatBuilt, namedLong, namedShort, paperUrl, type NewSpecies, type NewSpeciesList } from './newSpecies';
 
 // The real file, as new-species.mjs wrote it: a bad rebuild fails here
 const list = JSON.parse(
@@ -96,17 +96,6 @@ describe('countByTab', () => {
     ]);
     expect(counts).toMatchObject({ all: 4, mammals: 1, plants: 2, birds: 0 });
     expect(Object.keys(counts)).not.toContain('other');
-  });
-});
-
-describe('matchesQuery', () => {
-  it('matches the scientific or common name, ignoring case and spaces around', () => {
-    const cat = species({ common: 'Tilcayo' });
-    expect(matchesQuery(cat, '')).toBe(true);
-    expect(matchesQuery(cat, ' leopardus ')).toBe(true);
-    expect(matchesQuery(cat, 'TILC')).toBe(true);
-    expect(matchesQuery(cat, 'frog')).toBe(false);
-    expect(matchesQuery(species({ common: undefined }), 'tilc')).toBe(true);
   });
 });
 

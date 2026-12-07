@@ -1,18 +1,20 @@
 ---
 name: field-guide
-description: The Field Guide app (src/components/Apps/FieldGuide/), the biggest app on the site. Covers what it does (Search Places, Search Species, New Species, the Specimen Inspector, Back), which file holds what, what iNaturalist's API fields really mean, the decisions behind the tabs, the badges and the range map, how native/endemic/introduced is decided, and the live spot-checks that prove the data is right, and how New Species' list of newly named species is built and checked. Read it before any Field Guide change, when Alex asks whether its information is accurate, or when its data looks wrong (missing species, wrong badges, an empty chip, a wrong Wikipedia article).
+description: The Field Guide app (src/components/Apps/FieldGuide/), the biggest app on the site. Covers what it does (Search Places, Search Species with its 📅 Newly named and 🎲 Random galleries, the Specimen Inspector, Back), which file holds what, what iNaturalist's API fields really mean, the decisions behind the tabs, the badges and the range map, how native/endemic/introduced is decided, and the live spot-checks that prove the data is right, and how the list of newly named species (New Species) is built and checked. Read it before any Field Guide change, when Alex asks whether its information is accurate, or when its data looks wrong (missing species, wrong badges, an empty chip, a wrong Wikipedia article).
 ---
 
 # Field Guide
 
-A naturalist's field guide in a retro Mac window. It has three modes:
+A naturalist's field guide in a retro Mac window. It has two modes:
 
 - **Search Places** lists what lives around a place.
-- **Search Species** shows where a plant or animal lives.
-- **New Species** lists species named in the last few years, newest first.
+- **Search Species** shows where a plant or animal lives. Until you track
+  one, a toggle beside Track picks its gallery: **📅 Newly named**, the
+  species named in the last few years, newest first (the default), or
+  **🎲 Random**, a draw from the archive.
 
 Its data comes live from iNaturalist, plus OpenStreetMap for places and
-Wikipedia for summaries, except New Species' list, which is built ahead
+Wikipedia for summaries, except the newly named list (New Species), which is built ahead
 from Wikidata and checked against Catalogue of Life and IPNI. No key is
 needed.
 
@@ -29,8 +31,9 @@ needed.
 
 Topic files:
 
-- [new-species.md](new-species.md): New Species, where its list comes
-  from, the monthly job that rebuilds it, and checking it.
+- [new-species.md](new-species.md): New Species, the 📅 gallery of newly
+  named species: where its list comes from, the monthly job that rebuilds
+  it, and checking it.
 
 ---
 
@@ -66,8 +69,12 @@ itself when pressed.
 
 **Search Species:**
 
-- Searches with taxa autocomplete. Before you search, it shows a random
-  discovery gallery (`RANDOM_GROUPS`).
+- Searches with taxa autocomplete. Before you search, the 📅 | 🎲 toggle
+  beside Track (`BrowseSide`) picks a gallery: **📅 Newly named** (below;
+  the default, costing no API call) or **🎲 Random**, an endless draw from
+  the tab's taxa (`drawFrom`; All mixes groups). The group tabs serve both;
+  a new tab draws afresh. While a species is tracked neither side is down,
+  and pressing one goes back to that gallery.
 - The **range view** (`SpeciesRange`) shows:
   - a header card with a conservation chip;
   - a map with two layers: the known range and the sightings grid
@@ -78,11 +85,11 @@ itself when pressed.
   - similar species.
 - Click a country to explore that place.
 
-**New Species**: cards for species named this year and in the five
-before, newest first, each with the month it was named (the year where
-that is all that's known); the category tabs
-with a count on each; the search box filters by name. A card opens the
-inspector. All of it, the list's build included:
+**📅 Newly named** (New Species): cards for species named this year and
+in the five before, newest first, each with the month it was named (the
+year where that is all that's known); the category tabs with a count on
+each; **Named in** (Lately, or one year) where places mode has its filter
+box. A card opens the inspector. All of it, the list's build included:
 [new-species.md](new-species.md).
 
 **Specimen Inspector** (the modal you get by clicking a species):
@@ -93,7 +100,7 @@ inspector. All of it, the list's build included:
 - the encyclopedia summary;
 - the 🧬 **Lineage** tree (kingdom → species). Clicking a group row opens
   that group's range;
-- from New Species, a **Named** row (the day and the journal) and **📄 Read
+- from Newly named, a **Named** row (the day and the journal) and **📄 Read
   the Paper** (new-species.md).
 
 It sits between the menu bar and the Dock (the Wii's channel bar), sized
@@ -103,19 +110,21 @@ runs off … a phone's screen").
 **Back**: a "◀ Back to …" button above the tabs, on the left.
 
 - It returns you to the exact spot after a jump: the mode, the place or
-  species, the scroll position, and the inspector if one was open.
+  species (or the gallery, with its side, tab and year), the scroll
+  position, and the inspector if one was open.
 - It works both ways (place → species range, and range → place), up to 20
   steps (`MAX_BACK_STEPS`).
-- Clicking a mode tab yourself (Search Places, Search Species, New Species)
-  starts fresh and clears the Back history.
+- Clicking a mode tab yourself (Search Places, Search Species) starts
+  fresh and clears the Back history. The toggle's side is kept; Newly
+  named's tab and year go back to All and Lately.
 
 ## 2. Which file holds what
 
 | File | Holds |
 |---|---|
 | `FieldGuide.tsx` | The app: state, the modes, the places list, the inspector, Back, Near Me, the hotspots (`POPULAR_LOCATIONS`), the Wikipedia guard (`isArticleAboutTaxon`), the month histogram |
-| `categoryTabs.ts` | The group tabs (`CATEGORY_TABS`): label, tooltip, the `species_counts` filter and the noun ("bird species"), shared by Search Places and New Species |
-| `newSpecies.ts`, `newSpecies.json`, `NewSpeciesView.tsx` | New Species: its loader and helpers (tested in `newSpecies.test.ts`), the built list, and the cards ([new-species.md](new-species.md)) |
+| `categoryTabs.ts` | The group tabs (`CATEGORY_TABS`): label, tooltip, the `species_counts` filter, the taxa 🎲 draws from (`drawFrom`, `drawFromFor`) and the noun ("bird species"), shared by Search Places and both species galleries |
+| `newSpecies.ts`, `newSpecies.json`, `NewSpeciesView.tsx` | 📅 Newly named (New Species): its loader and helpers (tested in `newSpecies.test.ts`), the built list, and the cards ([new-species.md](new-species.md)) |
 | `SpeciesRange.tsx` | The range view in Search Species. Exports `TaxonSuggestion`, `TaxonAncestor`, `TaxonDetail` |
 | `RangeMap.tsx` | The Leaflet map with the `taxon_ranges` and `grid` tile layers |
 | `MapPreview.tsx` | The small Leaflet map of the search circle |
@@ -255,7 +264,8 @@ and Wikipedia).
    warning is expected: the infinite-scroll `useEffect` doesn't list
    `loadMoreSpecies` in its dependencies.
 3. `npm run check` runs `new-species-check` for any Field Guide change (it
-   also drives the inspector, the range jump and Back from New Species).
+   also drives the 📅 | 🎲 toggle, Named in, the inspector, the range jump
+   and Back from Newly named).
    Check the rest in a real browser with know-how (`checking.md`). It
    covers the helper, pacing and window sizes. What's specific to the Field
    Guide:
@@ -289,3 +299,6 @@ Ideas raised but not asked for yet:
   answer yet);
 - New Species: a link for the plants with no DOI (most of IPNI's), to
   their IPNI record, which cites the journal page (offered 2026-12-06).
+
+**Next: Named in back to 1940** (Alex said yes, 2026-12-06, for a later
+week): the plan and what was found out are in new-species.md, section 6.

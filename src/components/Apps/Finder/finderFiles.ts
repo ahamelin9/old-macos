@@ -88,7 +88,7 @@ const PROJECTS: AppNode[] = [
     name: 'Field Guide',
     summary: 'What lives near a place, where a species lives, and what science named lately',
     about:
-      'A naturalist\'s field guide. Search Places lists the plants, fungi and animals seen around a place (it opens on your own location), with tabs by group, a radius, and counts of native, endemic and introduced species. Search Species shows where a plant or animal lives on a range map. New Species lists the species formally named this year and in the five before, newest first, by group, most with the day its name was published. Any species opens in the Specimen Inspector.',
+      'A naturalist\'s field guide. Search Places lists the plants, fungi and animals seen around a place (it opens on your own location), with tabs by group, a radius, and counts of native, endemic and introduced species. Search Species shows where a plant or animal lives on a range map; before you pick one, it lists the species formally named this year and in the five before, newest first, by group and year, most with the day its name was published, or turns up a random draw. Any species opens in the Specimen Inspector.',
     built: [
       'Live data from iNaturalist, with Wikipedia summaries and OpenStreetMap for places and maps (Leaflet)',
       'Works out whether a species is native, endemic or introduced to the place from iNaturalist\'s establishment data, state first, then country',
