@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_TABS } from './categoryTabs';
-import { countByTab, formatBuilt, matchesQuery, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import { countByTab, formatBuilt, matchesQuery, namedLong, namedShort, paperUrl, type NewSpecies, type NewSpeciesList } from './newSpecies';
 
 // The real file, as new-species.mjs wrote it: a bad rebuild fails here
 const list = JSON.parse(
@@ -37,9 +37,32 @@ describe('newSpecies.json', () => {
     }
   });
 
-  it('is newest first: by year, then the last added to iNaturalist', () => {
-    const order = list.species.map(s => `${s.year}:${s.id}`);
-    expect(order).toEqual([...list.species].sort((a, b) => b.year - a.year || b.id - a.id).map(s => `${s.year}:${s.id}`));
+  it('dates a name only within its year, and links only real DOIs', () => {
+    for (const s of list.species) {
+      if (s.date !== undefined) {
+        expect(s.date, s.name).toMatch(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/);
+        expect(s.date.slice(0, 4), s.name).toBe(String(s.year));
+      }
+      if (s.doi !== undefined) expect(s.doi, s.name).toMatch(/^10\.\d{4,}\/\S+$/);
+      if (s.journal !== undefined) expect(s.journal.trim(), s.name).not.toBe('');
+    }
+  });
+
+  it('dates at least some of them', () => {
+    // A third: the first build dated two in three. Far fewer means a source changed
+    expect(list.species.filter(s => s.date).length).toBeGreaterThan(list.species.length / 3);
+  });
+
+  it('is newest first: by year, then by date where there is one', () => {
+    const years = list.species.map(s => s.year);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    // A species with no date sits among its year's dated ones (by the nearest
+    // iNaturalist id), so only the dated ones are in strict order
+    const mid = (date: string) => (date.length === 7 ? `${date}-15` : date);
+    const dated = list.species.filter(s => s.date).map(s => mid(s.date!));
+    for (let i = 1; i < dated.length; i++) {
+      expect(dated[i] <= dated[i - 1], `${dated[i - 1]} then ${dated[i]}`).toBe(true);
+    }
   });
 
   it('has something under All and in most tabs', () => {
@@ -84,6 +107,26 @@ describe('matchesQuery', () => {
     expect(matchesQuery(cat, 'TILC')).toBe(true);
     expect(matchesQuery(cat, 'frog')).toBe(false);
     expect(matchesQuery(species({ common: undefined }), 'tilc')).toBe(true);
+  });
+});
+
+describe('namedShort and namedLong', () => {
+  it('give the month on a card and the day in the inspector, or the year alone', () => {
+    const day = species({ date: '2026-09-17' });
+    expect(namedShort(day)).toBe('Sep 2026');
+    expect(namedLong(day)).toBe('17 September 2026');
+    const month = species({ year: 2022, date: '2022-08' });
+    expect(namedShort(month)).toBe('Aug 2022');
+    expect(namedLong(month)).toBe('August 2022');
+    expect(namedShort(species({}))).toBe('2026');
+    expect(namedLong(species({ date: '2026-01-05' }))).toBe('5 January 2026');
+  });
+});
+
+describe('paperUrl', () => {
+  it('goes through doi.org, keeping the slashes and escaping the rest', () => {
+    expect(paperUrl('10.1016/j.cub.2026.08.059')).toBe('https://doi.org/10.1016/j.cub.2026.08.059');
+    expect(paperUrl('10.1002/(SICI)1097#x')).toBe('https://doi.org/10.1002/(SICI)1097%23x');
   });
 });
 

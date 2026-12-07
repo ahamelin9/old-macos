@@ -54,6 +54,11 @@ const PROBES = {
     await new Promise(r => setTimeout(r, 1000));
     const ipni = (await json('https://www.ipni.org/api/1/search?q=Aciphylla%20latipinna')).results?.[0];
     expect(ipni?.publicationYear === 2026, `IPNI: ${ipni?.name} ${ipni?.publicationYear} (want 2026)`);
+    await new Promise(r => setTimeout(r, 1000));
+    // The tilcayo's paper: online 17 Sep 2026, in the October issue
+    const paper = (await json('https://api.crossref.org/works/10.1016/j.cub.2026.08.059')).message;
+    const online = paper?.['published-online']?.['date-parts']?.[0]?.join('-');
+    expect(online === '2026-9-17' || paper?.created?.['date-parts']?.[0]?.join('-') === '2026-9-17', `Crossref: ${paper?.['container-title']?.[0]} online ${online} (want Current Biology, 2026-9-17)`);
   },
   openstreetmap: async () => {
     const n = await get('https://nominatim.openstreetmap.org/search?q=Kyoto&format=json&limit=1');

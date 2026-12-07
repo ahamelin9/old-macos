@@ -88,12 +88,12 @@ const PROJECTS: AppNode[] = [
     name: 'Field Guide',
     summary: 'What lives near a place, where a species lives, and what science named lately',
     about:
-      'A naturalist\'s field guide. Search Places lists the plants, fungi and animals seen around a place (it opens on your own location), with tabs by group, a radius, and counts of native, endemic and introduced species. Search Species shows where a plant or animal lives on a range map. New Species lists the species formally named this year and in the five before, newest first, by group. Any species opens in the Specimen Inspector.',
+      'A naturalist\'s field guide. Search Places lists the plants, fungi and animals seen around a place (it opens on your own location), with tabs by group, a radius, and counts of native, endemic and introduced species. Search Species shows where a plant or animal lives on a range map. New Species lists the species formally named this year and in the five before, newest first, by group, most with the day its name was published. Any species opens in the Specimen Inspector.',
     built: [
       'Live data from iNaturalist, with Wikipedia summaries and OpenStreetMap for places and maps (Leaflet)',
       'Works out whether a species is native, endemic or introduced to the place from iNaturalist\'s establishment data, state first, then country',
       'An "In season now" filter from past years\' sightings in this month, and infinite scroll',
-      'New Species\' list is built ahead from Wikidata and iNaturalist, and each name checked against Catalogue of Life (and IPNI for plants), so an old species under a new name isn\'t passed off as new',
+      'New Species\' list is built ahead from Wikidata and iNaturalist, and each name checked against Catalogue of Life (and IPNI for plants), so an old species under a new name isn\'t passed off as new; Crossref dates each paper',
       'Spot-checked against the live sources, so what it shows is right, not just plausible'
     ],
     services: ['iNaturalist', 'Wikipedia', 'Wikidata', 'OpenStreetMap (Nominatim and map tiles)']

@@ -31,6 +31,7 @@
   --fg-season-edge: light-dark(#D9B25F, #8a6d2e);
   --fg-season-ink: light-dark(#5A420C, #f0d08a);
   --fg-note-ink: light-dark(#7A5A12, #e0b45c);
+  --fg-glyph-halo: light-dark(transparent, var(--white-a80));   /* around black emoji (🐾 🕷️), dark only */
 
   /* What sits on a photo or on the map, which look the same in both themes:
      a pending badge's text, and the map's popup and credit line */
@@ -137,6 +138,13 @@
   flex: 1;
   display: flex;
   align-items: center;
+}
+
+/* 🐾 and 🕷️ are black and vanish on dark mode's dark fills: a light halo
+   there keeps them readable. In light the halo is transparent. */
+.fieldguide-app .fieldguide-dark-glyph {
+  display: inline-block;
+  filter: drop-shadow(0 0 1px var(--fg-glyph-halo)) drop-shadow(0 0 1px var(--fg-glyph-halo));
 }
 
 .fieldguide-app .fieldguide-search-icon {
@@ -1009,15 +1017,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 16px 80px 16px;
+  /* The menu bar and the Dock (the Wii's channel bar) draw over the overlay,
+     so the inspector stays between them: FieldGuide.tsx measures how far
+     each reaches. It is sized from the overlay, not vh, which on a phone is
+     the screen with the browser's bars hidden, taller than what shows. */
+  padding: calc(var(--fg-inspector-top, 0px) + 10px) 10px calc(var(--fg-inspector-bottom, 0px) + 10px);
   box-sizing: border-box;
 }
 
 .fieldguide-app .retro-modal-window {
   width: 520px;
-  max-width: 95vw;
-  max-height: calc(85vh - 70px);
-  transform: translateY(-20px);
+  max-width: 100%;
+  max-height: 100%;
   background: var(--color-chrome);
   border: 2px solid var(--tone-33);
   border-radius: var(--radius-md);

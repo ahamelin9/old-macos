@@ -79,7 +79,8 @@ itself when pressed.
 - Click a country to explore that place.
 
 **New Species**: cards for species named this year and in the five
-before, newest first, each with the year it was named; the category tabs
+before, newest first, each with the month it was named (the year where
+that is all that's known); the category tabs
 with a count on each; the search box filters by name. A card opens the
 inspector. All of it, the list's build included:
 [new-species.md](new-species.md).
@@ -91,7 +92,13 @@ inspector. All of it, the list's build included:
   months;
 - the encyclopedia summary;
 - the 🧬 **Lineage** tree (kingdom → species). Clicking a group row opens
-  that group's range.
+  that group's range;
+- from New Species, a **Named** row (the day and the journal) and **📄 Read
+  the Paper** (new-species.md).
+
+It sits between the menu bar and the Dock (the Wii's channel bar), sized
+from the screen that shows, not `vh` (know-how, maps-and-layout, "A dialog
+runs off … a phone's screen").
 
 **Back**: a "◀ Back to …" button above the tabs, on the left.
 
@@ -279,4 +286,6 @@ Ideas raised but not asked for yet:
 - a life list;
 - bird sounds;
 - showing the endemic place on the badge itself (offered 2026-11-09, no
-  answer yet).
+  answer yet);
+- New Species: a link for the plants with no DOI (most of IPNI's), to
+  their IPNI record, which cites the journal page (offered 2026-12-06).

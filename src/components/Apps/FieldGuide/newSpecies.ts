@@ -1,8 +1,9 @@
 // New Species: species formally named in the last few years, newest first.
 // The list is built ahead of time by the field-guide skill's new-species.mjs
 // (Wikidata for the year, iNaturalist for the photo, Catalogue of Life and
-// IPNI to weed out old species under new names) and fetched the first time
-// the view opens, so it costs the rest of the site nothing.
+// IPNI to weed out old species under new names, Crossref and IPNI for the
+// day) and fetched the first time the view opens, so it costs the rest of
+// the site nothing.
 import listUrl from './newSpecies.json?url';
 import { CATEGORY_TABS, type TabType } from './categoryTabs';
 
@@ -25,7 +26,20 @@ export interface NewSpecies {
   sightings: number;
   /** The Wikidata item the year came from */
   wikidata: string;
+  /**
+   * The day (YYYY-MM-DD), or for a few only the month (YYYY-MM), the name
+   * was published, where known: the naming paper's earliest date (online
+   * before print), or IPNI's for a plant. Always in `year`.
+   */
+  date?: string;
+  /** The journal that published it (IPNI abbreviates a plant's) */
+  journal?: string;
+  /** The naming paper's DOI, where Wikidata cites one */
+  doi?: string;
 }
+
+/** What the Specimen Inspector shows about a name's publication */
+export type Naming = Pick<NewSpecies, 'year' | 'date' | 'journal' | 'doi'>;
 
 export interface NewSpeciesList {
   /** The day the list was built, YYYY-MM-DD */
@@ -78,3 +92,21 @@ export const formatBuilt = (built: string) => {
     timeZone: 'UTC'
   });
 };
+
+// Fixed English names, not toLocaleDateString: some browsers say "Sept"
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+
+/** A card's "Sep 2026", or "2026" when only the year is known */
+export const namedShort = ({ year, date }: Naming) =>
+  date ? `${MONTHS[Number(date.slice(5, 7)) - 1].slice(0, 3)} ${year}` : String(year);
+
+/** The inspector's "17 September 2026", "September 2026", or "2026" */
+export const namedLong = ({ year, date }: Naming) => {
+  if (!date) return String(year);
+  const month = `${MONTHS[Number(date.slice(5, 7)) - 1]} ${year}`;
+  return date.length === 10 ? `${Number(date.slice(8))} ${month}` : month;
+};
+
+/** The paper behind a DOI, through doi.org, each part of the DOI escaped */
+export const paperUrl = (doi: string) => `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}`;

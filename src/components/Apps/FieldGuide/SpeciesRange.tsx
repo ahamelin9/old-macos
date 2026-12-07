@@ -57,7 +57,7 @@ interface SpeciesRangeProps {
   onSelectTaxon: (taxon: TaxonSuggestion) => void;
   /** Opens the shared Specimen Inspector on the species in the header card. */
   onInspect: (taxon: TaxonDetail, observationCount: number) => void;
-  getTaxonIcon: (iconicName: string) => string;
+  getTaxonIcon: (iconicName: string) => React.ReactNode;
 }
 
 const SIMILAR_SPECIES_LIMIT = 12;

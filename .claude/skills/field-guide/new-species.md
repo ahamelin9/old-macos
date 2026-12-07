@@ -19,10 +19,11 @@ newest first, so a cat named this year sits near the top. Alex asked for
 
 - **✨ New Species**, the third mode tab ("✨ New" in a narrow window). Its
   hint reads "What has science named lately?".
-- **Cards, newest first**: by year, then the species iNaturalist added last
-  (see 5). Each card has the photo, the group badge, the common name (or,
-  for most, which have none yet, the scientific name once, in italics) and
-  **Named 2026** where the other galleries show sightings.
+- **Cards, newest first**, by the day each name was published (see 5).
+  Each card has the photo, the group badge, the common name (or, for most,
+  which have none yet, the scientific name once, in italics) and **Named
+  Sep 2026** where the other galleries show sightings: **Named 2026** where
+  only the year is known (about a third).
 - **The category tabs** are the same `CATEGORY_TABS` (`categoryTabs.ts`),
   each with its **count** ("Mammals 3"). The count stays when a narrow
   window hides the label. Groups with no tab (sea stars, corals, woodlice)
@@ -30,17 +31,19 @@ newest first, so a cat named this year sits near the top. Alex asked for
 - **The search box filters by name as you type**, scientific or common, and
   the counts follow it. No Track button, no Hotspots, no suggestions.
 - **A card opens the Specimen Inspector** (click, Return or Space), with a
-  **Named** row and worldwide sightings. Where Else It Lives opens the
+  **Named** row ("17 September 2026", "published in Current Biology"), a
+  **📄 Read the Paper** button (doi.org) where Wikidata cites the paper,
+  and worldwide sightings. Where Else It Lives opens the
   range; Back returns to New Species on the same tab, with the inspector
   open again. Clicking the ✨ tab yourself starts fresh, on All.
-- The intro says the year is when the name was published, that most were
+- The intro says the date is when the name was published, that most were
   found a while before, and the day the list was built.
 
 | File | Holds |
 |---|---|
 | `newSpecies.json` | The list: `built`, `from`, and the species newest first. Written only by the build script |
-| `newSpecies.ts` | Its types, `loadNewSpecies()` (fetched once a page load, the first time the mode opens, through a `?url` import so the file is hashed and cached), `countByTab`, `matchesQuery`, `formatBuilt` |
-| `newSpecies.test.ts` | Checks the file itself (ids unique, years in range, newest first, https photos, a tab each) and the helpers. A bad rebuild fails `npm test` |
+| `newSpecies.ts` | Its types, `loadNewSpecies()` (fetched once a page load, the first time the mode opens, through a `?url` import so the file is hashed and cached), `countByTab`, `matchesQuery`, `formatBuilt`, `namedShort` ("Sep 2026"), `namedLong` ("17 September 2026"), `paperUrl` |
+| `newSpecies.test.ts` | Checks the file itself (ids unique, years in range, dates within their year, at least a third dated, newest first, https photos, a tab each) and the helpers. A bad rebuild fails `npm test` |
 | `NewSpeciesView.tsx` | The intro and the cards. The tabs and search box stay in `FieldGuide.tsx` |
 | `new-species.mjs` (in this skill's folder) | The build script, `npm run new-species` |
 | `.github/workflows/new-species.yml` | Runs the build monthly and commits the list (section 3) |
@@ -50,7 +53,7 @@ newest first, so a cat named this year sits near the top. Alex asked for
 
 ## 2. Where the list comes from
 
-`new-species.mjs` builds it in four steps. Each source does the part it is
+`new-species.mjs` builds it in five steps. Each source does the part it is
 good at:
 
 1. **Wikidata, through QLever**: every species whose name (P225) has a
@@ -70,8 +73,14 @@ good at:
    author is in brackets (under the botanical code that means the species
    is older and was only moved), or when its year is more than a year off.
    A name too new for any of them keeps Wikidata's and iNaturalist's word.
-4. **Sorted and written**: newest year first, then the highest iNaturalist
-   id.
+4. **When each was named**: Wikidata's name statement cites the paper that
+   named it (P248) with its DOI (P356), and **Crossref** dates the DOI. A
+   paper has an online date and a later issue date; the earliest counts.
+   For a plant, **IPNI**'s date wins (the botanical code goes by it). A
+   date outside the species' year is dropped, and a paper more than a year
+   off is taken for a different paper. The journal comes with it (IPNI's is
+   the botanical abbreviation, "Nordic J. Bot.").
+5. **Sorted and written**: newest first by date (decision 5).
 
 How each service behaves (limits, the QLever budget, probes): the `apis`
 skill, `species-names.md`.
@@ -79,7 +88,9 @@ skill, `species-names.md`.
 What the first build kept (2026-12-06): 651 species named 2021–2026 on
 both Wikidata and iNaturalist; 322 had no photo yet; 25 failed a second
 opinion (mostly cacti moved between genera); 277 kept, then 275 once IPNI
-checked the plants (`--recheck`, below). Rebuilding prints the
+checked the plants (`--recheck`, below). The build that added dates
+(2026-12-07) kept the same 275 and dated 179: 80 from IPNI, 99 from
+Crossref, 176 of them to the day. Rebuilding prints the
 same breakdown, so compare with this rather than trust these numbers.
 
 ## 3. Rebuilding it
@@ -109,8 +120,9 @@ By hand, for a change to the script:
 npm run new-species
 ```
 
-About four minutes: one QLever query, about 25 iNaturalist calls a second
-apart, and one or two second-opinion calls per species. Then:
+About five minutes: two QLever queries, about 25 iNaturalist calls a second
+apart, one or two second-opinion calls per species, and one Crossref call
+per cited paper. Then:
 
 1. `npm test`: the file's own tests;
 2. `npm run new-species -- --spot 30`: a seeded sample against the live
@@ -134,7 +146,8 @@ IPNI's first pass was applied (2026-12-06).
 `npm run new-species -- --spot 30` takes a seeded sample of the saved list,
 asks iNaturalist whether each name is still current, and puts every one
 through the second opinions again, printing the authorship each source
-gives. "CHECK" marks one to look at.
+gives and the saved date. "CHECK" marks one to look at; a date that differs
+from IPNI's now is noted, but isn't a failure.
 
 Confirmed on 2026-12-06:
 
@@ -142,12 +155,13 @@ Confirmed on 2026-12-06:
 |---|---|
 | A sample of 30 | 30 of 30 agree with Catalogue of Life (or have no record yet) |
 | Every entry, IPNI included | 275 of 277 agree; the two that didn't are below, and were dropped |
-| The tilcayo, *Leopardus tilcayo* | Named 2026, Catalogue of Life "… in Lescroart et al., 2026"; its Wikipedia summary says the study was published in September 2026 |
+| The tilcayo, *Leopardus tilcayo* | Named 2026, Catalogue of Life "… in Lescroart et al., 2026"; its Wikipedia summary says the study was published in September 2026. Dated 17 Sep 2026: Crossref's online date, where its issue date (and Wikidata's) is October |
 | *Calotriton arnoldi* | **Dropped**: Wikidata says 2023, Catalogue of Life says 2005 (Carranza & Amat). A Wikidata error the second opinion caught |
 | *Eriosyce robusta* | **Dropped**: a 2024 new combination of F. Ritter's older species, (F.Ritter) P.C.Guerrero & Helmut Walter |
 | Plant years | IPNI gives the year and date, e.g. *Aciphylla latipinna*, NZ J. Bot., 9 Jul 2026 |
 | *Terraria haydenii* | **Dropped by IPNI**: Wikidata says 2024; it was named in 2017 (Phytotaxa) |
 | *Dolichostachys elongata* | **Dropped by IPNI**: named by Benoist in 1962; IPNI lists it again in 2022, when the name was re-validated, so the script takes a name's earliest IPNI record |
+| Dates, 2026-12-07 | A sample of 30: every saved date matches its source. Seven against the publisher's own page (its `citation_date` meta tag): *Illacme socal* 21 Jun 2023, *Odorrana concelata* 5 Sep 2022, *Aciurina luminaria* 7 Oct 2024 (ZooKeys), *Pseudagrion crenatum* 14 May 2026 (Zootaxa), *Gurumon gurumayum* 17 Nov 2022 (Eur. J. Taxon.), *Quercus purhepecha* 5 Nov 2024 (Phytotaxa), *Occidozyga lingnanica* 1 Jul 2022 (Vertebrate Zoology): all seven agree |
 
 Catalogue of Life gives no year for most plant names (botanical authorship
 has none), which is why plants also ask IPNI.
@@ -166,11 +180,14 @@ has none), which is why plants also ask IPNI.
 4. **Counts on the tabs.** Some groups are thin (in the first build Birds
    had 1, Mammals 3): new birds and mammals really are rare. The count says
    so before the click, so a near-empty tab looks deliberate.
-5. **Within a year, the species iNaturalist added last goes first.** The
-   names carry only a year. iNaturalist's ids only grow and a new species
-   is usually added within weeks of being named, so it is the best order
-   on hand; sorting by sightings put well-known splits (the Thai Garden
-   Lizard, 4,894 sightings) above the new cat.
+5. **Newest first by the day it was named** (Alex, 2026-12-06: "is there
+   data to give the exact date?"). A species with no date takes the date
+   of the dated species iNaturalist added nearest to it: iNaturalist's ids
+   only grow and a new species is usually added within weeks of being
+   named, so it lands about where it belongs instead of at the end of its
+   year. (Before dates, the order within a year was by iNaturalist id
+   alone; sorting by sightings had put well-known splits, the Thai Garden
+   Lizard with 4,894 sightings, above the new cat.)
 6. **Only species with a photo.** About half have none yet, and a card with
    no picture tells a visitor little.
 7. **Rebuilt monthly by GitHub, committed without review** (Alex,
@@ -178,3 +195,10 @@ has none), which is why plants also ask IPNI.
    a list that is too short, out of order or malformed is never committed.
    `new-species-check` picks the newest mammal rather than a named species,
    so it keeps passing as the list changes.
+8. **The earliest date, the month on a card, the day in the inspector.**
+   A name dates from when the work naming it came out, which today is
+   usually online, weeks before the printed issue (both naming codes have
+   accepted online publication since 2012); Crossref's issue date would put
+   the tilcayo in October. A card has room for "Sep 2026"; the
+   inspector spells the day out and names the journal. A date is never
+   guessed: no date means "Named 2026".

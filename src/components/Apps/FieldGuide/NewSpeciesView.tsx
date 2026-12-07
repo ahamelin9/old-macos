@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatBuilt, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import { formatBuilt, namedShort, type NewSpecies, type NewSpeciesList } from './newSpecies';
 
 interface Props {
   /** null while the list loads */
@@ -12,12 +12,13 @@ interface Props {
   noun: string;
   query: string;
   onInspect: (species: NewSpecies) => void;
-  getTaxonIcon: (iconicName: string) => string;
+  getTaxonIcon: (iconicName: string) => React.ReactNode;
 }
 
 /**
  * The New Species gallery: an intro, then a card for each species, newest
- * first, each with the year its name was published. A card opens the
+ * first, each with the month its name was published (the year, where that
+ * is all that's known). A card opens the
  * Specimen Inspector. The tabs and filter box above belong to FieldGuide.
  */
 const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, query, onInspect, getTaxonIcon }) => (
@@ -26,8 +27,9 @@ const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, q
       <h3>✨ Newly named</h3>
       <p>
         Species scientists have formally named{list ? ` since ${list.from}` : ''}, newest first. The
-        year on each card is when its name was published; most were found a while before that.
-        {list && <span className="new-species-built"> List updated {formatBuilt(list.built)}.</span>}
+        date on each card is when its name was published; most were found a while before that.
+        {/* The space stays outside: inside the no-wrap span it would glue "that." to it */}
+        {list && <> <span className="new-species-built">List updated {formatBuilt(list.built)}.</span></>}
       </p>
     </div>
 
@@ -60,7 +62,7 @@ const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, q
             className="species-card"
             role="button"
             tabIndex={0}
-            aria-label={`${species.common || species.name}, named ${species.year}`}
+            aria-label={`${species.common || species.name}, named ${namedShort(species)}`}
             onClick={() => onInspect(species)}
             onKeyDown={e => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -85,7 +87,7 @@ const NewSpeciesView: React.FC<Props> = ({ list, failed, onRetry, shown, noun, q
                 <h4 className="species-common-name new-species-sci-title">{species.name}</h4>
               )}
               <div className="species-footer">
-                <span className="new-species-year">Named {species.year}</span>
+                <span className="new-species-year">Named {namedShort(species)}</span>
                 <span className="inspect-link">Details ▶︎</span>
               </div>
             </div>

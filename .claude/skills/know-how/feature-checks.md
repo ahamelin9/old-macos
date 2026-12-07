@@ -73,12 +73,17 @@ node .claude/skills/know-how/new-species-check.mjs http://127.0.0.1:5199 <outDir
 
 It drives New Species in the 400×300 window, maximized, on a 390px phone,
 maximized in dark, and full screen under the Wii: the list newest first
-with a year on every card, a count on every tab (icons-only tabs too), a
+with a date on every card ("Named Sep 2026", or the year alone), a count
+on every tab (icons-only tabs too), a
 tab showing exactly its count, the search box filtering as you type with
 the counts following, an empty tab saying so, and nothing running sideways.
-It measures the contrast of the year, the counts and the intro (4.5:1).
-Maximized, it also opens the inspector from a card by keyboard, jumps to
-the range and comes Back to the same tab with the inspector open. Its
+It measures the contrast of the date, the counts and the intro (4.5:1),
+checks the black 🐾 has its halo in dark and none in light, and that the
+inspector fits between the menu bar and the Dock (on the phone also with
+the overlay shrunk, as a phone browser's bars shrink the screen).
+Maximized, it also opens the inspector from a card by keyboard, with the
+same date spelled out and the paper's doi.org link where there is one,
+jumps to the range and comes Back to the same tab with the inspector open. Its
 header lists every check. The list is the site's own file; the inspector's
 iNaturalist and Wikipedia replies are canned. Any Field Guide change runs
 it, with the smoke check.
@@ -94,6 +99,10 @@ Lessons from writing it:
 - To start a size under the Wii or in dark, write the setting
   (`macos-1999-settings-v1`) to localStorage and `Page.reload`, then wait
   for the Dock or the Wii's tiles.
+- A fit check at phone size passed on the inspector that overflowed Alex's
+  phone: headless Chrome has no browser bars. Shrinking the overlay is what
+  reproduces it (maps-and-layout, "A dialog runs off … a phone's screen").
+  Run a new check against the old code once, to see it fail.
 
 ## Do Pokémon's forms still work?
 

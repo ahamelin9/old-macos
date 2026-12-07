@@ -199,3 +199,27 @@ Part of the `know-how` skill. The index is in `SKILL.md`.
 - **Check:** `app-shots.mjs` with a made-up app name (`NoApp`) shoots just
   the two desktops; compare with a "before" set: 0 of 2 changed.
 
+## A dialog runs off the top and bottom of a phone's screen
+
+*2026-12-06*
+
+- **Symptom:** on Alex's phone, Field Guide's Specimen Inspector ran past
+  the top and bottom of the screen. Headless Chrome at phone size showed
+  it fitting.
+- **Cause:** its height came from the viewport, `max-height: calc(85vh -
+  70px)`, inside an overlay with fixed padding (80px for the Dock). On a
+  phone, `vh` is the screen with the browser's bars hidden, taller than
+  what shows while they are out, so the dialog outgrew its overlay and,
+  centred, spilled both ways. Headless Chrome has no bars, so `vh` there is
+  what shows.
+- **Fix:** size the dialog from its overlay, `max-height: 100%`, and let
+  its body scroll. The overlay is `position: fixed` to the screen, under
+  the menu bar and the Dock (the Wii's channel bar), which draw over it:
+  `inspectorRoom()` in `FieldGuide.tsx` measures how far each reaches, on
+  opening and on every resize, into `--fg-inspector-top` and
+  `--fg-inspector-bottom`, the overlay's padding.
+- **Check:** `new-species-check.mjs` checks the inspector sits between the
+  bars at every size, and on the phone shrinks the overlay by 160px, as the
+  browser's bars do: the old CSS fails that (its top 34px above the
+  screen), the new passes.
+

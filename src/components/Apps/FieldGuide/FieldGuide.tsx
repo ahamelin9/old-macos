@@ -19,7 +19,7 @@ import {
 } from './establishmentStatus';
 import { fetchPlaceSuggestions } from './photon';
 import { CATEGORY_TABS, type TabType } from './categoryTabs';
-import { countByTab, loadNewSpecies, matchesQuery, type NewSpecies, type NewSpeciesList } from './newSpecies';
+import { countByTab, loadNewSpecies, matchesQuery, namedLong, paperUrl, type Naming, type NewSpecies, type NewSpeciesList } from './newSpecies';
 import NewSpeciesView from './NewSpeciesView';
 import './FieldGuide.css';
 
@@ -53,8 +53,8 @@ const ITALIC_RANKS = new Set(['genus', 'subgenus', 'species', 'subspecies', 'var
 interface SpeciesResult {
   count: number;
   taxon: Taxon;
-  /** The year the name was published, when it came from New Species */
-  named?: number;
+  /** When and where the name was published, when it came from New Species */
+  named?: Naming;
 }
 
 interface LocationInfo {
@@ -101,6 +101,22 @@ interface NavSpot {
 }
 
 const MAX_BACK_STEPS = 20;
+
+/** 🐾 and 🕷️ are drawn in black, so dark mode gives them a light halo (FieldGuide.css); light shows them as they are */
+const darkGlyph = (glyph: string) => <span className="fieldguide-dark-glyph">{glyph}</span>;
+
+/**
+ * How far the menu bar reaches down and the Dock (or the Wii's channel bar)
+ * reaches up. They draw over the inspector's overlay, so it keeps inside them.
+ */
+const inspectorRoom = (overlay: HTMLElement): React.CSSProperties => {
+  const screen = overlay.getBoundingClientRect();
+  const shown = (selector: string) =>
+    [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect()).filter(r => r.height > 0);
+  const top = Math.max(0, ...shown('.mac-menu-bar').map(r => r.bottom - screen.top));
+  const bottom = Math.max(0, ...shown('.dock, .wii-channel-bar').map(r => screen.bottom - r.top));
+  return { '--fg-inspector-top': `${Math.round(top)}px`, '--fg-inspector-bottom': `${Math.round(bottom)}px` } as React.CSSProperties;
+};
 
 // Key order is the order of the filter buttons
 const STATUS_LABELS: Record<EstablishmentStatus, string> = {
@@ -424,6 +440,17 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
 
   // Inspector modal state
   const [selectedSpecies, setSelectedSpecies] = useState<SpeciesResult | null>(null);
+  // Keeps the inspector between the menu bar and the Dock, on any screen
+  const inspectorOverlayRef = useRef<HTMLDivElement | null>(null);
+  const [inspectorFit, setInspectorFit] = useState<React.CSSProperties>();
+  const inspecting = selectedSpecies !== null;
+  useLayoutEffect(() => {
+    if (!inspecting) return;
+    const fit = () => inspectorOverlayRef.current && setInspectorFit(inspectorRoom(inspectorOverlayRef.current));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [inspecting]);
   const [wikiSummary, setWikiSummary] = useState<string | null>(null);
   const [isLoadingWiki, setIsLoadingWiki] = useState(false);
   // The inspected taxon's full record: its ancestors for the lineage tree and
@@ -865,7 +892,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
   const inspectNewSpecies = (species: NewSpecies) => {
     setSelectedSpecies({
       count: species.sightings,
-      named: species.year,
+      named: { year: species.year, date: species.date, journal: species.journal, doi: species.doi },
       taxon: {
         id: species.id,
         name: species.name,
@@ -1287,7 +1314,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
     Math.max(galleryColumns, Math.floor(featuredTaxa.length / galleryColumns) * galleryColumns)
   );
 
-  const getTaxonIcon = (iconicName: string) => {
+  const getTaxonIcon = (iconicName: string): React.ReactNode => {
     switch (iconicName) {
       case 'Plantae': return '🌿';
       case 'Aves': return '🦅';
@@ -1295,11 +1322,11 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
       case 'Reptilia': return '🦎';
       case 'Amphibia': return '🐸';
       case 'Insecta': return '🦋';
-      case 'Arachnida': return '🕷️';
+      case 'Arachnida': return darkGlyph('🕷️');
       case 'Fungi': return '🍄';
       case 'Actinopterygii': return '🐟';
       case 'Mollusca': return '🐚';
-      default: return '🐾';
+      default: return darkGlyph('🐾');
     }
   };
 
@@ -1346,7 +1373,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
               onClick={() => switchMode('species')}
               aria-pressed={searchMode === 'species'}
             >
-              🐾 <span className="mode-tab-verb">Search </span>Species
+              {darkGlyph('🐾')} <span className="mode-tab-verb">Search </span>Species
             </button>
             <button
               type="button"
@@ -1372,7 +1399,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
             }}
           >
             <div className="fieldguide-input-wrapper">
-              <span className="fieldguide-search-icon">{searchMode === 'species' ? '🐾' : '🔍'}</span>
+              <span className="fieldguide-search-icon">{searchMode === 'species' ? darkGlyph('🐾') : '🔍'}</span>
               <input
                 type="text"
                 className="fieldguide-search-input"
@@ -1681,7 +1708,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
           selectedTaxon ? null : (
             <div className="featured-species-view">
               <div className="featured-intro">
-                <h3>🐾 Track a species across the globe</h3>
+                <h3>{darkGlyph('🐾')} Track a species across the globe</h3>
                 <p>
                   Search any plant or animal above to see its native range, where it has been
                   introduced, and everywhere it has been recorded — or keep scrolling for a
@@ -1954,7 +1981,7 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
 
       {/* Retro Mac Specimen Details Inspector Modal */}
       {selectedSpecies && (
-        <div className="retro-modal-overlay" onClick={() => setSelectedSpecies(null)}>
+        <div className="retro-modal-overlay" ref={inspectorOverlayRef} style={inspectorFit} onClick={() => setSelectedSpecies(null)}>
           <div
             className="retro-modal-window"
             onClick={(e) => e.stopPropagation()}
@@ -2022,8 +2049,12 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                       <div className="stat-row">
                         <span className="stat-label">Named:</span>
                         <span className="stat-value">
-                          {selectedSpecies.named}
-                          <span className="status-source">the year its name was published</span>
+                          {namedLong(selectedSpecies.named)}
+                          <span className="status-source">
+                            {selectedSpecies.named.journal
+                              ? `published in ${selectedSpecies.named.journal}`
+                              : `the ${['year', 'month', 'day'][(selectedSpecies.named.date?.split('-').length ?? 1) - 1]} its name was published`}
+                          </span>
                         </span>
                       </div>
                     )}
@@ -2135,6 +2166,16 @@ const FieldGuideApp: React.FC<{ start: StartPlace | null }> = ({ start }) => {
                     >
                       🌿 View on iNaturalist
                     </a>
+                    {selectedSpecies.named?.doi && (
+                      <a
+                        href={paperUrl(selectedSpecies.named.doi)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="retro-button external-btn"
+                      >
+                        📄 Read the Paper
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

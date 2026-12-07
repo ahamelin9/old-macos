@@ -5,18 +5,22 @@
 //   node .claude/skills/know-how/new-species-check.mjs <appUrl> <outDir>
 //
 // At each size it checks:
-//  - the ✨ New tab opens the list: newest first, every card with the year
-//    its name was published, All chosen, and each tab's count showing even
+//  - the ✨ New tab opens the list: newest first, every card with the month
+//    (or year) its name was published, All chosen, and each tab's count showing even
 //    where the tabs are icons only; the search button and the Hotspots go;
 //    nothing runs sideways out of the window;
 //  - a tab shows only its group, as many cards as its count says;
 //  - the search box filters as you type, the counts follow, and a tab with
 //    nothing left says so;
-//  - the year, the counts and the intro read clearly (4.5:1) in light and dark.
+//  - the date, the counts and the intro read clearly (4.5:1) in light and dark;
+//  - the Specimen Inspector fits between the menu bar and the Dock (the Wii's
+//    channel bar), its title bar showing and its body scrolling;
+//  - the black 🐾 gets its light halo in dark, and none in light.
 // In the maximized window it also checks the way through: a card (by
-// keyboard) opens the Specimen Inspector with the year it was named and
-// worldwide sightings; Where Else It Lives opens the range; Back returns to
-// New Species on the same tab with the inspector open again.
+// keyboard) opens the Specimen Inspector with the day it was named (or the
+// month, or the year), the paper's link where it has one, and worldwide
+// sightings; Where Else It Lives opens the range; Back returns to New
+// Species on the same tab with the inspector open again.
 // The list is the site's own file; the inspector's iNaturalist and
 // Wikipedia replies are canned (fixtures/new-species-check.json.gz).
 import { launch } from './cdp.mjs';
@@ -33,6 +37,8 @@ const groupTab = (label) => `${app}.querySelector('.category-tab[aria-label^="${
 const countOf = (label) => `Number(${groupTab(label)}.querySelector('.category-tab-count')?.textContent)`;
 const search = `${app}.querySelector('.fieldguide-search-input')`;
 const inspector = `document.querySelector('.retro-modal-window')`;
+/** A card's "Named Sep 2026" as { month: 'Sep', year: 2026 } (month '' when only the year is known) */
+const named = (card) => `(() => { const m = ${card}.querySelector('.new-species-year').textContent.match(/^Named (?:([A-Z][a-z]{2}) )?(\\d{4})$/); return m ? { month: m[1] ?? '', year: Number(m[2]) } : null; })()`;
 
 /** The worst contrast among the elements a selector finds, against what is behind each (gradients by their worst stop) */
 const worstContrast = (selector) => `(() => {
@@ -93,8 +99,10 @@ for (const size of sizes) {
     // ---- Opens on All, newest first
     const open = await t.ev(`(() => {
       const a = ${app};
-      const years = ${cards}.map(c => Number(c.querySelector('.new-species-year').textContent.replace('Named ', '')));
+      const dates = ${cards}.map(c => ${named('c')});
+      const years = dates.map(d => d?.year ?? NaN);
       return {
+        unreadable: dates.filter(d => !d).length, withMonth: dates.filter(d => d?.month).length,
         pressed: ${modeTab('New')}.getAttribute('aria-pressed'),
         all: ${groupTab('All Species')}.getAttribute('aria-selected'),
         cards: years.length, allCount: ${countOf('All Species')},
@@ -111,7 +119,9 @@ for (const size of sizes) {
     })()`);
     t.check(step('✨ New opens the list on All, a card for every species'),
       open.pressed === 'true' && open.all === 'true' && open.cards > 100 && open.cards === open.allCount, `${open.cards} cards, All says ${open.allCount}`);
-    t.check(step('…newest first, each with the year it was named'), open.newestFirst && open.first >= open.thisYear - 1, `first ${open.first}`);
+    t.check(step('…newest first, each with when it was named, most to the month'),
+      open.newestFirst && open.first >= open.thisYear - 1 && open.unreadable === 0 && open.withMonth > open.cards / 3,
+      `first ${open.first}, ${open.withMonth} of ${open.cards} with a month, ${open.unreadable} unreadable`);
     t.check(step('…every tab shows its count'), open.counts.every(c => Number.isInteger(c)), open.counts.join());
     t.check(step('…no search button or Hotspots, nothing running sideways'), !open.searchButton && open.hotspots === 'none' && !open.sideways, JSON.stringify(open));
     await t.shot(`${size.name}-all.png`, null, { force: size.name === 'phone' || size.name === 'wii' });
@@ -142,13 +152,49 @@ for (const size of sizes) {
 
     // ---- Reads clearly
     for (const [what, selector] of [
-      ['the year on a card', '.new-species-year'],
+      ['the date on a card', '.new-species-year'],
       ['the tab counts', '.fieldguide-app .category-tab-count'],
       ['the intro', '.new-species-view .featured-intro p']
     ]) {
       const c = await t.ev(worstContrast(selector));
       t.check(step(`${what} reads clearly`), c.worst >= 4.5, `${c.worst}:1 at "${c.where}"`);
     }
+
+    // ---- The paw is black: dark gives it a halo, light leaves it alone
+    const halo = await t.ev(`getComputedStyle(${modeTab('Species')}.querySelector('.fieldguide-dark-glyph')).filter`);
+    const dark = size.settings?.theme === 'dark';
+    t.check(step(dark ? 'the black 🐾 has a light halo' : 'the 🐾 has no halo in light'),
+      dark ? /drop-shadow\(rgba?\(255, 255, 255/.test(halo) : !/rgba?\(\d+, \d+, \d+(, (0\.[1-9]|1))?\)/.test(halo.replace(/rgba\(0, 0, 0, 0\)/g, '')), halo);
+
+    // ---- The inspector fits on the screen, between the menu bar and the Dock
+    await t.ev(`${cards}[0].click()`);
+    await t.waitFor(inspector, 'the Specimen Inspector', 5000);
+    await t.settle();
+    const fit = await t.ev(`(() => {
+      const m = ${inspector}.getBoundingClientRect();
+      const shown = (sel) => [...document.querySelectorAll(sel)].map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+      const top = Math.max(0, ...shown('.mac-menu-bar').map(r => r.bottom));
+      const bottom = Math.min(innerHeight, ...shown('.dock, .wii-channel-bar').map(r => r.top));
+      const body = ${inspector}.querySelector('.retro-modal-body');
+      return { top: Math.round(m.top), bottom: Math.round(m.bottom), room: [Math.round(top), Math.round(bottom)],
+        fits: m.top >= top && m.bottom <= bottom && m.left >= 0 && m.right <= innerWidth,
+        scrolls: body.scrollHeight <= body.clientHeight || getComputedStyle(body).overflowY === 'auto' };
+    })()`);
+    t.check(step('the Specimen Inspector fits between the menu bar and the Dock'), fit.fits && fit.scrolls, JSON.stringify(fit));
+    if (size.name === 'phone') {
+      // A phone's browser bars hide part of the screen that vh still counts
+      // (headless Chrome has none): shrink what shows, as they do
+      const squeezed = await t.ev(`(() => {
+        const o = document.querySelector('.retro-modal-overlay');
+        o.style.bottom = '160px';
+        const m = ${inspector}.getBoundingClientRect(), r = o.getBoundingClientRect();
+        o.style.bottom = '';
+        return { fits: m.top >= r.top && m.bottom <= r.bottom, inspector: [Math.round(m.top), Math.round(m.bottom)], shows: [Math.round(r.top), Math.round(r.bottom)] };
+      })()`);
+      t.check(step('…and still fits when the browser\'s bars take some of the screen'), squeezed.fits, JSON.stringify(squeezed));
+    }
+    await t.ev(`${inspector}.querySelector('.retro-modal-close').click()`);
+    await t.waitFor(`!${inspector}`, 'the inspector to close', 5000);
 
     // ---- The way through: inspector, range, Back
     if (size.journey) {
@@ -159,16 +205,20 @@ for (const size of sizes) {
         const card = ${cards}[0];
         card.focus();
         card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        return { name: card.querySelector('.species-scientific-name, .new-species-sci-title').textContent, year: card.querySelector('.new-species-year').textContent.replace('Named ', '') };
+        return { name: card.querySelector('.species-scientific-name, .new-species-sci-title').textContent, ...${named('card')} };
       })()`);
       await t.waitFor(inspector, 'the Specimen Inspector', 5000);
       await t.settle();
       const inspected = await t.ev(`(() => {
         const rows = Object.fromEntries([...${inspector}.querySelectorAll('.stat-row')].map(r => [r.querySelector('.stat-label').textContent, r.querySelector('.stat-value').textContent]));
-        return { title: ${inspector}.querySelector('.inspector-scientific').textContent, named: rows['Named:'] ?? '', sightings: Object.keys(rows).find(k => /Sightings/.test(k)) ?? '' };
+        const paper = [...${inspector}.querySelectorAll('.inspector-external-links a')].find(a => a.textContent.includes('Read the Paper'));
+        return { title: ${inspector}.querySelector('.inspector-scientific').textContent, named: rows['Named:'] ?? '', paper: paper?.href ?? null, sightings: Object.keys(rows).find(k => /Sightings/.test(k)) ?? '' };
       })()`);
       t.check(step('Return on a card opens the Specimen Inspector'), inspected.title === first.name, `${inspected.title} (card: ${first.name})`);
-      t.check(step('…with the year it was named, and worldwide sightings'), inspected.named.startsWith(first.year) && inspected.sightings === 'Worldwide Sightings:', JSON.stringify(inspected));
+      // "17 September 2026published in Current Biology": the card's month and year, spelled out
+      const when = first.month ? new RegExp(`^(\\d{1,2} )?${first.month}[a-z]* ${first.year}`) : new RegExp(`^${first.year}`);
+      t.check(step('…with when it was named, and worldwide sightings'), when.test(inspected.named) && inspected.sightings === 'Worldwide Sightings:', JSON.stringify(inspected));
+      t.check(step('…and the paper, where there is one, through doi.org'), inspected.paper === null || /^https:\/\/doi\.org\/10\.\d{4,}\//.test(inspected.paper), inspected.paper ?? 'no paper');
       await t.shot(`${size.name}-inspector.png`);
 
       await t.clickButton('Where Else It Lives');

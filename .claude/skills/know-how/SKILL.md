@@ -22,7 +22,7 @@ short however much the list grows.
 | Check every app still opens after a shared change | [Does every app still open?](checking.md#does-every-app-still-open) |
 | Check the windows, Camera, Safari, Pokémon or Music volume still work | [Do the windows and the smaller apps still behave?](checking.md#do-the-windows-and-the-smaller-apps-still-behave) |
 | Check Finder: folders, Back and Forward, the info pane, documents, projects opening their apps, as List | [Does Finder still work?](feature-checks.md#does-finder-still-work) |
-| Check Field Guide's New Species: newest first, tab counts, filtering, the inspector and Back, dark, the Wii | [Does Field Guide's New Species still work?](feature-checks.md#does-field-guides-new-species-still-work) |
+| Check Field Guide's New Species: newest first by date, tab counts, filtering, the inspector (its fit on the screen, the paper's link) and Back, dark, the Wii | [Does Field Guide's New Species still work?](feature-checks.md#does-field-guides-new-species-still-work) |
 | Check NASA News's sidebar: past days, scrolling, search, dates | [Does NASA News's sidebar still work?](feature-checks.md#does-nasa-newss-sidebar-still-work) |
 | Check Pokémon's forms: Megas and Gigantamax in the line, Other forms, live spot-checks | [Do Pokémon's forms still work?](feature-checks.md#do-pokémons-forms-still-work) |
 | Check System Preferences: every setting, reloads, uploads, Restore Defaults, storage blocked, sizes | [Does System Preferences still work?](shell-checks.md#does-system-preferences-still-work) |
@@ -69,6 +69,8 @@ short however much the list grows.
 | Pale text on a pale chip, error box or tooltip in dark | [Text on a pale chip is unreadable in dark mode](maps-and-layout.md#text-on-a-pale-chip-or-box-is-unreadable-in-dark-mode) |
 | A disabled button's text isn't grey any more | [A disabled button's text stopped looking greyed](maps-and-layout.md#a-disabled-buttons-text-stopped-looking-greyed) |
 | A screenshot diff shows thin lines along the desktop photo's edges | [The desktop photo changed by a hair](maps-and-layout.md#the-desktop-photo-changed-by-a-hair-when-nothing-should-have) |
+| A dialog runs off the top or bottom of a phone's screen, but fits in headless Chrome | [A dialog runs off a phone's screen](maps-and-layout.md#a-dialog-runs-off-the-top-and-bottom-of-a-phones-screen) |
+| A black emoji (🐾, 🕷️) vanishes in dark mode | `design` skill, `dark-mode.md`, section 3 (a halo in dark only) |
 
 **The smaller apps**: [apps.md](apps.md)
 

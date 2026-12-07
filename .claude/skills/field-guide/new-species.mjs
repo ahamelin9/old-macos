@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Builds Field Guide's New Species list: species formally named in the last
 // few years, newest first, with a photo, sorted into Field Guide's tabs.
-// Read SKILL.md, "New Species", before changing it.
+// Read new-species.md (this folder) before changing it.
 //
-//   npm run new-species              rebuild newSpecies.json (about 3 minutes)
+//   npm run new-species              rebuild newSpecies.json (about 5 minutes)
 //   npm run new-species -- --spot 20 spot-check 20 entries against live sources
 //   npm run new-species -- --fresh   ask Wikidata again (its answer is kept a day)
 //   npm run new-species -- --recheck put the saved list through the second
@@ -20,6 +20,9 @@
 //   Catalogue of Life          a second opinion on every name: still an
 //   (ChecklistBank), then GBIF accepted species, and its year
 //   (see `opinionsOn` below)
+//   Wikidata again, then       when it was named: the paper its name cites,
+//   Crossref (and IPNI)        and that paper's earliest date (an IPNI date
+//                              for a plant); see `addDates` below
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +42,14 @@ const NOW = new Date().getUTCFullYear();
 const FROM = NOW - YEARS_BACK;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pad = n => String(n).padStart(2, '0');
+/** "2026-09-17" or "2026-09" from Crossref's date-parts; null for a year alone */
+const fromParts = ([year, month, day] = []) => (year && month ? `${year}-${pad(month)}${day ? `-${pad(day)}` : ''}` : null);
+/** To find the earliest: a month alone counts as its last day, so a day inside it wins */
+const asLatest = date => (date.length === 7 ? `${date}-32` : date);
+const earliest = dates => dates.filter(Boolean).sort((a, b) => asLatest(a).localeCompare(asLatest(b)))[0] ?? null;
 
 /** GET JSON, retrying a few times on a 429 or a 5xx with a growing wait */
 const getJson = async (url, init = {}) => {
@@ -72,13 +83,9 @@ SELECT ?item ?name ?year ?inat WHERE {
   FILTER NOT EXISTS { ?item wdt:P566 ?basionym }
 }`;
 
-const askWikidata = async () => {
-  if (!process.argv.includes('--fresh') && existsSync(CACHE) && Date.now() - statSync(CACHE).mtimeMs < DAY) {
-    console.log('Wikidata: using the answer kept from earlier today (--fresh to ask again)');
-    return JSON.parse(readFileSync(CACHE, 'utf8'));
-  }
-  const url = 'https://qlever.cs.uni-freiburg.de/api/wikidata?' + new URLSearchParams({ query: QUERY });
-  const started = Date.now();
+/** One SPARQL query to QLever's Wikidata; its `results` */
+const askQLever = async query => {
+  const url = 'https://qlever.cs.uni-freiburg.de/api/wikidata?' + new URLSearchParams({ query });
   const res = await fetch(url, { headers: { ...HEADERS, Accept: 'application/sparql-results+json' } });
   if (!res.ok) {
     const text = await res.text();
@@ -86,7 +93,16 @@ const askWikidata = async () => {
       ? "QLever's hourly query budget is used up. Try again in an hour."
       : `QLever ${res.status}: ${text.slice(0, 300)}`);
   }
-  const { results } = await res.json();
+  return (await res.json()).results;
+};
+
+const askWikidata = async () => {
+  if (!process.argv.includes('--fresh') && existsSync(CACHE) && Date.now() - statSync(CACHE).mtimeMs < DAY) {
+    console.log('Wikidata: using the answer kept from earlier today (--fresh to ask again)');
+    return JSON.parse(readFileSync(CACHE, 'utf8'));
+  }
+  const started = Date.now();
+  const results = await askQLever(QUERY);
   console.log(`Wikidata: answered in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   mkdirSync(dirname(CACHE), { recursive: true });
   writeFileSync(CACHE, JSON.stringify(results));
@@ -157,8 +173,21 @@ const ipni = async name => {
     source: 'IPNI',
     authorship: hit.authors ?? '',
     recombined: !!hit.basionymStr || (hit.authors ?? '').trim().startsWith('('),
-    year: hit.publicationYear || null
+    year: hit.publicationYear || null,
+    date: ipniDate(hit.reference),
+    // IPNI's abbreviation, less a tail telling same-named journals apart: "Palms (1999+)"
+    journal: hit.publication?.replace(/ \([^)]*\)$/, '') ?? null
   };
+};
+
+/**
+ * The day a plant name came out, from IPNI's reference: "Phytotaxa 516(3):
+ * 284. 2021 [26 Aug 2021]", or "Taxon 71(1): 141. 2022 [2022 publ. 26 Nov
+ * 2021]" when the issue's year isn't the day it came out
+ */
+const ipniDate = reference => {
+  const m = (reference ?? '').match(/\[(?:\d{4} publ\. )?(?:(\d{1,2}) )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{4})\]/);
+  return m ? `${m[3]}-${pad(MONTHS.indexOf(m[2]) + 1)}${m[1] ? `-${pad(m[1])}` : ''}` : null;
 };
 
 const catalogueOfLife = async name => {
@@ -223,6 +252,90 @@ const doubt = (entry, tab, opinions) => {
 };
 
 // ---------------------------------------------------------------------------
+// 4. When each was named. Wikidata's name statements cite the paper that
+// named the species (P248, "stated in"), with its DOI (P356); Crossref
+// dates the DOI. A journal gives a paper two dates, online first and then the
+// printed issue weeks later: the earliest counts, as under the naming codes
+// (the tilcayo came out on 17 Sep 2026, in Current Biology's October issue).
+// For a plant, IPNI's date wins: it is the one the botanical code goes by.
+// A date is kept only in the year the list gives; about 40% have none.
+
+const papersFor = async qids => {
+  const results = await askQLever(`PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pr: <http://www.wikidata.org/prop/reference/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?item ?doi WHERE {
+  VALUES ?item { ${qids.map(q => `wd:${q}`).join(' ')} }
+  ?item p:P225/prov:wasDerivedFrom/pr:P248 ?article .
+  ?article wdt:P356 ?doi .
+}`);
+  const papers = new Map();
+  for (const row of results.bindings) {
+    const q = row.item.value.split('/').pop();
+    papers.set(q, [...new Set([...(papers.get(q) ?? []), row.doi.value.toLowerCase()])]);
+  }
+  return papers;
+};
+
+/** A paper's earliest date, journal and DOI from Crossref; null if Crossref doesn't hold the DOI */
+const crossref = async doi => {
+  try {
+    const { message: m } = await getJson(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+    const dates = ['published-online', 'published-print', 'published', 'issued', 'created'].map(k => fromParts(m[k]?.['date-parts']?.[0]));
+    const journal = m['container-title']?.[0]?.replace(/&amp;/g, '&') ?? null;
+    return { date: earliest(dates), journal, doi: m.DOI ?? doi };
+  } catch {
+    return null;   // a 404: a DOI Crossref doesn't register (DataCite), or a typo on Wikidata
+  }
+};
+
+const addDates = async (species, ipniFound) => {
+  const papers = await papersFor(species.map(s => s.wikidata));
+  const tally = { ipni: 0, crossref: 0, paperOnly: 0, none: 0 };
+  for (const s of species) {
+    let paper = null;
+    for (const doi of papers.get(s.wikidata) ?? []) {
+      const found = await crossref(doi);
+      await sleep(300);
+      const year = Number(found?.date?.slice(0, 4));
+      // A paper from another year is another paper (a later revision)
+      if (!found || Math.abs(year - s.year) > 1) continue;
+      if (!paper || (year === s.year && asLatest(found.date) < asLatest(paper.date ?? '9999'))) {
+        paper = { ...found, date: year === s.year ? found.date : null };
+      }
+    }
+    const plant = ipniFound.get(s.id);
+    const date = plant?.date?.startsWith(String(s.year)) ? plant.date : paper?.date ?? null;
+    if (date) s.date = date;
+    const journal = paper?.journal ?? plant?.journal;
+    if (journal) s.journal = journal;
+    if (paper) s.doi = paper.doi;
+    tally[plant?.date && date === plant.date ? 'ipni' : date ? 'crossref' : paper ? 'paperOnly' : 'none']++;
+  }
+  console.log(`Dates: ${tally.ipni} from IPNI, ${tally.crossref} from Crossref, ${tally.paperOnly} with a paper but no date that year, ${tally.none} with neither`);
+};
+
+/**
+ * Newest first: by year, then by date. A species with no date takes the date
+ * of the dated one iNaturalist added nearest to it (its ids only grow, and a
+ * species is usually added within weeks of being named), so it sits about
+ * where it belongs rather than at the end of its year.
+ */
+const sortNewestFirst = species => {
+  const mid = date => (date.length === 7 ? `${date}-15` : date);
+  const key = new Map(species.filter(s => s.date).map(s => [s.id, mid(s.date)]));
+  for (const s of species.filter(s => !s.date)) {
+    const nearest = species
+      .filter(o => o.date && o.year === s.year)
+      .sort((a, b) => Math.abs(a.id - s.id) - Math.abs(b.id - s.id))[0];
+    if (nearest) key.set(s.id, key.get(nearest.id));
+  }
+  species.sort((a, b) => b.year - a.year || (key.get(b.id) ?? '').localeCompare(key.get(a.id) ?? '') || b.id - a.id);
+};
+
+// ---------------------------------------------------------------------------
 
 const build = async () => {
   const named = await namedInWikidata();
@@ -245,9 +358,11 @@ const build = async () => {
 
   const species = [];
   const doubts = [];
+  const ipniFound = new Map();
   for (const { entry, taxon } of candidates) {
     const tab = tabOf(taxon);
-    const why = doubt(entry, tab, await opinionsOn(entry.name, tab));
+    const opinions = await opinionsOn(entry.name, tab);
+    const why = doubt(entry, tab, opinions);
     if (why) {
       dropped.doubted++;
       doubts.push(`  ${entry.name} (${entry.year}, ${tab}): ${why}`);
@@ -265,12 +380,12 @@ const build = async () => {
       sightings: taxon.observations_count ?? 0,
       wikidata: entry.wikidata
     });
+    const plant = opinions.find(o => o.source === 'IPNI');
+    if (plant) ipniFound.set(taxon.id, plant);
   }
 
-  // Newest first. Within a year the names carry no date, so the species
-  // iNaturalist added last goes first: its ids only grow, and a species is
-  // usually added within weeks of being named
-  species.sort((a, b) => b.year - a.year || b.id - a.id);
+  await addDates(species, ipniFound);
+  sortNewestFirst(species);
 
   const built = new Date().toISOString().slice(0, 10);
   writeFileSync(OUT, JSON.stringify({ built, from: FROM, species }, null, 1) + '\n');
@@ -312,7 +427,12 @@ const spot = async (size, { drop = false } = {}) => {
     const said = opinions.length
       ? opinions.map(o => `${o.source}: ${o.authorship || '(no authorship)'}${o.year && !o.authorship.includes(o.year) ? `, ${o.year}` : ''}`).join('; ')
       : 'no second opinion';
-    console.log(`${issues.length ? 'CHECK' : 'ok   '} ${String(s.year)} ${s.tab.padEnd(8)} ${s.name.padEnd(34)} ${issues.join('; ') || said}`);
+    // The date, against its source again: printed, never a reason to drop
+    const plantDate = opinions.find(o => o.source === 'IPNI')?.date;
+    const paperDate = s.doi ? (await crossref(s.doi))?.date : null;
+    const dateNow = plantDate?.startsWith(String(s.year)) ? plantDate : paperDate?.startsWith(String(s.year)) ? paperDate : null;
+    const dateNote = s.date || dateNow ? (dateNow === (s.date ?? null) ? ` [${s.date}]` : ` [DATE: saved ${s.date ?? 'none'}, source now ${dateNow ?? 'none'}]`) : '';
+    console.log(`${issues.length ? 'CHECK' : 'ok   '} ${String(s.year)} ${s.tab.padEnd(8)} ${s.name.padEnd(34)} ${issues.join('; ') || said}${dateNote}`);
   }
   console.log(`${sample.length - problems} of ${sample.length} agree`);
   if (drop && failed.size) {

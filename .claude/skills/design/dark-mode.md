@@ -88,6 +88,15 @@ An app's palette (design rule 2) holds what is the app's own. In dark:
   and show that one colour as the inherited one; the shared tokens don't
   use it for that reason.)
 
+- **A black emoji** (🐾, 🕷️) vanishes on dark fills, and an emoji's
+  colours can't be changed. Field Guide wraps them in
+  `.fieldguide-dark-glyph`, which gets
+  `filter: drop-shadow(0 0 1px var(--fg-glyph-halo))` twice, with
+  `--fg-glyph-halo: light-dark(transparent, var(--white-a80))`: a light
+  halo in dark, nothing in light (a screenshot of the tabs before and after
+  was identical to the pixel). `light-dark()` takes only colours, so the
+  halo's colour changes, not the filter.
+
 Terminal follows the site; its own `theme dark` command
 still makes one terminal dark in either theme.
 

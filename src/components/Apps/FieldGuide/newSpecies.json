@@ -11,7 +11,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/240389584/medium.jpeg",
    "credit": "(c) Adrienne van den Beemt, some rights reserved (CC BY), uploaded by Adrienne van den Beemt",
    "sightings": 1364,
-   "wikidata": "Q141974976"
+   "wikidata": "Q141974976",
+   "date": "2026-10-30",
+   "journal": "Insecta Mundi",
+   "doi": "10.64338/im.1220.tcuit"
   },
   {
    "id": 1712052,
@@ -23,7 +26,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/736661771/medium.jpg",
    "credit": "(c) \nPaola Nogales Ascarrunz, some rights reserved (CC BY)",
    "sightings": 5,
-   "wikidata": "Q141490808"
+   "wikidata": "Q141490808",
+   "date": "2026-09-17",
+   "journal": "Current Biology",
+   "doi": "10.1016/j.cub.2026.08.059"
   },
   {
    "id": 1692536,
@@ -34,7 +40,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/344597573/medium.jpeg",
    "credit": "(c) Leon Perrie, some rights reserved (CC BY), uploaded by Leon Perrie",
    "sightings": 205,
-   "wikidata": "Q140845292"
+   "wikidata": "Q140845292",
+   "date": "2026-07-09",
+   "journal": "New Zealand Journal of Botany",
+   "doi": "10.1002/nzb2.70122"
   },
   {
    "id": 1691545,
@@ -81,7 +90,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/108704860/medium.jpg",
    "credit": "(c) Chris Burwell, some rights reserved (CC BY-NC), uploaded by Chris Burwell",
    "sightings": 3127,
-   "wikidata": "Q139886711"
+   "wikidata": "Q139886711",
+   "date": "2026-05-14",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5810.1.1"
   },
   {
    "id": 1682961,
@@ -93,7 +105,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/350280218/medium.jpg",
    "credit": "(c) Damien Brouste, some rights reserved (CC BY-NC), uploaded by Damien Brouste",
    "sightings": 20,
-   "wikidata": "Q139807816"
+   "wikidata": "Q139807816",
+   "date": "2026-05-10",
+   "journal": "Journal of Fish Biology",
+   "doi": "10.1111/jfb.70497"
   },
   {
    "id": 1675045,
@@ -104,7 +119,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/468488912/medium.jpeg",
    "credit": "(c) jmbearce, some rights reserved (CC BY-NC), uploaded by jmbearce",
    "sightings": 2,
-   "wikidata": "Q139006517"
+   "wikidata": "Q139006517",
+   "date": "2026-03-19",
+   "journal": "Proceedings of the Entomological Society of Washington",
+   "doi": "10.4289/0013-8797.128.1.19"
   },
   {
    "id": 1674223,
@@ -137,7 +155,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/500827334/medium.jpg",
    "credit": "no rights reserved, uploaded by Mike Palmer",
    "sightings": 457,
-   "wikidata": "Q137920562"
+   "wikidata": "Q137920562",
+   "date": "2026-01-28",
+   "journal": "Applied Entomology and Zoology",
+   "doi": "10.1007/s13355-025-00943-7"
   },
   {
    "id": 1662112,
@@ -148,18 +169,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/271289656/medium.jpg",
    "credit": "(c) Alexandra Hoschke, some rights reserved (CC BY-NC), uploaded by Alexandra Hoschke",
    "sightings": 14,
-   "wikidata": "Q137942902"
-  },
-  {
-   "id": 1685816,
-   "name": "Neolloydia suguriana",
-   "year": 2025,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/693722850/medium.jpg",
-   "credit": "(c) Carlos G Velazco-Macias, some rights reserved (CC BY-NC), uploaded by Carlos G Velazco-Macias",
-   "sightings": 6,
-   "wikidata": "Q140619896"
+   "wikidata": "Q137942902",
+   "date": "2026-01-05",
+   "journal": "Megataxa",
+   "doi": "10.11646/megataxa.19.1.2"
   },
   {
    "id": 1681588,
@@ -170,41 +183,35 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/602349471/medium.jpg",
    "credit": "(c) GREGORY ANTHONY PAUCA TANCO, some rights reserved (CC BY), uploaded by GREGORY ANTHONY PAUCA TANCO",
    "sightings": 6,
-   "wikidata": "Q140571265"
+   "wikidata": "Q140571265",
+   "date": "2025-12-12",
+   "journal": "Phytotaxa"
   },
   {
-   "id": 1675456,
-   "name": "Begonia baishishanensis",
+   "id": 1655787,
+   "name": "Tillandsia altochicamochae",
    "year": 2025,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/628158903/medium.jpg",
-   "credit": "(c) tuirnee, some rights reserved (CC BY-NC), uploaded by tuirnee",
-   "sightings": 1,
-   "wikidata": "Q138427006"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/58668591/medium.jpeg",
+   "credit": "(c) Andrés Ramírez-Barrera, some rights reserved (CC BY), uploaded by Andrés Ramírez-Barrera",
+   "sightings": 2,
+   "wikidata": "Q137272954",
+   "date": "2025-12-02",
+   "journal": "Brittonia"
   },
   {
-   "id": 1670516,
-   "name": "Oryzias cabaranensis",
+   "id": 1655786,
+   "name": "Racinaea viridis",
    "year": 2025,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://static.inaturalist.org/photos/564162016/medium.jpg",
-   "credit": "(c) 生態棲地, all rights reserved, uploaded by 生態棲地",
-   "sightings": 9,
-   "wikidata": "Q139846912"
-  },
-  {
-   "id": 1668966,
-   "name": "Dryophytes leopardus",
-   "common": "Eastern Japanese Tree Frog",
-   "year": 2025,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/76818520/medium.jpg",
-   "credit": "(c) Ryosuke Kuwahara, some rights reserved (CC BY-NC), uploaded by Ryosuke Kuwahara",
-   "sightings": 4381,
-   "wikidata": "Q133269902"
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/328622425/medium.jpeg",
+   "credit": "(c) Andrés Ramírez-Barrera, some rights reserved (CC BY), uploaded by Andrés Ramírez-Barrera",
+   "sightings": 2,
+   "wikidata": "Q137272927",
+   "date": "2025-12-02",
+   "journal": "Brittonia"
   },
   {
    "id": 1664350,
@@ -215,18 +222,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/630889214/medium.jpg",
    "credit": "(c) leekelai, some rights reserved (CC BY-NC), uploaded by leekelai",
    "sightings": 3,
-   "wikidata": "Q138325904"
-  },
-  {
-   "id": 1657836,
-   "name": "Parazoanthus franciscae",
-   "year": 2025,
-   "tab": "other",
-   "iconic": "Animalia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/594963057/medium.jpg",
-   "credit": "(c) Frédéric ANDRE, some rights reserved (CC BY-NC), uploaded by Frédéric ANDRE",
-   "sightings": 2,
-   "wikidata": "Q140890542"
+   "wikidata": "Q138325904",
+   "date": "2025-11-19",
+   "journal": "Phytotaxa"
   },
   {
    "id": 1656133,
@@ -237,7 +235,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/143096730/medium.jpg",
    "credit": "no rights reserved, uploaded by Peter de Lange",
    "sightings": 5,
-   "wikidata": "Q138010427"
+   "wikidata": "Q138010427",
+   "date": "2025-10-30",
+   "journal": "Ukrainian Botanical Journal",
+   "doi": "10.15407/ukrbotj82.05.435"
   },
   {
    "id": 1656118,
@@ -248,7 +249,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/597311608/medium.jpg",
    "credit": "no rights reserved, uploaded by Peter de Lange",
    "sightings": 4,
-   "wikidata": "Q138010400"
+   "wikidata": "Q138010400",
+   "date": "2025-10-30",
+   "journal": "Ukrainian Botanical Journal",
+   "doi": "10.15407/ukrbotj82.05.435"
   },
   {
    "id": 1656032,
@@ -262,28 +266,6 @@
    "wikidata": "Q137574250"
   },
   {
-   "id": 1655787,
-   "name": "Tillandsia altochicamochae",
-   "year": 2025,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/58668591/medium.jpeg",
-   "credit": "(c) Andrés Ramírez-Barrera, some rights reserved (CC BY), uploaded by Andrés Ramírez-Barrera",
-   "sightings": 2,
-   "wikidata": "Q137272954"
-  },
-  {
-   "id": 1655786,
-   "name": "Racinaea viridis",
-   "year": 2025,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/328622425/medium.jpeg",
-   "credit": "(c) Andrés Ramírez-Barrera, some rights reserved (CC BY), uploaded by Andrés Ramírez-Barrera",
-   "sightings": 2,
-   "wikidata": "Q137272927"
-  },
-  {
    "id": 1655631,
    "name": "Pyrenula quadratolocularis",
    "year": 2025,
@@ -292,18 +274,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/596557528/medium.jpg",
    "credit": "no rights reserved, uploaded by Peter de Lange",
    "sightings": 7,
-   "wikidata": "Q138010425"
-  },
-  {
-   "id": 1652927,
-   "name": "Hibbertia doleritica",
-   "year": 2025,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/598673712/medium.jpg",
-   "credit": "(c) timrudman, some rights reserved (CC BY-NC), uploaded by timrudman",
-   "sightings": 2,
-   "wikidata": "Q136798500"
+   "wikidata": "Q138010425",
+   "date": "2025-10-30",
+   "journal": "Ukrainian Botanical Journal",
+   "doi": "10.15407/ukrbotj82.05.435"
   },
   {
    "id": 1648128,
@@ -336,7 +310,10 @@
    "photo": "https://static.inaturalist.org/photos/2305650/medium.jpg",
    "credit": "(c) Valter Jacinto, all rights reserved",
    "sightings": 1,
-   "wikidata": "Q136491247"
+   "wikidata": "Q136491247",
+   "date": "2025-09-18",
+   "journal": "Acta Entomologica Musei Nationalis Pragae",
+   "doi": "10.37520/aemnp.2025.017"
   },
   {
    "id": 1640488,
@@ -347,7 +324,10 @@
    "photo": "https://static.inaturalist.org/photos/78001197/medium.jpeg",
    "credit": "(c) Eduardo Millares Gómez, all rights reserved, uploaded by Eduardo Millares Gómez",
    "sightings": 1,
-   "wikidata": "Q135969591"
+   "wikidata": "Q135969591",
+   "date": "2025-08-20",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5683.3.1"
   },
   {
    "id": 1640485,
@@ -358,41 +338,10 @@
    "photo": "https://static.inaturalist.org/photos/346085431/medium.jpeg",
    "credit": "(c) Carolina Ignacia Alejandra Millalén, all rights reserved, uploaded by Carolina Ignacia Alejandra Millalén",
    "sightings": 2,
-   "wikidata": "Q135969613"
-  },
-  {
-   "id": 1637545,
-   "name": "Carcina ingridmariae",
-   "year": 2025,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/323843549/medium.jpg",
-   "credit": "no rights reserved, uploaded by Andreas Manz",
-   "sightings": 15,
-   "wikidata": "Q135982698"
-  },
-  {
-   "id": 1636863,
-   "name": "Austrocactus occidentalis",
-   "year": 2025,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/111987213/medium.jpeg",
-   "credit": "(c) Waleska Lovera, some rights reserved (CC BY-NC), uploaded by Waleska Lovera",
-   "sightings": 7,
-   "wikidata": "Q135495986"
-  },
-  {
-   "id": 1634970,
-   "name": "Acrophylla alta",
-   "common": "Highlands Giant Acrophylla",
-   "year": 2025,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/550277665/medium.jpg",
-   "credit": "(c) Ross coupland, some rights reserved (CC BY-SA)",
-   "sightings": 10,
-   "wikidata": "Q135525854"
+   "wikidata": "Q135969613",
+   "date": "2025-08-20",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5683.3.1"
   },
   {
    "id": 1634941,
@@ -403,7 +352,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/253416944/medium.jpg",
    "credit": "(c) Franklin Howley-Dumit Serulle, some rights reserved (CC BY-NC), uploaded by Franklin Howley-Dumit Serulle",
    "sightings": 5,
-   "wikidata": "Q136290899"
+   "wikidata": "Q136290899",
+   "date": "2025-07-16",
+   "journal": "Proceedings of the Entomological Society of Washington",
+   "doi": "10.4289/0013-8797.127.1.70"
   },
   {
    "id": 1632251,
@@ -415,6 +367,34 @@
    "credit": "(c) Senna Bryce Robeson, some rights reserved (CC BY), uploaded by Senna Bryce Robeson",
    "sightings": 702,
    "wikidata": "Q135982238"
+  },
+  {
+   "id": 1634970,
+   "name": "Acrophylla alta",
+   "common": "Highlands Giant Acrophylla",
+   "year": 2025,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/550277665/medium.jpg",
+   "credit": "(c) Ross coupland, some rights reserved (CC BY-SA)",
+   "sightings": 10,
+   "wikidata": "Q135525854",
+   "date": "2025-06-17",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5647.4.4"
+  },
+  {
+   "id": 1675456,
+   "name": "Begonia baishishanensis",
+   "year": 2025,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/628158903/medium.jpg",
+   "credit": "(c) tuirnee, some rights reserved (CC BY-NC), uploaded by tuirnee",
+   "sightings": 1,
+   "wikidata": "Q138427006",
+   "date": "2025-05-21",
+   "journal": "PhytoKeys"
   },
   {
    "id": 1619874,
@@ -436,7 +416,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/764700886/medium.jpg",
    "credit": "(c) Stefan, some rights reserved (CC BY-NC), uploaded by Stefan",
    "sightings": 1,
-   "wikidata": "Q140595022"
+   "wikidata": "Q140595022",
+   "date": "2025-03-20",
+   "journal": "Cact. Succ. J."
   },
   {
    "id": 1610389,
@@ -450,6 +432,56 @@
    "wikidata": "Q137588887"
   },
   {
+   "id": 1637545,
+   "name": "Carcina ingridmariae",
+   "year": 2025,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/323843549/medium.jpg",
+   "credit": "no rights reserved, uploaded by Andreas Manz",
+   "sightings": 15,
+   "wikidata": "Q135982698"
+  },
+  {
+   "id": 1636863,
+   "name": "Austrocactus occidentalis",
+   "year": 2025,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/111987213/medium.jpeg",
+   "credit": "(c) Waleska Lovera, some rights reserved (CC BY-NC), uploaded by Waleska Lovera",
+   "sightings": 7,
+   "wikidata": "Q135495986",
+   "date": "2025-02-23",
+   "journal": "Taxon"
+  },
+  {
+   "id": 1670516,
+   "name": "Oryzias cabaranensis",
+   "year": 2025,
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://static.inaturalist.org/photos/564162016/medium.jpg",
+   "credit": "(c) 生態棲地, all rights reserved, uploaded by 生態棲地",
+   "sightings": 9,
+   "wikidata": "Q139846912"
+  },
+  {
+   "id": 1668966,
+   "name": "Dryophytes leopardus",
+   "common": "Eastern Japanese Tree Frog",
+   "year": 2025,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/76818520/medium.jpg",
+   "credit": "(c) Ryosuke Kuwahara, some rights reserved (CC BY-NC), uploaded by Ryosuke Kuwahara",
+   "sightings": 4381,
+   "wikidata": "Q133269902",
+   "date": "2025-02-19",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5590.1.3"
+  },
+  {
    "id": 1608701,
    "name": "Ovicula biradiata",
    "common": "Woolly Devil",
@@ -459,18 +491,50 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/355753987/medium.jpg",
    "credit": "(c) debm, certains droits réservés (CC BY-NC), publiées par debm",
    "sightings": 6,
-   "wikidata": "Q132641702"
+   "wikidata": "Q132641702",
+   "date": "2025-02-18",
+   "journal": "PhytoKeys"
   },
   {
-   "id": 1684815,
-   "name": "Quercus zhekunii",
-   "year": 2024,
+   "id": 1652927,
+   "name": "Hibbertia doleritica",
+   "year": 2025,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/607619139/medium.jpg",
-   "credit": "(c) Libertad_Jiangtao, some rights reserved (CC BY-NC), uploaded by Libertad_Jiangtao",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/598673712/medium.jpg",
+   "credit": "(c) timrudman, some rights reserved (CC BY-NC), uploaded by timrudman",
    "sightings": 2,
-   "wikidata": "Q134510944"
+   "wikidata": "Q136798500",
+   "date": "2025-02-16",
+   "journal": "Australian Journal of Taxonomy",
+   "doi": "10.54102/ajt.a51oi"
+  },
+  {
+   "id": 1657836,
+   "name": "Parazoanthus franciscae",
+   "year": 2025,
+   "tab": "other",
+   "iconic": "Animalia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/594963057/medium.jpg",
+   "credit": "(c) Frédéric ANDRE, some rights reserved (CC BY-NC), uploaded by Frédéric ANDRE",
+   "sightings": 2,
+   "wikidata": "Q140890542",
+   "date": "2025-02-08",
+   "journal": "Marine Biodiversity",
+   "doi": "10.1007/s12526-024-01493-x"
+  },
+  {
+   "id": 1685816,
+   "name": "Neolloydia suguriana",
+   "year": 2025,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/693722850/medium.jpg",
+   "credit": "(c) Carlos G Velazco-Macias, some rights reserved (CC BY-NC), uploaded by Carlos G Velazco-Macias",
+   "sightings": 6,
+   "wikidata": "Q140619896",
+   "date": "2025-02-02",
+   "journal": "Mitteilungsbl. Arbeitskreises Mammillarienfr."
   },
   {
    "id": 1644208,
@@ -482,7 +546,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/176132518/medium.jpg",
    "credit": "(c) Rudolph Steenkamp, some rights reserved (CC BY-SA), uploaded by Rudolph Steenkamp",
    "sightings": 5,
-   "wikidata": "Q131582348"
+   "wikidata": "Q131582348",
+   "date": "2024-11-27",
+   "journal": "African Invertebrates",
+   "doi": "10.3897/afrinvertebr.65.138029"
   },
   {
    "id": 1623575,
@@ -527,7 +594,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/324706626/medium.jpg",
    "credit": "(c) sai_yeung_choi, some rights reserved (CC BY-NC-SA), uploaded by sai_yeung_choi",
    "sightings": 19,
-   "wikidata": "Q131861684"
+   "wikidata": "Q131861684",
+   "date": "2024-11-24",
+   "journal": "Species Diversity",
+   "doi": "10.12782/specdiv.29.389"
   },
   {
    "id": 1592477,
@@ -538,7 +608,24 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/574047939/medium.jpg",
    "credit": "(c) Scott Bailey, some rights reserved (CC BY-NC), uploaded by Scott Bailey",
    "sightings": 10,
-   "wikidata": "Q134362337"
+   "wikidata": "Q134362337",
+   "date": "2024-11-05",
+   "journal": "Phytotaxa",
+   "doi": "10.11646/phytotaxa.670.4.1"
+  },
+  {
+   "id": 1580350,
+   "name": "Toxomerus thompsoni",
+   "year": 2024,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/60876752/medium.jpg",
+   "credit": "(c) Maribel Armenteros, some rights reserved (CC BY-NC), uploaded by Maribel Armenteros",
+   "sightings": 11,
+   "wikidata": "Q136290750",
+   "date": "2024-10-09",
+   "journal": "Proceedings of the Entomological Society of Washington",
+   "doi": "10.4289/0013-8797.126.2.149"
   },
   {
    "id": 1581649,
@@ -550,18 +637,23 @@
    "photo": "https://static.inaturalist.org/photos/3248785/medium.jpg",
    "credit": "(c) Cody Hough, all rights reserved, uploaded by Cody Hough",
    "sightings": 43,
-   "wikidata": "Q130669968"
+   "wikidata": "Q130669968",
+   "date": "2024-10-07",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1214.130171"
   },
   {
-   "id": 1580350,
-   "name": "Toxomerus thompsoni",
+   "id": 1684815,
+   "name": "Quercus zhekunii",
    "year": 2024,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/60876752/medium.jpg",
-   "credit": "(c) Maribel Armenteros, some rights reserved (CC BY-NC), uploaded by Maribel Armenteros",
-   "sightings": 11,
-   "wikidata": "Q136290750"
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/607619139/medium.jpg",
+   "credit": "(c) Libertad_Jiangtao, some rights reserved (CC BY-NC), uploaded by Libertad_Jiangtao",
+   "sightings": 2,
+   "wikidata": "Q134510944",
+   "date": "2024-10-03",
+   "journal": "Nordic J. Bot."
   },
   {
    "id": 1574490,
@@ -572,7 +664,10 @@
    "photo": "https://static.inaturalist.org/photos/185319082/medium.jpg",
    "credit": "(c) Danilo Hegg, all rights reserved, uploaded by Danilo Hegg",
    "sightings": 43,
-   "wikidata": "Q134368126"
+   "wikidata": "Q134368126",
+   "date": "2024-09-09",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2024.955.2655"
   },
   {
    "id": 1574486,
@@ -583,7 +678,10 @@
    "photo": "https://static.inaturalist.org/photos/252379462/medium.jpg",
    "credit": "(c) Danilo Hegg, all rights reserved, uploaded by Danilo Hegg",
    "sightings": 23,
-   "wikidata": "Q134368124"
+   "wikidata": "Q134368124",
+   "date": "2024-09-09",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2024.955.2655"
   },
   {
    "id": 1568402,
@@ -605,7 +703,10 @@
    "photo": "https://static.inaturalist.org/photos/34350478/medium.jpg",
    "credit": "(c) Danilo Hegg, all rights reserved, uploaded by Danilo Hegg",
    "sightings": 23,
-   "wikidata": "Q128095728"
+   "wikidata": "Q128095728",
+   "date": "2024-07-18",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5481.5.3"
   },
   {
    "id": 1562675,
@@ -616,7 +717,24 @@
    "photo": "https://static.inaturalist.org/photos/31610535/medium.jpg",
    "credit": "(c) Danilo Hegg, all rights reserved, uploaded by Danilo Hegg",
    "sightings": 26,
-   "wikidata": "Q128094817"
+   "wikidata": "Q128094817",
+   "date": "2024-07-18",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5481.5.3"
+  },
+  {
+   "id": 1556449,
+   "name": "Amalophyllon miraculum",
+   "year": 2024,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/226114239/medium.jpeg",
+   "credit": "(c) John L. Clark, some rights reserved (CC BY-NC), uploaded by John L. Clark",
+   "sightings": 6,
+   "wikidata": "Q126617555",
+   "date": "2024-06-11",
+   "journal": "PhytoKeys",
+   "doi": "10.3897/phytokeys.242.118069"
   },
   {
    "id": 1559149,
@@ -638,18 +756,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/363510047/medium.jpeg",
    "credit": "(c) Cássio van den Berg, some rights reserved (CC BY-NC), uploaded by Cássio van den Berg",
    "sightings": 7,
-   "wikidata": "Q140273949"
-  },
-  {
-   "id": 1556449,
-   "name": "Amalophyllon miraculum",
-   "year": 2024,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/226114239/medium.jpeg",
-   "credit": "(c) John L. Clark, some rights reserved (CC BY-NC), uploaded by John L. Clark",
-   "sightings": 6,
-   "wikidata": "Q126617555"
+   "wikidata": "Q140273949",
+   "date": "2024-05-01",
+   "journal": "Bradleya"
   },
   {
    "id": 1555931,
@@ -660,7 +769,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/363929702/medium.jpg",
    "credit": "no rights reserved, uploaded by Peter de Lange",
    "sightings": 33,
-   "wikidata": "Q128829019"
+   "wikidata": "Q128829019",
+   "date": "2024-04-24",
+   "journal": "Ukrainian Botanical Journal",
+   "doi": "10.15407/ukrbotj81.02.145"
   },
   {
    "id": 1551384,
@@ -671,7 +783,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/383233120/medium.jpg",
    "credit": "(c) Phil Krening, some rights reserved (CC BY-NC), uploaded by Phil Krening",
    "sightings": 117,
-   "wikidata": "Q142308327"
+   "wikidata": "Q142308327",
+   "date": "2024-04-23",
+   "journal": "Novon"
   },
   {
    "id": 1547849,
@@ -682,18 +796,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/233518014/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 2,
-   "wikidata": "Q136890740"
-  },
-  {
-   "id": 1542296,
-   "name": "Poecilaemula iching",
-   "year": 2024,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/46547993/medium.jpg",
-   "credit": "(c) Gonzalo Giribet, some rights reserved (CC BY-NC), uploaded by Gonzalo Giribet",
-   "sightings": 26,
-   "wikidata": "Q125167717"
+   "wikidata": "Q136890740",
+   "date": "2024-04-18",
+   "journal": "Australian Journal of Taxonomy",
+   "doi": "10.54102/ajt.hvspz"
   },
   {
    "id": 1541989,
@@ -704,7 +810,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/233057634/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 1,
-   "wikidata": "Q136785253"
+   "wikidata": "Q136785253",
+   "date": "2024-03-25",
+   "journal": "Australian Journal of Taxonomy",
+   "doi": "10.54102/ajt.33kr5"
   },
   {
    "id": 1540516,
@@ -716,7 +825,8 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/199020399/medium.jpg",
    "credit": "(c) Ron Vanderhoff, some rights reserved (CC BY-NC), uploaded by Ron Vanderhoff",
    "sightings": 20,
-   "wikidata": "Q139990357"
+   "wikidata": "Q139990357",
+   "journal": "Madroño"
   },
   {
    "id": 1538919,
@@ -727,7 +837,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/322728635/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 2,
-   "wikidata": "Q136913344"
+   "wikidata": "Q136913344",
+   "date": "2024-03-07",
+   "journal": "Austral. J. Taxon."
   },
   {
    "id": 1538917,
@@ -738,7 +850,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/333287880/medium.jpeg",
    "credit": "(c) Shell's_nature, some rights reserved (CC BY-NC), uploaded by Shell's_nature",
    "sightings": 36,
-   "wikidata": "Q136952738"
+   "wikidata": "Q136952738",
+   "date": "2024-03-07",
+   "journal": "Austral. J. Taxon."
   },
   {
    "id": 1537746,
@@ -749,7 +863,23 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/231120052/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 44,
-   "wikidata": "Q136796886"
+   "wikidata": "Q136796886",
+   "date": "2024-03-04",
+   "journal": "Austral. J. Taxon."
+  },
+  {
+   "id": 1542296,
+   "name": "Poecilaemula iching",
+   "year": 2024,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/46547993/medium.jpg",
+   "credit": "(c) Gonzalo Giribet, some rights reserved (CC BY-NC), uploaded by Gonzalo Giribet",
+   "sightings": 26,
+   "wikidata": "Q125167717",
+   "date": "2024-03-03",
+   "journal": "Journal of Natural History",
+   "doi": "10.1080/00222933.2024.2314966"
   },
   {
    "id": 1534496,
@@ -760,7 +890,9 @@
    "photo": "https://static.inaturalist.org/photos/338188800/medium.jpeg",
    "credit": "(c) Delma Clifton, all rights reserved, uploaded by Delma Clifton",
    "sightings": 10,
-   "wikidata": "Q137171530"
+   "wikidata": "Q137171530",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534494,
@@ -771,7 +903,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/244211239/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 8,
-   "wikidata": "Q137171513"
+   "wikidata": "Q137171513",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534493,
@@ -782,7 +916,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/244059728/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 7,
-   "wikidata": "Q137171504"
+   "wikidata": "Q137171504",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534490,
@@ -793,7 +929,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/390274983/medium.jpeg",
    "credit": "(c) Phil Price, some rights reserved (CC BY), uploaded by Phil Price",
    "sightings": 1,
-   "wikidata": "Q136952637"
+   "wikidata": "Q136952637",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534487,
@@ -804,7 +942,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/355639475/medium.jpg",
    "credit": "(c) prossington, some rights reserved (CC BY)",
    "sightings": 3,
-   "wikidata": "Q136913468"
+   "wikidata": "Q136913468",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534486,
@@ -815,7 +955,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/275137638/medium.jpg",
    "credit": "(c) prossington, some rights reserved (CC BY)",
    "sightings": 24,
-   "wikidata": "Q136913450"
+   "wikidata": "Q136913450",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534485,
@@ -826,7 +968,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/310893563/medium.jpeg",
    "credit": "(c) Scott W. Gavins, some rights reserved (CC BY), uploaded by Scott W. Gavins",
    "sightings": 63,
-   "wikidata": "Q136913383"
+   "wikidata": "Q136913383",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534484,
@@ -837,7 +981,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/355207524/medium.jpg",
    "credit": "(c) Glenn Leiper, some rights reserved (CC BY-NC), uploaded by Glenn Leiper",
    "sightings": 1,
-   "wikidata": "Q136913367"
+   "wikidata": "Q136913367",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534483,
@@ -848,7 +994,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/355799578/medium.jpg",
    "credit": "(c) quinkin, some rights reserved (CC BY-NC)",
    "sightings": 22,
-   "wikidata": "Q136890811"
+   "wikidata": "Q136890811",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534482,
@@ -859,7 +1007,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/590371136/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 5,
-   "wikidata": "Q136890647"
+   "wikidata": "Q136890647",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534480,
@@ -870,7 +1020,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/526381197/medium.jpg",
    "credit": "(c) Lachlan Copeland, some rights reserved (CC BY-SA), uploaded by Lachlan Copeland",
    "sightings": 1,
-   "wikidata": "Q136804821"
+   "wikidata": "Q136804821",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534479,
@@ -881,7 +1033,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/351051268/medium.jpg",
    "credit": "(c) Geoffrey Sinclair, some rights reserved (CC BY-NC), uploaded by Geoffrey Sinclair",
    "sightings": 2,
-   "wikidata": "Q136804718"
+   "wikidata": "Q136804718",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1534472,
@@ -892,18 +1046,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/447136936/medium.jpg",
    "credit": "(c) T. Hammer, some rights reserved (CC BY), uploaded by T. Hammer",
    "sightings": 4,
-   "wikidata": "Q136785391"
-  },
-  {
-   "id": 1534455,
-   "name": "Clavelina ossipandae",
-   "year": 2024,
-   "tab": "other",
-   "iconic": "Animalia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/353274517/medium.png",
-   "credit": "(c) \nNaohiro Hasegawa and Hiroshi Kajihara, some rights reserved (CC BY)",
-   "sightings": 0,
-   "wikidata": "Q124421623"
+   "wikidata": "Q136785391",
+   "date": "2024-02-19",
+   "journal": "Swainsona"
   },
   {
    "id": 1531059,
@@ -914,29 +1059,60 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/241308525/medium.jpeg",
    "credit": "(c) overlander (Gerald Krygsman), some rights reserved (CC BY-NC), uploaded by overlander (Gerald Krygsman)",
    "sightings": 2,
-   "wikidata": "Q136771051"
+   "wikidata": "Q136771051",
+   "date": "2024-02-02",
+   "journal": "Swainsona"
   },
   {
-   "id": 1657232,
-   "name": "Pilemia arida",
+   "id": 1534455,
+   "name": "Clavelina ossipandae",
+   "year": 2024,
+   "tab": "other",
+   "iconic": "Animalia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/353274517/medium.png",
+   "credit": "(c) \nNaohiro Hasegawa and Hiroshi Kajihara, some rights reserved (CC BY)",
+   "sightings": 0,
+   "wikidata": "Q124421623",
+   "date": "2024-01-31",
+   "journal": "Species Diversity",
+   "doi": "10.12782/specdiv.29.53"
+  },
+  {
+   "id": 1519695,
+   "name": "Echinocereus rebmanii",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/206262032/medium.jpg",
+   "credit": "(c) Pedro Alonso, some rights reserved (CC BY), uploaded by Pedro Alonso",
+   "sightings": 84,
+   "wikidata": "Q136659006",
+   "date": "2023-12-18",
+   "journal": "Echinocereenfreund"
+  },
+  {
+   "id": 1519689,
+   "name": "Echinocereus perplexus",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/341880821/medium.jpg",
+   "credit": "(c) Aidan Campos, some rights reserved (CC BY-NC), uploaded by Aidan Campos",
+   "sightings": 89,
+   "wikidata": "Q136657937",
+   "date": "2023-12-18",
+   "journal": "Echinocereenfreund"
+  },
+  {
+   "id": 1513244,
+   "name": "Sungaya ibaloi",
    "year": 2023,
    "tab": "insects",
    "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/640668172/medium.jpg",
-   "credit": "(c) Humam Ghanim, some rights reserved (CC BY-NC), uploaded by Humam Ghanim",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/548332417/medium.jpg",
+   "credit": "(c) Albert Kang, some rights reserved (CC BY-NC), uploaded by Albert Kang",
    "sightings": 1,
-   "wikidata": "Q118719734"
-  },
-  {
-   "id": 1641756,
-   "name": "Pseudolitochira taiwang",
-   "year": 2023,
-   "tab": "other",
-   "iconic": "Animalia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/557915749/medium.jpg",
-   "credit": "(c) ayegege, some rights reserved (CC BY-NC), uploaded by ayegege",
-   "sightings": 1,
-   "wikidata": "Q119959275"
+   "wikidata": "Q124656015"
   },
   {
    "id": 1624208,
@@ -947,95 +1123,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/534234219/medium.jpg",
    "credit": "(c) Jiewen Wang, some rights reserved (CC BY-SA), uploaded by Jiewen Wang",
    "sightings": 2,
-   "wikidata": "Q133890738"
-  },
-  {
-   "id": 1605175,
-   "name": "Calchaenesthes ambrusi",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467737087/medium.jpeg",
-   "credit": "(c) Claudio Deiaco, some rights reserved (CC BY-NC), uploaded by Claudio Deiaco",
-   "sightings": 1,
-   "wikidata": "Q123509127"
-  },
-  {
-   "id": 1595249,
-   "name": "Hibbertia hapalophylla",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/497969143/medium.jpg",
-   "credit": "(c) Geoff Cockerton, some rights reserved (CC BY-NC), uploaded by Geoff Cockerton",
-   "sightings": 2,
-   "wikidata": "Q136824058"
-  },
-  {
-   "id": 1591715,
-   "name": "Zamia magnifica",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/599269816/medium.jpg",
-   "credit": "(c) Miguel Castro Cuevas, all rights reserved, uploaded by Miguel Castro Cuevas",
-   "sightings": 2,
-   "wikidata": "Q133459295"
-  },
-  {
-   "id": 1591457,
-   "name": "Weizhia pentaphylla",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/710652404/medium.jpg",
-   "credit": "(c) 王天明，保留部分权利（CC BY）, 由 王天明 上传",
-   "sightings": 13,
-   "wikidata": "Q135995538"
-  },
-  {
-   "id": 1589308,
-   "name": "Leptocereus cremnophilus",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/447813567/medium.jpeg",
-   "credit": "(c) Daniel Aurelio Reyes, all rights reserved, uploaded by Daniel Aurelio Reyes",
-   "sightings": 19,
-   "wikidata": "Q120482912"
-  },
-  {
-   "id": 1589291,
-   "name": "Leptocereus septentrionalis",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/403416067/medium.jpeg",
-   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC), uploaded by Martin Reith",
-   "sightings": 2,
-   "wikidata": "Q120482933"
-  },
-  {
-   "id": 1587496,
-   "name": "Indigofera vanwykii",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/252754047/medium.jpeg",
-   "credit": "(c) Mahomed Desai, some rights reserved (CC BY), uploaded by Mahomed Desai",
-   "sightings": 4,
-   "wikidata": "Q140353573"
-  },
-  {
-   "id": 1576093,
-   "name": "Lomandra briggsiana",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/428953159/medium.jpg",
-   "credit": "(c) Ruth Palsson, some rights reserved (CC BY-SA), uploaded by Ruth Palsson",
-   "sightings": 16,
-   "wikidata": "Q131826188"
+   "wikidata": "Q133890738",
+   "date": "2023-11-28",
+   "journal": "Taxon"
   },
   {
    "id": 1545837,
@@ -1058,7 +1148,90 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/303048891/medium.jpg",
    "credit": "(c) Martin Lowry, some rights reserved (CC BY-NC), uploaded by Martin Lowry",
    "sightings": 5,
-   "wikidata": "Q133891089"
+   "wikidata": "Q133891089",
+   "date": "2023-11-28",
+   "journal": "Taxon"
+  },
+  {
+   "id": 1503511,
+   "name": "Feron tetyanae",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/316946207/medium.jpeg",
+   "credit": "(c) joshcde, some rights reserved (CC BY-NC), uploaded by joshcde",
+   "sightings": 369,
+   "wikidata": "Q123906621",
+   "date": "2023-11-06",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5366.1.1"
+  },
+  {
+   "id": 1503508,
+   "name": "Feron rucklei",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/228559722/medium.jpeg",
+   "credit": "(c) Cricket Raspet, some rights reserved (CC BY), uploaded by Cricket Raspet",
+   "sightings": 93,
+   "wikidata": "Q123861442",
+   "date": "2023-11-06",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5366.1.1"
+  },
+  {
+   "id": 1503507,
+   "name": "Feron roberti",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/50649842/medium.jpeg",
+   "credit": "(c) Ethan, some rights reserved (CC BY-NC), uploaded by Ethan",
+   "sightings": 8,
+   "wikidata": "Q123861427",
+   "date": "2023-11-06",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5366.1.1"
+  },
+  {
+   "id": 1503506,
+   "name": "Feron izabellae",
+   "common": "Pink Bow-Tie Gall Wasp",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/156593871/medium.jpg",
+   "credit": "(c) Robin Gwen Agarwal, some rights reserved (CC BY-NC), uploaded by Robin Gwen Agarwal",
+   "sightings": 633,
+   "wikidata": "Q123857295",
+   "date": "2023-11-06",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5366.1.1"
+  },
+  {
+   "id": 1506773,
+   "name": "Myoxanthus anancusiensis",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/469219280/medium.jpg",
+   "credit": "(c) robinsondaniel_cuadrosrojas, some rights reserved (CC BY-NC)",
+   "sightings": 1,
+   "wikidata": "Q141439962",
+   "date": "2023-10-25",
+   "journal": "Phytotaxa"
+  },
+  {
+   "id": 1506029,
+   "name": "Melanocanthon vulturnus",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/353851276/medium.jpg",
+   "credit": "(c) Alexander Harman, Ph. D., some rights reserved (CC BY-NC), uploaded by Alexander Harman, Ph. D.",
+   "sightings": 15,
+   "wikidata": "Q123270023"
   },
   {
    "id": 1528955,
@@ -1081,131 +1254,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/279957685/medium.jpeg",
    "credit": "(c) Marley Ford, some rights reserved (CC BY-NC-SA), uploaded by Marley Ford",
    "sightings": 23,
-   "wikidata": "Q135264577"
-  },
-  {
-   "id": 1519695,
-   "name": "Echinocereus rebmanii",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/206262032/medium.jpg",
-   "credit": "(c) Pedro Alonso, some rights reserved (CC BY), uploaded by Pedro Alonso",
-   "sightings": 84,
-   "wikidata": "Q136659006"
-  },
-  {
-   "id": 1519689,
-   "name": "Echinocereus perplexus",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/341880821/medium.jpg",
-   "credit": "(c) Aidan Campos, some rights reserved (CC BY-NC), uploaded by Aidan Campos",
-   "sightings": 89,
-   "wikidata": "Q136657937"
-  },
-  {
-   "id": 1513244,
-   "name": "Sungaya ibaloi",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/548332417/medium.jpg",
-   "credit": "(c) Albert Kang, some rights reserved (CC BY-NC), uploaded by Albert Kang",
-   "sightings": 1,
-   "wikidata": "Q124656015"
-  },
-  {
-   "id": 1506773,
-   "name": "Myoxanthus anancusiensis",
-   "year": 2023,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/469219280/medium.jpg",
-   "credit": "(c) robinsondaniel_cuadrosrojas, some rights reserved (CC BY-NC)",
-   "sightings": 1,
-   "wikidata": "Q141439962"
-  },
-  {
-   "id": 1506029,
-   "name": "Melanocanthon vulturnus",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/353851276/medium.jpg",
-   "credit": "(c) Alexander Harman, Ph. D., some rights reserved (CC BY-NC), uploaded by Alexander Harman, Ph. D.",
-   "sightings": 15,
-   "wikidata": "Q123270023"
-  },
-  {
-   "id": 1503511,
-   "name": "Feron tetyanae",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/316946207/medium.jpeg",
-   "credit": "(c) joshcde, some rights reserved (CC BY-NC), uploaded by joshcde",
-   "sightings": 369,
-   "wikidata": "Q123906621"
-  },
-  {
-   "id": 1503508,
-   "name": "Feron rucklei",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/228559722/medium.jpeg",
-   "credit": "(c) Cricket Raspet, some rights reserved (CC BY), uploaded by Cricket Raspet",
-   "sightings": 93,
-   "wikidata": "Q123861442"
-  },
-  {
-   "id": 1503507,
-   "name": "Feron roberti",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/50649842/medium.jpeg",
-   "credit": "(c) Ethan, some rights reserved (CC BY-NC), uploaded by Ethan",
-   "sightings": 8,
-   "wikidata": "Q123861427"
-  },
-  {
-   "id": 1503506,
-   "name": "Feron izabellae",
-   "common": "Pink Bow-Tie Gall Wasp",
-   "year": 2023,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/156593871/medium.jpg",
-   "credit": "(c) Robin Gwen Agarwal, some rights reserved (CC BY-NC), uploaded by Robin Gwen Agarwal",
-   "sightings": 633,
-   "wikidata": "Q123857295"
-  },
-  {
-   "id": 1499829,
-   "name": "Oligosoma aureocola",
-   "common": "Mataura Skink",
-   "year": 2023,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/339318861/medium.jpg",
-   "credit": "no rights reserved, uploaded by Carey_Knox_Southern_Scales",
-   "sightings": 2,
-   "wikidata": "Q123474159"
-  },
-  {
-   "id": 1499806,
-   "name": "Sahyadriophis uttaraghati",
-   "common": "Northern sahyadri keelback",
-   "year": 2023,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/315003412/medium.jpg",
-   "credit": "(c) PARAG KOKANE, some rights reserved (CC BY-NC), uploaded by PARAG KOKANE",
-   "sightings": 57,
-   "wikidata": "Q122585517"
+   "wikidata": "Q135264577",
+   "date": "2023-10-02",
+   "journal": "Perspectives in Biodiversity",
+   "doi": "10.34074/pibdiv.001103"
   },
   {
    "id": 1499741,
@@ -1217,7 +1269,25 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/574854507/medium.jpg",
    "credit": "(c) ryota101064, some rights reserved (CC BY-NC)",
    "sightings": 1,
-   "wikidata": "Q122927235"
+   "wikidata": "Q122927235",
+   "date": "2023-08-25",
+   "journal": "Current Herpetology",
+   "doi": "10.5358/hsj.42.191"
+  },
+  {
+   "id": 1499806,
+   "name": "Sahyadriophis uttaraghati",
+   "common": "Northern sahyadri keelback",
+   "year": 2023,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/315003412/medium.jpg",
+   "credit": "(c) PARAG KOKANE, some rights reserved (CC BY-NC), uploaded by PARAG KOKANE",
+   "sightings": 57,
+   "wikidata": "Q122585517",
+   "date": "2023-08-21",
+   "journal": "Taxonomy",
+   "doi": "10.3390/taxonomy3030024"
   },
   {
    "id": 1494210,
@@ -1240,7 +1310,9 @@
    "photo": "https://static.inaturalist.org/photos/157226794/medium.jpg",
    "credit": "(c) Terry Gosliner, all rights reserved, uploaded by Terry Gosliner",
    "sightings": 34,
-   "wikidata": "Q121761397"
+   "wikidata": "Q121761397",
+   "date": "2023-08-18",
+   "journal": "Malacothamnus"
   },
   {
    "id": 1491482,
@@ -1252,7 +1324,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/78359497/medium.jpg",
    "credit": "(c) Keir Morse, some rights reserved (CC BY-NC-ND), uploaded by Keir Morse",
    "sightings": 41,
-   "wikidata": "Q121761234"
+   "wikidata": "Q121761234",
+   "date": "2023-08-18",
+   "journal": "Malacothamnus"
   },
   {
    "id": 1491480,
@@ -1264,7 +1338,35 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/128330139/medium.jpg",
    "credit": "(c) Keir Morse, some rights reserved (CC BY-NC-ND), uploaded by Keir Morse",
    "sightings": 24,
-   "wikidata": "Q121761339"
+   "wikidata": "Q121761339",
+   "date": "2023-08-18",
+   "journal": "Malacothamnus"
+  },
+  {
+   "id": 1576093,
+   "name": "Lomandra briggsiana",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/428953159/medium.jpg",
+   "credit": "(c) Ruth Palsson, some rights reserved (CC BY-SA), uploaded by Ruth Palsson",
+   "sightings": 16,
+   "wikidata": "Q131826188",
+   "date": "2023-08-09",
+   "journal": "Telopea"
+  },
+  {
+   "id": 1591457,
+   "name": "Weizhia pentaphylla",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/710652404/medium.jpg",
+   "credit": "(c) 王天明，保留部分权利（CC BY）, 由 王天明 上传",
+   "sightings": 13,
+   "wikidata": "Q135995538",
+   "date": "2023-07-20",
+   "journal": "Phytotaxa"
   },
   {
    "id": 1483707,
@@ -1286,7 +1388,48 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/200944561/medium.jpeg",
    "credit": "(c) Luis Silva, some rights reserved (CC BY-NC-ND), uploaded by Luis Silva",
    "sightings": 12,
-   "wikidata": "Q130456180"
+   "wikidata": "Q130456180",
+   "date": "2023-07-17",
+   "journal": "Nauplius",
+   "doi": "10.1590/2358-2936e2023016"
+  },
+  {
+   "id": 1605175,
+   "name": "Calchaenesthes ambrusi",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467737087/medium.jpeg",
+   "credit": "(c) Claudio Deiaco, some rights reserved (CC BY-NC), uploaded by Claudio Deiaco",
+   "sightings": 1,
+   "wikidata": "Q123509127"
+  },
+  {
+   "id": 1595249,
+   "name": "Hibbertia hapalophylla",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/497969143/medium.jpg",
+   "credit": "(c) Geoff Cockerton, some rights reserved (CC BY-NC), uploaded by Geoff Cockerton",
+   "sightings": 2,
+   "wikidata": "Q136824058",
+   "date": "2023-07-10",
+   "journal": "Australian Journal of Taxonomy",
+   "doi": "10.54102/ajt.cr6ch"
+  },
+  {
+   "id": 1587496,
+   "name": "Indigofera vanwykii",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/252754047/medium.jpeg",
+   "credit": "(c) Mahomed Desai, some rights reserved (CC BY), uploaded by Mahomed Desai",
+   "sightings": 4,
+   "wikidata": "Q140353573",
+   "date": "2023-07-05",
+   "journal": "S. African J. Bot."
   },
   {
    "id": 1480511,
@@ -1298,7 +1441,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/14749831/medium.jpeg",
    "credit": "(c) James Bailey, some rights reserved (CC BY-NC), uploaded by James Bailey",
    "sightings": 3,
-   "wikidata": "Q120692847"
+   "wikidata": "Q120692847",
+   "date": "2023-06-21",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1167.102537"
   },
   {
    "id": 1474148,
@@ -1311,6 +1457,88 @@
    "credit": "(c) Rami Khashab, all rights reserved, uploaded by Rami Khashab",
    "sightings": 14,
    "wikidata": "Q117309349"
+  },
+  {
+   "id": 1657232,
+   "name": "Pilemia arida",
+   "year": 2023,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/640668172/medium.jpg",
+   "credit": "(c) Humam Ghanim, some rights reserved (CC BY-NC), uploaded by Humam Ghanim",
+   "sightings": 1,
+   "wikidata": "Q118719734"
+  },
+  {
+   "id": 1641756,
+   "name": "Pseudolitochira taiwang",
+   "year": 2023,
+   "tab": "other",
+   "iconic": "Animalia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/557915749/medium.jpg",
+   "credit": "(c) ayegege, some rights reserved (CC BY-NC), uploaded by ayegege",
+   "sightings": 1,
+   "wikidata": "Q119959275",
+   "date": "2023-05-31",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5297.1.5"
+  },
+  {
+   "id": 1499829,
+   "name": "Oligosoma aureocola",
+   "common": "Mataura Skink",
+   "year": 2023,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/339318861/medium.jpg",
+   "credit": "no rights reserved, uploaded by Carey_Knox_Southern_Scales",
+   "sightings": 2,
+   "wikidata": "Q123474159",
+   "date": "2023-05-16",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5285.2.3"
+  },
+  {
+   "id": 1589308,
+   "name": "Leptocereus cremnophilus",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://static.inaturalist.org/photos/447813567/medium.jpeg",
+   "credit": "(c) Daniel Aurelio Reyes, all rights reserved, uploaded by Daniel Aurelio Reyes",
+   "sightings": 19,
+   "wikidata": "Q120482912",
+   "date": "2023-05-10",
+   "journal": "Bradleya",
+   "doi": "10.25223/brad.n41.2023.a3"
+  },
+  {
+   "id": 1589291,
+   "name": "Leptocereus septentrionalis",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/403416067/medium.jpeg",
+   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC), uploaded by Martin Reith",
+   "sightings": 2,
+   "wikidata": "Q120482933",
+   "date": "2023-05-10",
+   "journal": "Bradleya",
+   "doi": "10.25223/brad.n41.2023.a3"
+  },
+  {
+   "id": 1591715,
+   "name": "Zamia magnifica",
+   "year": 2023,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://static.inaturalist.org/photos/599269816/medium.jpg",
+   "credit": "(c) Miguel Castro Cuevas, all rights reserved, uploaded by Miguel Castro Cuevas",
+   "sightings": 2,
+   "wikidata": "Q133459295",
+   "date": "2023-05-08",
+   "journal": "Taxonomy",
+   "doi": "10.3390/taxonomy3020017"
   },
   {
    "id": 1470249,
@@ -1365,7 +1593,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/51003410/medium.jpg",
    "credit": "(c) Steve Kerr, some rights reserved (CC BY), uploaded by Steve Kerr",
    "sightings": 74,
-   "wikidata": "Q136347958"
+   "wikidata": "Q136347958",
+   "date": "2023-04-14",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5264.3.9"
   },
   {
    "id": 1462305,
@@ -1376,7 +1607,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/481799915/medium.jpg",
    "credit": "(c) Nathan Jackson, some rights reserved (CC BY-NC), uploaded by Nathan Jackson",
    "sightings": 95,
-   "wikidata": "Q134434681"
+   "wikidata": "Q134434681",
+   "date": "2023-04-01",
+   "journal": "Diversity",
+   "doi": "10.3390/d15040504"
   },
   {
    "id": 1460994,
@@ -1410,7 +1644,8 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/7781674/medium.jpg",
    "credit": "(c) jrebman, some rights reserved (CC BY-NC), uploaded by jrebman",
    "sightings": 10,
-   "wikidata": "Q123583351"
+   "wikidata": "Q123583351",
+   "journal": "Madroño"
   },
   {
    "id": 1416250,
@@ -1437,171 +1672,42 @@
    "wikidata": "Q123420481"
   },
   {
-   "id": 1642085,
-   "name": "Quercus sontraensis",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/308321714/medium.jpg",
-   "credit": "(c) Son, some rights reserved (CC BY-NC), uploaded by Son",
-   "sightings": 2,
-   "wikidata": "Q139902471"
-  },
-  {
-   "id": 1612224,
-   "name": "Nepenthes misoolensis",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/466091024/medium.jpg",
-   "credit": "(c) Christine McCormack, some rights reserved (CC BY-NC), uploaded by Christine McCormack",
-   "sightings": 39,
-   "wikidata": "Q124421714"
-  },
-  {
-   "id": 1605141,
-   "name": "Matucana charlesiorum",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467467812/medium.jpeg",
-   "credit": "(c) Wilson Alexander Arteaga Mejía, some rights reserved (CC BY), uploaded by Wilson Alexander Arteaga Mejía",
-   "sightings": 1,
-   "wikidata": "Q124250733"
-  },
-  {
-   "id": 1602277,
-   "name": "Zzyzzarro hortorum",
-   "year": 2022,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/637033565/medium.jpg",
-   "credit": "(c) Jean and Fred Hort, some rights reserved (CC BY-NC), uploaded by Jean and Fred Hort",
-   "sightings": 3,
-   "wikidata": "Q135289462"
-  },
-  {
-   "id": 1586423,
-   "name": "Melocactus santiagoensis",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/341050568/medium.jpeg",
-   "credit": "(c) Kristin A. Bakkegard, some rights reserved (CC BY-NC), uploaded by Kristin A. Bakkegard",
-   "sightings": 7,
-   "wikidata": "Q141341099"
-  },
-  {
-   "id": 1557902,
-   "name": "Dendrobium fuscifaucium",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/763141731/medium.jpg",
-   "credit": "不保留任何权利, 由 tuirnee 上传",
-   "sightings": 2,
-   "wikidata": "Q130237825"
-  },
-  {
-   "id": 1542376,
-   "name": "Filistata betarif",
-   "year": 2022,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/360668905/medium.jpg",
-   "credit": "(c) Ivan L. F. Magalhaes, some rights reserved (CC BY-NC), uploaded by Ivan L. F. Magalhaes",
-   "sightings": 1,
-   "wikidata": "Q113687623"
-  },
-  {
-   "id": 1477758,
-   "name": "Barytelphusa inflata",
+   "id": 1437023,
+   "name": "Barusa gracillima",
    "year": 2022,
    "tab": "other",
    "iconic": "Animalia",
-   "photo": "https://static.inaturalist.org/photos/212437101/medium.jpg",
-   "credit": "(c) Manali Rane, all rights reserved, uploaded by Manali Rane",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/749287850/medium.jpg",
+   "credit": "(c) Narendra Phadke, some rights reserved (CC BY-NC), uploaded by Narendra Phadke",
    "sightings": 5,
-   "wikidata": "Q134539339"
+   "wikidata": "Q134539352"
   },
   {
-   "id": 1467819,
-   "name": "Lysimachia loeflingii",
-   "common": "Blue Scarlet Pimpernel",
+   "id": 1435132,
+   "name": "Deamia funis",
    "year": 2022,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/281291207/medium.jpeg",
-   "credit": "(c) Joao Tiago Tavares, all rights reserved, uploaded by Joao Tiago Tavares",
-   "sightings": 14029,
-   "wikidata": "Q124719047"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/256973679/medium.jpeg",
+   "credit": "(c) Leland Smith, some rights reserved (CC BY-NC), uploaded by Leland Smith",
+   "sightings": 1,
+   "wikidata": "Q134531166",
+   "date": "2022-12-20",
+   "journal": "Phytotaxa"
   },
   {
-   "id": 1462629,
-   "name": "Tylototriton houi",
-   "common": "Hou's Crocodile Newt",
+   "id": 1439431,
+   "name": "Guarocuyus jaraguanus",
    "year": 2022,
    "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/498503698/medium.jpeg",
-   "credit": "(c) observer1891, some rights reserved (CC BY-NC), uploaded by observer1891",
-   "sightings": 3,
-   "wikidata": "Q117826185"
-  },
-  {
-   "id": 1461061,
-   "name": "Leucoagaricus croceus",
-   "year": 2022,
-   "tab": "fungi",
-   "iconic": "Fungi",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/43486679/medium.jpeg",
-   "credit": "(c) Kritsada Moomuang, some rights reserved (CC BY-NC), uploaded by Kritsada Moomuang",
-   "sightings": 7,
-   "wikidata": "Q117323917"
-  },
-  {
-   "id": 1452136,
-   "name": "Coryphellina pannae",
-   "year": 2022,
-   "tab": "molluscs",
-   "iconic": "Mollusca",
-   "photo": "https://static.inaturalist.org/photos/397622833/medium.jpeg",
-   "credit": "(c) Kati Eschweiler, all rights reserved, uploaded by Kati Eschweiler",
-   "sightings": 35,
-   "wikidata": "Q115182041"
-  },
-  {
-   "id": 1449356,
-   "name": "Apophlaea darchinoae",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/188630736/medium.jpeg",
-   "credit": "(c) naturewatchwidow, some rights reserved (CC BY), uploaded by naturewatchwidow",
-   "sightings": 45,
-   "wikidata": "Q124568835"
-  },
-  {
-   "id": 1445805,
-   "name": "Melouia krooni",
-   "year": 2022,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/330234022/medium.jpg",
-   "credit": "(c) Johan Heyns, some rights reserved (CC BY-NC), uploaded by Johan Heyns",
-   "sightings": 7,
-   "wikidata": "Q127377839"
-  },
-  {
-   "id": 1441906,
-   "name": "Uvariopsis dicaprio",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/289483401/medium.png",
-   "credit": "(c) \nLorna MacKinnon, some rights reserved (CC BY-SA)",
-   "sightings": 0,
-   "wikidata": "Q110442989"
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/601763912/medium.jpg",
+   "credit": "(c) arielcontreras, some rights reserved (CC BY-NC)",
+   "sightings": 1,
+   "wikidata": "Q131523602",
+   "date": "2022-12-08",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5219.3.1"
   },
   {
    "id": 1439601,
@@ -1625,51 +1731,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/398977405/medium.jpg",
    "credit": "(c) Mick Drews, some rights reserved (CC BY-NC), uploaded by Mick Drews",
    "sightings": 0,
-   "wikidata": "Q115300906"
-  },
-  {
-   "id": 1439431,
-   "name": "Guarocuyus jaraguanus",
-   "year": 2022,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/601763912/medium.jpg",
-   "credit": "(c) arielcontreras, some rights reserved (CC BY-NC)",
-   "sightings": 1,
-   "wikidata": "Q131523602"
-  },
-  {
-   "id": 1437023,
-   "name": "Barusa gracillima",
-   "year": 2022,
-   "tab": "other",
-   "iconic": "Animalia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/749287850/medium.jpg",
-   "credit": "(c) Narendra Phadke, some rights reserved (CC BY-NC), uploaded by Narendra Phadke",
-   "sightings": 5,
-   "wikidata": "Q134539352"
-  },
-  {
-   "id": 1435132,
-   "name": "Deamia funis",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/256973679/medium.jpeg",
-   "credit": "(c) Leland Smith, some rights reserved (CC BY-NC), uploaded by Leland Smith",
-   "sightings": 1,
-   "wikidata": "Q134531166"
-  },
-  {
-   "id": 1429570,
-   "name": "Leioproctus zephyr",
-   "year": 2022,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://static.inaturalist.org/photos/345640218/medium.jpg",
-   "credit": "(c) Krystle Hickman, all rights reserved, uploaded by Krystle Hickman",
-   "sightings": 3,
-   "wikidata": "Q116459777"
+   "wikidata": "Q115300906",
+   "date": "2022-11-17",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5209.4.1"
   },
   {
    "id": 1429046,
@@ -1680,7 +1745,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/206437773/medium.jpeg",
    "credit": "(c) Ashwin Viswanathan, some rights reserved (CC BY), uploaded by Ashwin Viswanathan",
    "sightings": 1,
-   "wikidata": "Q124282759"
+   "wikidata": "Q124282759",
+   "date": "2022-11-17",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2022.847.1979"
   },
   {
    "id": 1428402,
@@ -1692,30 +1760,24 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/246587609/medium.jpeg",
    "credit": "(c) Sylvain Le Bris, some rights reserved (CC BY-NC), uploaded by Sylvain Le Bris",
    "sightings": 155,
-   "wikidata": "Q124258676"
+   "wikidata": "Q124258676",
+   "date": "2022-11-17",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5209.3.7"
   },
   {
-   "id": 1426390,
-   "name": "Viola yrameae",
+   "id": 1429570,
+   "name": "Leioproctus zephyr",
    "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/248799579/medium.jpeg",
-   "credit": "(c) Jeff Bisbee, some rights reserved (CC BY-NC), uploaded by Jeff Bisbee",
-   "sightings": 2,
-   "wikidata": "Q132731360"
-  },
-  {
-   "id": 1423572,
-   "name": "Leptobrachella verrucosa",
-   "common": "Verrucous Leaf Litter Toad",
-   "year": 2022,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/658897372/medium.jpg",
-   "credit": "(c) Vincent Zhu, some rights reserved (CC BY-NC-ND), uploaded by Vincent Zhu",
-   "sightings": 1,
-   "wikidata": "Q117270369"
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://static.inaturalist.org/photos/345640218/medium.jpg",
+   "credit": "(c) Krystle Hickman, all rights reserved, uploaded by Krystle Hickman",
+   "sightings": 3,
+   "wikidata": "Q116459777",
+   "date": "2022-10-31",
+   "journal": "Journal of Hymenoptera Research",
+   "doi": "10.3897/jhr.93.85685"
   },
   {
    "id": 1421635,
@@ -1726,7 +1788,9 @@
    "photo": "https://static.inaturalist.org/photos/146919846/medium.jpeg",
    "credit": "(c) Ernesto P. Montes, all rights reserved, uploaded by Ernesto P. Montes",
    "sightings": 64,
-   "wikidata": "Q134885406"
+   "wikidata": "Q134885406",
+   "date": "2022-10-15",
+   "journal": "Echinocereenfreund"
   },
   {
    "id": 1421113,
@@ -1748,7 +1812,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/8514403/medium.jpeg",
    "credit": "(c) John Barkla, some rights reserved (CC BY), uploaded by John Barkla",
    "sightings": 3,
-   "wikidata": "Q114427350"
+   "wikidata": "Q114427350",
+   "date": "2022-10-05",
+   "journal": "Austral. Syst. Bot."
   },
   {
    "id": 1420292,
@@ -1759,7 +1825,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/259246798/medium.jpeg",
    "credit": "(c) Jane Gosden, some rights reserved (CC BY-NC), uploaded by Jane Gosden",
    "sightings": 12,
-   "wikidata": "Q114427377"
+   "wikidata": "Q114427377",
+   "date": "2022-10-05",
+   "journal": "Austral. Syst. Bot."
   },
   {
    "id": 1420291,
@@ -1770,7 +1838,214 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/237307501/medium.jpg",
    "credit": "(c) John Barkla, some rights reserved (CC BY), uploaded by John Barkla",
    "sightings": 5,
-   "wikidata": "Q114427297"
+   "wikidata": "Q114427297",
+   "date": "2022-10-05",
+   "journal": "Austral. Syst. Bot."
+  },
+  {
+   "id": 1423572,
+   "name": "Leptobrachella verrucosa",
+   "common": "Verrucous Leaf Litter Toad",
+   "year": 2022,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/658897372/medium.jpg",
+   "credit": "(c) Vincent Zhu, some rights reserved (CC BY-NC-ND), uploaded by Vincent Zhu",
+   "sightings": 1,
+   "wikidata": "Q117270369",
+   "date": "2022-09-28",
+   "journal": "Herpetozoa",
+   "doi": "10.3897/herpetozoa.35.e89981"
+  },
+  {
+   "id": 1426390,
+   "name": "Viola yrameae",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/248799579/medium.jpeg",
+   "credit": "(c) Jeff Bisbee, some rights reserved (CC BY-NC), uploaded by Jeff Bisbee",
+   "sightings": 2,
+   "wikidata": "Q132731360",
+   "date": "2022-09",
+   "journal": "Int. Rock Gard."
+  },
+  {
+   "id": 1418480,
+   "name": "Odorrana concelata",
+   "year": 2022,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://static.inaturalist.org/photos/325645236/medium.jpg",
+   "credit": "(c) Pasteur Ng, all rights reserved, uploaded by Pasteur Ng",
+   "sightings": 1,
+   "wikidata": "Q116944123",
+   "date": "2022-09-05",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1120.87067"
+  },
+  {
+   "id": 1642085,
+   "name": "Quercus sontraensis",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/308321714/medium.jpg",
+   "credit": "(c) Son, some rights reserved (CC BY-NC), uploaded by Son",
+   "sightings": 2,
+   "wikidata": "Q139902471",
+   "date": "2022-08-26",
+   "journal": "PhytoKeys"
+  },
+  {
+   "id": 1411358,
+   "name": "Craspedia huriawa",
+   "common": "Riuwaka woollyhead",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/101690556/medium.jpeg",
+   "credit": "(c) harrylurling, some rights reserved (CC BY-ND), uploaded by harrylurling",
+   "sightings": 12,
+   "wikidata": "Q142170723",
+   "date": "2022-08-17",
+   "journal": "New Zealand Journal of Botany",
+   "doi": "10.1080/0028825x.2022.2109975"
+  },
+  {
+   "id": 1409152,
+   "name": "Rhaucoides nasa",
+   "year": 2022,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/164563469/medium.jpeg",
+   "credit": "(c) Julio César, some rights reserved (CC BY-NC), uploaded by Julio César",
+   "sightings": 2,
+   "wikidata": "Q133784997"
+  },
+  {
+   "id": 1612224,
+   "name": "Nepenthes misoolensis",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/466091024/medium.jpg",
+   "credit": "(c) Christine McCormack, some rights reserved (CC BY-NC), uploaded by Christine McCormack",
+   "sightings": 39,
+   "wikidata": "Q124421714",
+   "date": "2022-08",
+   "journal": "New Nepenthes"
+  },
+  {
+   "id": 1586423,
+   "name": "Melocactus santiagoensis",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/341050568/medium.jpeg",
+   "credit": "(c) Kristin A. Bakkegard, some rights reserved (CC BY-NC), uploaded by Kristin A. Bakkegard",
+   "sightings": 7,
+   "wikidata": "Q141341099",
+   "date": "2022-07-27",
+   "journal": "Taxon"
+  },
+  {
+   "id": 1542376,
+   "name": "Filistata betarif",
+   "year": 2022,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/360668905/medium.jpg",
+   "credit": "(c) Ivan L. F. Magalhaes, some rights reserved (CC BY-NC), uploaded by Ivan L. F. Magalhaes",
+   "sightings": 1,
+   "wikidata": "Q113687623",
+   "date": "2022-07-25",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2022.831.1875"
+  },
+  {
+   "id": 1402620,
+   "name": "Amolops shihaitaoi",
+   "year": 2022,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/48354496/medium.jpg",
+   "credit": "(c) Leonid A. Neymark, some rights reserved (CC BY-NC), uploaded by Leonid A. Neymark",
+   "sightings": 16,
+   "wikidata": "Q116944117",
+   "date": "2022-07-14",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1112.82551"
+  },
+  {
+   "id": 1402619,
+   "name": "Nidirana shiwandashanensis",
+   "common": "Shiwandashan Music Frog",
+   "year": 2022,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://static.inaturalist.org/photos/642938609/medium.jpg",
+   "credit": "(c) Spark, all rights reserved, uploaded by Spark",
+   "sightings": 2,
+   "wikidata": "Q117360773"
+  },
+  {
+   "id": 1402099,
+   "name": "Craspedia argentea",
+   "common": "Pisa Flats woollyhead",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/215349619/medium.jpg",
+   "credit": "(c) John Barkla, some rights reserved (CC BY), uploaded by John Barkla",
+   "sightings": 38,
+   "wikidata": "Q139784286",
+   "date": "2022-07-14",
+   "journal": "New Zealand J. Bot."
+  },
+  {
+   "id": 1402098,
+   "name": "Craspedia diversicolor",
+   "common": "Wakanui woollyhead",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/215350775/medium.jpg",
+   "credit": "(c) Kerry Ford, some rights reserved (CC BY), uploaded by Kerry Ford",
+   "sightings": 7,
+   "wikidata": "Q134691760",
+   "date": "2022-07-14",
+   "journal": "New Zealand J. Bot."
+  },
+  {
+   "id": 1402097,
+   "name": "Craspedia thinicola",
+   "common": "Kaitorete Spit woollyhead",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/449611868/medium.jpeg",
+   "credit": "(c) corybas1, some rights reserved (CC BY-NC)",
+   "sightings": 94,
+   "wikidata": "Q142138911",
+   "date": "2022-07-14",
+   "journal": "New Zealand Journal of Botany",
+   "doi": "10.1080/0028825x.2022.2095919"
+  },
+  {
+   "id": 1402096,
+   "name": "Craspedia rugosa",
+   "common": "Lake Heron woollyhead",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://static.inaturalist.org/photos/4331316/medium.jpeg",
+   "credit": "(c) Melissa Hutchison, all rights reserved, uploaded by Melissa Hutchison",
+   "sightings": 13,
+   "wikidata": "Q142120275",
+   "date": "2022-07-14",
+   "journal": "New Zealand Journal of Botany",
+   "doi": "10.1080/0028825x.2022.2095919"
   },
   {
    "id": 1419778,
@@ -1793,53 +2068,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/224547948/medium.jpeg",
    "credit": "(c) Petzenbär, some rights reserved (CC BY-NC), uploaded by Petzenbär",
    "sightings": 41,
-   "wikidata": "Q116211547"
-  },
-  {
-   "id": 1418480,
-   "name": "Odorrana concelata",
-   "year": 2022,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://static.inaturalist.org/photos/325645236/medium.jpg",
-   "credit": "(c) Pasteur Ng, all rights reserved, uploaded by Pasteur Ng",
-   "sightings": 1,
-   "wikidata": "Q116944123"
-  },
-  {
-   "id": 1411358,
-   "name": "Craspedia huriawa",
-   "common": "Riuwaka woollyhead",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/101690556/medium.jpeg",
-   "credit": "(c) harrylurling, some rights reserved (CC BY-ND), uploaded by harrylurling",
-   "sightings": 12,
-   "wikidata": "Q142170723"
-  },
-  {
-   "id": 1409152,
-   "name": "Rhaucoides nasa",
-   "year": 2022,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/164563469/medium.jpeg",
-   "credit": "(c) Julio César, some rights reserved (CC BY-NC), uploaded by Julio César",
-   "sightings": 2,
-   "wikidata": "Q133784997"
-  },
-  {
-   "id": 1403127,
-   "name": "Eublepharis pictus",
-   "common": "Painted Leopard Gecko",
-   "year": 2022,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/271318123/medium.jpeg",
-   "credit": "(c) Vivek.N.Rathod, some rights reserved (CC BY-NC-SA), uploaded by Vivek.N.Rathod",
-   "sightings": 81,
-   "wikidata": "Q112875106"
+   "wikidata": "Q116211547",
+   "date": "2022-07-05",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2022.828.1847"
   },
   {
    "id": 1402624,
@@ -1851,30 +2083,49 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/316357889/medium.jpg",
    "credit": "(c) 渔喵, some rights reserved (CC BY-NC-SA), uploaded by 渔喵",
    "sightings": 86,
-   "wikidata": "Q117460580"
+   "wikidata": "Q117460580",
+   "date": "2022-07-01",
+   "journal": "Vertebrate Zoology",
+   "doi": "10.3897/vz.72.e80019"
   },
   {
-   "id": 1402620,
-   "name": "Amolops shihaitaoi",
+   "id": 1605141,
+   "name": "Matucana charlesiorum",
    "year": 2022,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/48354496/medium.jpg",
-   "credit": "(c) Leonid A. Neymark, some rights reserved (CC BY-NC), uploaded by Leonid A. Neymark",
-   "sightings": 16,
-   "wikidata": "Q116944117"
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467467812/medium.jpeg",
+   "credit": "(c) Wilson Alexander Arteaga Mejía, some rights reserved (CC BY), uploaded by Wilson Alexander Arteaga Mejía",
+   "sightings": 1,
+   "wikidata": "Q124250733",
+   "date": "2022-06",
+   "journal": "CactusWorld"
   },
   {
-   "id": 1402619,
-   "name": "Nidirana shiwandashanensis",
-   "common": "Shiwandashan Music Frog",
+   "id": 1602277,
+   "name": "Zzyzzarro hortorum",
+   "year": 2022,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/637033565/medium.jpg",
+   "credit": "(c) Jean and Fred Hort, some rights reserved (CC BY-NC), uploaded by Jean and Fred Hort",
+   "sightings": 3,
+   "wikidata": "Q135289462"
+  },
+  {
+   "id": 1403127,
+   "name": "Eublepharis pictus",
+   "common": "Painted Leopard Gecko",
    "year": 2022,
    "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://static.inaturalist.org/photos/642938609/medium.jpg",
-   "credit": "(c) Spark, all rights reserved, uploaded by Spark",
-   "sightings": 2,
-   "wikidata": "Q117360773"
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/271318123/medium.jpeg",
+   "credit": "(c) Vivek.N.Rathod, some rights reserved (CC BY-NC-SA), uploaded by Vivek.N.Rathod",
+   "sightings": 81,
+   "wikidata": "Q112875106",
+   "date": "2022-05-26",
+   "journal": "Evolutionary Systematics",
+   "doi": "10.3897/evolsyst.6.83290"
   },
   {
    "id": 1402616,
@@ -1885,7 +2136,10 @@
    "photo": "https://static.inaturalist.org/photos/309945658/medium.jpeg",
    "credit": "(c) Spark, all rights reserved, uploaded by Spark",
    "sightings": 12,
-   "wikidata": "Q116944066"
+   "wikidata": "Q116944066",
+   "date": "2022-05-03",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1099.80390"
   },
   {
    "id": 1402605,
@@ -1934,54 +2188,6 @@
    "wikidata": "Q113102419"
   },
   {
-   "id": 1402099,
-   "name": "Craspedia argentea",
-   "common": "Pisa Flats woollyhead",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/215349619/medium.jpg",
-   "credit": "(c) John Barkla, some rights reserved (CC BY), uploaded by John Barkla",
-   "sightings": 38,
-   "wikidata": "Q139784286"
-  },
-  {
-   "id": 1402098,
-   "name": "Craspedia diversicolor",
-   "common": "Wakanui woollyhead",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/215350775/medium.jpg",
-   "credit": "(c) Kerry Ford, some rights reserved (CC BY), uploaded by Kerry Ford",
-   "sightings": 7,
-   "wikidata": "Q134691760"
-  },
-  {
-   "id": 1402097,
-   "name": "Craspedia thinicola",
-   "common": "Kaitorete Spit woollyhead",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/449611868/medium.jpeg",
-   "credit": "(c) corybas1, some rights reserved (CC BY-NC)",
-   "sightings": 94,
-   "wikidata": "Q142138911"
-  },
-  {
-   "id": 1402096,
-   "name": "Craspedia rugosa",
-   "common": "Lake Heron woollyhead",
-   "year": 2022,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/4331316/medium.jpeg",
-   "credit": "(c) Melissa Hutchison, all rights reserved, uploaded by Melissa Hutchison",
-   "sightings": 13,
-   "wikidata": "Q142120275"
-  },
-  {
    "id": 1390841,
    "name": "Druon alexandri",
    "year": 2022,
@@ -1990,7 +2196,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/248315700/medium.jpeg",
    "credit": "(c) Joshua C'deBaca, some rights reserved (CC BY-NC), uploaded by Joshua C'deBaca",
    "sightings": 39,
-   "wikidata": "Q113065300"
+   "wikidata": "Q113065300",
+   "date": "2022-05-01",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5132.1.1"
   },
   {
    "id": 1389511,
@@ -2001,7 +2210,63 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/173119876/medium.jpeg",
    "credit": "(c) Kimberlie Sasan, some rights reserved (CC BY-ND), uploaded by Kimberlie Sasan",
    "sightings": 21,
-   "wikidata": "Q113081431"
+   "wikidata": "Q113081431",
+   "date": "2022-05-01",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5132.1.1"
+  },
+  {
+   "id": 1449356,
+   "name": "Apophlaea darchinoae",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/188630736/medium.jpeg",
+   "credit": "(c) naturewatchwidow, some rights reserved (CC BY), uploaded by naturewatchwidow",
+   "sightings": 45,
+   "wikidata": "Q124568835",
+   "date": "2022-04-28",
+   "journal": "New Zealand Journal of Botany",
+   "doi": "10.1080/0028825x.2022.2064758"
+  },
+  {
+   "id": 1445805,
+   "name": "Melouia krooni",
+   "year": 2022,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/330234022/medium.jpg",
+   "credit": "(c) Johan Heyns, some rights reserved (CC BY-NC), uploaded by Johan Heyns",
+   "sightings": 7,
+   "wikidata": "Q127377839"
+  },
+  {
+   "id": 1452136,
+   "name": "Coryphellina pannae",
+   "year": 2022,
+   "tab": "molluscs",
+   "iconic": "Mollusca",
+   "photo": "https://static.inaturalist.org/photos/397622833/medium.jpeg",
+   "credit": "(c) Kati Eschweiler, all rights reserved, uploaded by Kati Eschweiler",
+   "sightings": 35,
+   "wikidata": "Q115182041",
+   "date": "2022-04-13",
+   "journal": "Diversity",
+   "doi": "10.3390/d14040294"
+  },
+  {
+   "id": 1557902,
+   "name": "Dendrobium fuscifaucium",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/763141731/medium.jpg",
+   "credit": "不保留任何权利, 由 tuirnee 上传",
+   "sightings": 2,
+   "wikidata": "Q130237825",
+   "date": "2022-03-29",
+   "journal": "Phytotaxa",
+   "doi": "10.11646/phytotaxa.541.3.8"
   },
   {
    "id": 1377800,
@@ -2036,7 +2301,9 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/90146161/medium.jpeg",
    "credit": "(c) prestothebest0, some rights reserved (CC BY-NC)",
    "sightings": 555,
-   "wikidata": "Q111726121"
+   "wikidata": "Q111726121",
+   "date": "2022-01-29",
+   "journal": "Capitulum"
   },
   {
    "id": 1367331,
@@ -2072,37 +2339,165 @@
    "wikidata": "Q115857490"
   },
   {
-   "id": 1677044,
-   "name": "Quercus ngochoaensis",
-   "year": 2021,
+   "id": 1441906,
+   "name": "Uvariopsis dicaprio",
+   "year": 2022,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/568421022/medium.jpg",
-   "credit": "(c) Akmal Idham, some rights reserved (CC BY-NC), uploaded by Akmal Idham",
-   "sightings": 1,
-   "wikidata": "Q130552710"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/289483401/medium.png",
+   "credit": "(c) \nLorna MacKinnon, some rights reserved (CC BY-SA)",
+   "sightings": 0,
+   "wikidata": "Q110442989",
+   "date": "2022-01-06",
+   "journal": "PeerJ",
+   "doi": "10.7717/peerj.12614"
   },
   {
-   "id": 1598039,
-   "name": "Cuscuta mantiqueirana",
-   "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/33954623/medium.jpg",
-   "credit": "(c) Marco Pellegrini, all rights reserved, uploaded by Marco Pellegrini",
-   "sightings": 2,
-   "wikidata": "Q124813085"
-  },
-  {
-   "id": 1589319,
-   "name": "Leptocereus velozianus",
-   "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/369689862/medium.jpeg",
-   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC), uploaded by Martin Reith",
+   "id": 1477758,
+   "name": "Barytelphusa inflata",
+   "year": 2022,
+   "tab": "other",
+   "iconic": "Animalia",
+   "photo": "https://static.inaturalist.org/photos/212437101/medium.jpg",
+   "credit": "(c) Manali Rane, all rights reserved, uploaded by Manali Rane",
    "sightings": 5,
-   "wikidata": "Q109341475"
+   "wikidata": "Q134539339"
+  },
+  {
+   "id": 1467819,
+   "name": "Lysimachia loeflingii",
+   "common": "Blue Scarlet Pimpernel",
+   "year": 2022,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://static.inaturalist.org/photos/281291207/medium.jpeg",
+   "credit": "(c) Joao Tiago Tavares, all rights reserved, uploaded by Joao Tiago Tavares",
+   "sightings": 14029,
+   "wikidata": "Q124719047",
+   "date": "2022-01-03",
+   "journal": "Bot. J. Linn. Soc."
+  },
+  {
+   "id": 1462629,
+   "name": "Tylototriton houi",
+   "common": "Hou's Crocodile Newt",
+   "year": 2022,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/498503698/medium.jpeg",
+   "credit": "(c) observer1891, some rights reserved (CC BY-NC), uploaded by observer1891",
+   "sightings": 3,
+   "wikidata": "Q117826185"
+  },
+  {
+   "id": 1461061,
+   "name": "Leucoagaricus croceus",
+   "year": 2022,
+   "tab": "fungi",
+   "iconic": "Fungi",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/43486679/medium.jpeg",
+   "credit": "(c) Kritsada Moomuang, some rights reserved (CC BY-NC), uploaded by Kritsada Moomuang",
+   "sightings": 7,
+   "wikidata": "Q117323917"
+  },
+  {
+   "id": 1347808,
+   "name": "Metaparia prosopis",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/625733771/medium.jpg",
+   "credit": "(c) Mike Quinn, San Marcos, some rights reserved (CC BY-NC), uploaded by Mike Quinn, San Marcos",
+   "sightings": 1,
+   "wikidata": "Q110469369",
+   "date": "2021-12-29",
+   "journal": "The Coleopterists Bulletin",
+   "doi": "10.1649/0010-065x-75.4.779"
+  },
+  {
+   "id": 1347807,
+   "name": "Metaparia mandibuloflexa",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/740500639/medium.jpg",
+   "credit": "(c) Mike Quinn, San Marcos, some rights reserved (CC BY-NC), uploaded by Mike Quinn, San Marcos",
+   "sightings": 3,
+   "wikidata": "Q110469275",
+   "date": "2021-12-29",
+   "journal": "The Coleopterists Bulletin",
+   "doi": "10.1649/0010-065x-75.4.779"
+  },
+  {
+   "id": 1341691,
+   "name": "Espeletia ocetana",
+   "year": 2021,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://static.inaturalist.org/photos/210633549/medium.jpg",
+   "credit": "(c) Jesús Mavárez, all rights reserved, uploaded by Jesús Mavárez",
+   "sightings": 5,
+   "wikidata": "Q110373408",
+   "date": "2021-12-21",
+   "journal": "Syst. Bot."
+  },
+  {
+   "id": 1341170,
+   "name": "Coryphantha ibarrana",
+   "year": 2021,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/54496003/medium.jpg",
+   "credit": "(c) Heriberto Ávila-González, some rights reserved (CC BY-NC), uploaded by Heriberto Ávila-González",
+   "sightings": 1,
+   "wikidata": "Q133820005",
+   "journal": "Mitteilungsbl. Arbeitskreises Mammillarienfr."
+  },
+  {
+   "id": 1325312,
+   "name": "Puya pendula",
+   "year": 2021,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/119458225/medium.jpeg",
+   "credit": "(c) Apipa, some rights reserved (CC BY-NC), uploaded by Apipa",
+   "sightings": 8,
+   "wikidata": "Q113682406",
+   "date": "2021-12-06",
+   "journal": "Nordic J. Bot."
+  },
+  {
+   "id": 1324698,
+   "name": "Buthacus levyi",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/566566616/medium.jpg",
+   "credit": "(c) משה נאמן, some rights reserved (CC BY-NC), uploaded by משה נאמן",
+   "sightings": 19,
+   "wikidata": "Q106816818"
+  },
+  {
+   "id": 1324693,
+   "name": "Buthacus arava",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/586415197/medium.jpg",
+   "credit": "(c) משה נאמן, some rights reserved (CC BY-NC), uploaded by משה נאמן",
+   "sightings": 7,
+   "wikidata": "Q106816747"
+  },
+  {
+   "id": 1324692,
+   "name": "Buthacus amitaii",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://static.inaturalist.org/photos/603065094/medium.jpg",
+   "credit": "(c) Yehuda Sar Shalom, כל הזכויות שמורות, הועלה על ידי Yehuda Sar Shalom",
+   "sightings": 4,
+   "wikidata": "Q106816676"
   },
   {
    "id": 1556833,
@@ -2113,73 +2508,96 @@
    "photo": "https://static.inaturalist.org/photos/376714793/medium.jpg",
    "credit": "(c) Chekiangense Longpotamon, all rights reserved, uploaded by Chekiangense Longpotamon",
    "sightings": 1,
-   "wikidata": "Q116944482"
+   "wikidata": "Q116944482",
+   "date": "2021-12-03",
+   "journal": "Nauplius",
+   "doi": "10.1590/2358-2936e2021050"
   },
   {
-   "id": 1488852,
-   "name": "Taito curupira",
+   "id": 1313387,
+   "name": "Deveximentum mekranense",
    "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/712787637/medium.jpg",
-   "credit": "(c) Sebastian Doak, some rights reserved (CC BY), uploaded by Sebastian Doak",
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://static.inaturalist.org/photos/725016806/medium.jpg",
+   "credit": "(c) Rajas Shrikoli, all rights reserved, uploaded by Rajas Shrikoli",
+   "sightings": 1,
+   "wikidata": "Q129677082"
+  },
+  {
+   "id": 1313376,
+   "name": "Epinephelus insularis",
+   "common": "Insular Grouper",
+   "year": 2021,
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/249865574/medium.jpg",
+   "credit": "(c) Ivan Samra, some rights reserved (CC BY-NC), uploaded by Ivan Samra",
+   "sightings": 4,
+   "wikidata": "Q107527756"
+  },
+  {
+   "id": 1313321,
+   "name": "Upeneus elongatus",
+   "year": 2021,
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/19691959/medium.jpg",
+   "credit": "(c) Mark Rosenstein, alcuni diritti riservati (CC BY-NC), caricata da Mark Rosenstein",
    "sightings": 2,
-   "wikidata": "Q131574215"
+   "wikidata": "Q109702795"
   },
   {
-   "id": 1465454,
-   "name": "Cordielytrum inca",
+   "id": 1313219,
+   "name": "Moenkhausia cambacica",
    "year": 2021,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/269036649/medium.jpg",
-   "credit": "(c) Robert Neidlinger, some rights reserved (CC BY-NC), uploaded by Robert Neidlinger",
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/484887292/medium.jpeg",
+   "credit": "(c) Joreu Henrique, some rights reserved (CC BY-NC), uploaded by Joreu Henrique",
    "sightings": 1,
-   "wikidata": "Q134053565"
+   "wikidata": "Q116944442"
   },
   {
-   "id": 1451894,
-   "name": "Eupithecia copaquillaensis",
+   "id": 1304877,
+   "name": "Pristimantis lojanus",
+   "common": "Loja Rainfrog",
    "year": 2021,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/585550768/medium.jpg",
-   "credit": "no rights reserved, uploaded by Andreas Manz",
-   "sightings": 0,
-   "wikidata": "Q123596748"
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://static.inaturalist.org/photos/344149716/medium.jpeg",
+   "credit": "(c) Florent Pouzet, all rights reserved, uploaded by Florent Pouzet",
+   "sightings": 22,
+   "wikidata": "Q116944469",
+   "date": "2021-10-27",
+   "journal": "PLOS ONE",
+   "doi": "10.1371/journal.pone.0258454"
   },
   {
-   "id": 1441021,
-   "name": "Causonis australasica",
+   "id": 1598039,
+   "name": "Cuscuta mantiqueirana",
    "year": 2021,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/79981507/medium.jpeg",
-   "credit": "(c) Greg Tasney, some rights reserved (CC BY-SA), uploaded by Greg Tasney",
-   "sightings": 25,
-   "wikidata": "Q138502128"
+   "photo": "https://static.inaturalist.org/photos/33954623/medium.jpg",
+   "credit": "(c) Marco Pellegrini, all rights reserved, uploaded by Marco Pellegrini",
+   "sightings": 2,
+   "wikidata": "Q124813085",
+   "date": "2021-10-26",
+   "journal": "PhytoKeys"
   },
   {
-   "id": 1416765,
-   "name": "Chambeyronia houailouensis",
+   "id": 1291103,
+   "name": "Acanthocereus atropurpureus",
    "year": 2021,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/224461072/medium.jpg",
-   "credit": "(c) Ben Caledonia, all rights reserved, uploaded by Ben Caledonia",
-   "sightings": 15,
-   "wikidata": "Q133216527"
-  },
-  {
-   "id": 1394738,
-   "name": "Scirtes goodrichi",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/534556539/medium.jpg",
-   "credit": "(c) Louis Burns, some rights reserved (CC BY-NC), uploaded by Louis Burns",
-   "sightings": 1,
-   "wikidata": "Q112194562"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/162877471/medium.jpeg",
+   "credit": "(c) P Gonzalez Zamora, some rights reserved (CC BY), uploaded by P Gonzalez Zamora",
+   "sightings": 3,
+   "wikidata": "Q131405130",
+   "date": "2021-10-07",
+   "journal": "Phytotaxa"
   },
   {
    "id": 1376733,
@@ -2257,163 +2675,100 @@
    "photo": "https://static.inaturalist.org/photos/422985199/medium.jpeg",
    "credit": "(c) Brad Hacker, all rights reserved, uploaded by Brad Hacker",
    "sightings": 3,
-   "wikidata": "Q109341078"
+   "wikidata": "Q109341078",
+   "date": "2021-10-01",
+   "journal": "Ornithology",
+   "doi": "10.1093/ornithology/ukab059"
   },
   {
-   "id": 1347808,
-   "name": "Metaparia prosopis",
+   "id": 1465454,
+   "name": "Cordielytrum inca",
    "year": 2021,
    "tab": "insects",
    "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/625733771/medium.jpg",
-   "credit": "(c) Mike Quinn, San Marcos, some rights reserved (CC BY-NC), uploaded by Mike Quinn, San Marcos",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/269036649/medium.jpg",
+   "credit": "(c) Robert Neidlinger, some rights reserved (CC BY-NC), uploaded by Robert Neidlinger",
    "sightings": 1,
-   "wikidata": "Q110469369"
+   "wikidata": "Q134053565",
+   "date": "2021-09-22",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.5040.3.6"
   },
   {
-   "id": 1347807,
-   "name": "Metaparia mandibuloflexa",
+   "id": 1451894,
+   "name": "Eupithecia copaquillaensis",
    "year": 2021,
    "tab": "insects",
    "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/740500639/medium.jpg",
-   "credit": "(c) Mike Quinn, San Marcos, some rights reserved (CC BY-NC), uploaded by Mike Quinn, San Marcos",
-   "sightings": 3,
-   "wikidata": "Q110469275"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/585550768/medium.jpg",
+   "credit": "no rights reserved, uploaded by Andreas Manz",
+   "sightings": 0,
+   "wikidata": "Q123596748"
   },
   {
-   "id": 1347506,
-   "name": "Macropsychanthus magnus",
+   "id": 1441021,
+   "name": "Causonis australasica",
    "year": 2021,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/60759148/medium.jpeg",
-   "credit": "(c) Lena Struwe, some rights reserved (CC BY-SA), uploaded by Lena Struwe",
-   "sightings": 8,
-   "wikidata": "Q110401009"
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/79981507/medium.jpeg",
+   "credit": "(c) Greg Tasney, some rights reserved (CC BY-SA), uploaded by Greg Tasney",
+   "sightings": 25,
+   "wikidata": "Q138502128",
+   "date": "2021-09-21",
+   "journal": "Taxon"
   },
   {
-   "id": 1341691,
-   "name": "Espeletia ocetana",
+   "id": 1304583,
+   "name": "Cylix tupareomanaia",
+   "common": "Manaia Pygmy Pipehorse",
    "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://static.inaturalist.org/photos/210633549/medium.jpg",
-   "credit": "(c) Jesús Mavárez, all rights reserved, uploaded by Jesús Mavárez",
-   "sightings": 5,
-   "wikidata": "Q110373408"
-  },
-  {
-   "id": 1341170,
-   "name": "Coryphantha ibarrana",
-   "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/54496003/medium.jpg",
-   "credit": "(c) Heriberto Ávila-González, some rights reserved (CC BY-NC), uploaded by Heriberto Ávila-González",
+   "tab": "fish",
+   "iconic": "Actinopterygii",
+   "photo": "https://static.inaturalist.org/photos/6309288/medium.jpg",
+   "credit": "(c) Alison Perkins, all rights reserved, uploaded by Alison Perkins",
    "sightings": 1,
-   "wikidata": "Q133820005"
+   "wikidata": "Q108810112",
+   "date": "2021-09-16",
+   "journal": "Ichthyology & Herpetology",
+   "doi": "10.1643/i2020136"
   },
   {
-   "id": 1325312,
-   "name": "Puya pendula",
+   "id": 1416765,
+   "name": "Chambeyronia houailouensis",
    "year": 2021,
    "tab": "plants",
    "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/119458225/medium.jpeg",
-   "credit": "(c) Apipa, some rights reserved (CC BY-NC), uploaded by Apipa",
-   "sightings": 8,
-   "wikidata": "Q113682406"
+   "photo": "https://static.inaturalist.org/photos/224461072/medium.jpg",
+   "credit": "(c) Ben Caledonia, all rights reserved, uploaded by Ben Caledonia",
+   "sightings": 15,
+   "wikidata": "Q133216527",
+   "date": "2021-09-15",
+   "journal": "Palms"
   },
   {
-   "id": 1324698,
-   "name": "Buthacus levyi",
+   "id": 1394738,
+   "name": "Scirtes goodrichi",
    "year": 2021,
    "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/566566616/medium.jpg",
-   "credit": "(c) משה נאמן, some rights reserved (CC BY-NC), uploaded by משה נאמן",
-   "sightings": 19,
-   "wikidata": "Q106816818"
-  },
-  {
-   "id": 1324693,
-   "name": "Buthacus arava",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/586415197/medium.jpg",
-   "credit": "(c) משה נאמן, some rights reserved (CC BY-NC), uploaded by משה נאמן",
-   "sightings": 7,
-   "wikidata": "Q106816747"
-  },
-  {
-   "id": 1324692,
-   "name": "Buthacus amitaii",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://static.inaturalist.org/photos/603065094/medium.jpg",
-   "credit": "(c) Yehuda Sar Shalom, כל הזכויות שמורות, הועלה על ידי Yehuda Sar Shalom",
-   "sightings": 4,
-   "wikidata": "Q106816676"
-  },
-  {
-   "id": 1313387,
-   "name": "Deveximentum mekranense",
-   "year": 2021,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://static.inaturalist.org/photos/725016806/medium.jpg",
-   "credit": "(c) Rajas Shrikoli, all rights reserved, uploaded by Rajas Shrikoli",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/534556539/medium.jpg",
+   "credit": "(c) Louis Burns, some rights reserved (CC BY-NC), uploaded by Louis Burns",
    "sightings": 1,
-   "wikidata": "Q129677082"
+   "wikidata": "Q112194562"
   },
   {
-   "id": 1313376,
-   "name": "Epinephelus insularis",
-   "common": "Insular Grouper",
+   "id": 1677044,
+   "name": "Quercus ngochoaensis",
    "year": 2021,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/249865574/medium.jpg",
-   "credit": "(c) Ivan Samra, some rights reserved (CC BY-NC), uploaded by Ivan Samra",
-   "sightings": 4,
-   "wikidata": "Q107527756"
-  },
-  {
-   "id": 1313321,
-   "name": "Upeneus elongatus",
-   "year": 2021,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/19691959/medium.jpg",
-   "credit": "(c) Mark Rosenstein, alcuni diritti riservati (CC BY-NC), caricata da Mark Rosenstein",
-   "sightings": 2,
-   "wikidata": "Q109702795"
-  },
-  {
-   "id": 1313219,
-   "name": "Moenkhausia cambacica",
-   "year": 2021,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/484887292/medium.jpeg",
-   "credit": "(c) Joreu Henrique, some rights reserved (CC BY-NC), uploaded by Joreu Henrique",
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/568421022/medium.jpg",
+   "credit": "(c) Akmal Idham, some rights reserved (CC BY-NC), uploaded by Akmal Idham",
    "sightings": 1,
-   "wikidata": "Q116944442"
-  },
-  {
-   "id": 1304877,
-   "name": "Pristimantis lojanus",
-   "common": "Loja Rainfrog",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://static.inaturalist.org/photos/344149716/medium.jpeg",
-   "credit": "(c) Florent Pouzet, all rights reserved, uploaded by Florent Pouzet",
-   "sightings": 22,
-   "wikidata": "Q116944469"
+   "wikidata": "Q130552710",
+   "date": "2021-08-26",
+   "journal": "Phytotaxa"
   },
   {
    "id": 1304826,
@@ -2436,7 +2791,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/679014383/medium.jpg",
    "credit": "(c) marrtaina, some rights reserved (CC BY-NC)",
    "sightings": 3,
-   "wikidata": "Q109264736"
+   "wikidata": "Q109264736",
+   "date": "2021-08-25",
+   "journal": "Evolutionary Systematics",
+   "doi": "10.3897/evolsyst.5.69227"
   },
   {
    "id": 1304749,
@@ -2449,29 +2807,6 @@
    "credit": "(c) Oscar Dove, some rights reserved (CC BY), uploaded by Oscar Dove",
    "sightings": 8,
    "wikidata": "Q109973539"
-  },
-  {
-   "id": 1304583,
-   "name": "Cylix tupareomanaia",
-   "common": "Manaia Pygmy Pipehorse",
-   "year": 2021,
-   "tab": "fish",
-   "iconic": "Actinopterygii",
-   "photo": "https://static.inaturalist.org/photos/6309288/medium.jpg",
-   "credit": "(c) Alison Perkins, all rights reserved, uploaded by Alison Perkins",
-   "sightings": 1,
-   "wikidata": "Q108810112"
-  },
-  {
-   "id": 1291103,
-   "name": "Acanthocereus atropurpureus",
-   "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/162877471/medium.jpeg",
-   "credit": "(c) P Gonzalez Zamora, some rights reserved (CC BY), uploaded by P Gonzalez Zamora",
-   "sightings": 3,
-   "wikidata": "Q131405130"
   },
   {
    "id": 1279895,
@@ -2529,7 +2864,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/179846772/medium.jpeg",
    "credit": "(c) mateoan, some rights reserved (CC BY-NC), uploaded by mateoan",
    "sightings": 4,
-   "wikidata": "Q108939847"
+   "wikidata": "Q108939847",
+   "date": "2021-08-06",
+   "journal": "PeerJ",
+   "doi": "10.7717/peerj.11914"
   },
   {
    "id": 1271615,
@@ -2551,186 +2889,24 @@
    "photo": "https://static.inaturalist.org/photos/146332771/medium.jpg",
    "credit": "(c) Ingo Moench, all rights reserved, uploaded by Ingo Moench",
    "sightings": 5221,
-   "wikidata": "Q112625315"
+   "wikidata": "Q112625315",
+   "date": "2021-07-28",
+   "journal": "European Journal of Taxonomy",
+   "doi": "10.5852/ejt.2021.761.1449"
   },
   {
-   "id": 1262739,
-   "name": "Spiranthes bightensis",
-   "common": "Atlantic Ladies' Tresses",
-   "year": 2021,
-   "tab": "plants",
-   "iconic": "Plantae",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/11073503/medium.jpeg",
-   "credit": "(c) Tim Guida, some rights reserved (CC BY-NC), uploaded by Tim Guida",
-   "sightings": 226,
-   "wikidata": "Q111076284"
-  },
-  {
-   "id": 1258090,
-   "name": "Eupalaestrus crassimetatarsis",
+   "id": 1488852,
+   "name": "Taito curupira",
    "year": 2021,
    "tab": "insects",
    "iconic": "Arachnida",
-   "photo": "https://static.inaturalist.org/photos/248979705/medium.jpg",
-   "credit": "(c) Leandro Malta Borges, all rights reserved, uploaded by Leandro Malta Borges",
-   "sightings": 70,
-   "wikidata": "Q107337699"
-  },
-  {
-   "id": 1258089,
-   "name": "Eupalaestrus roccoi",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/287961765/medium.jpeg",
-   "credit": "no rights reserved, uploaded by Frank Thomas Sautter",
-   "sightings": 28,
-   "wikidata": "Q107337686"
-  },
-  {
-   "id": 1255840,
-   "name": "Ummidia rosillos",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/3866044/medium.jpg",
-   "credit": "no rights reserved, uploaded by Michael D. Warriner",
-   "sightings": 4,
-   "wikidata": "Q106435535"
-  },
-  {
-   "id": 1255838,
-   "name": "Ummidia rongodwini",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://static.inaturalist.org/photos/52153577/medium.jpeg",
-   "credit": "(c) Patrick Wingard, all rights reserved, uploaded by Patrick Wingard",
-   "sightings": 98,
-   "wikidata": "Q106435034"
-  },
-  {
-   "id": 1255834,
-   "name": "Ummidia riverai",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/137105157/medium.jpeg",
-   "credit": "(c) Josue Ramos Galdamez, some rights reserved (CC BY-NC), uploaded by Josue Ramos Galdamez",
-   "sightings": 19,
-   "wikidata": "Q106448079"
-  },
-  {
-   "id": 1255833,
-   "name": "Ummidia richmond",
-   "common": "Pine Rockland Trapdoor Spider",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://static.inaturalist.org/photos/349901052/medium.jpeg",
-   "credit": "(c) Tiffany Moore, all rights reserved, uploaded by Tiffany Moore",
-   "sightings": 6,
-   "wikidata": "Q106435244"
-  },
-  {
-   "id": 1255818,
-   "name": "Ummidia mercedesburnsae",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/84300679/medium.jpeg",
-   "credit": "(c) Sam Kieschnick, some rights reserved (CC BY), uploaded by Sam Kieschnick",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/712787637/medium.jpg",
+   "credit": "(c) Sebastian Doak, some rights reserved (CC BY), uploaded by Sebastian Doak",
    "sightings": 2,
-   "wikidata": "Q106435600"
-  },
-  {
-   "id": 1255810,
-   "name": "Ummidia macarthuri",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/168470626/medium.jpg",
-   "credit": "(c) Steve Hromada, some rights reserved (CC BY-NC), uploaded by Steve Hromada",
-   "sightings": 1,
-   "wikidata": "Q106435295"
-  },
-  {
-   "id": 1255807,
-   "name": "Ummidia gingoteague",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/457991265/medium.jpg",
-   "credit": "(c) inbetweenbays, some rights reserved (CC BY), uploaded by inbetweenbays",
-   "sightings": 2,
-   "wikidata": "Q106434718"
-  },
-  {
-   "id": 1255806,
-   "name": "Ummidia gertschi",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://static.inaturalist.org/photos/170812597/medium.jpeg",
-   "credit": "(c) jnrjn243, all rights reserved, uploaded by jnrjn243",
-   "sightings": 12,
-   "wikidata": "Q106435911"
-  },
-  {
-   "id": 1255805,
-   "name": "Ummidia gabrieli",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/314566710/medium.jpg",
-   "credit": "(c) Bill Levine, some rights reserved (CC BY), uploaded by Bill Levine",
-   "sightings": 15,
-   "wikidata": "Q106437026"
-  },
-  {
-   "id": 1255799,
-   "name": "Ummidia cerrohoya",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467899103/medium.jpeg",
-   "credit": "no rights reserved, uploaded by danielmoreno",
-   "sightings": 3,
-   "wikidata": "Q106449264"
-  },
-  {
-   "id": 1255795,
-   "name": "Ummidia brandicarlileae",
-   "common": "Brandi Carliles Trapdoor Spider",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Arachnida",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/670748328/medium.jpg",
-   "credit": "(c) Daniel Durán Arceo, some rights reserved (CC BY-NC), uploaded by Daniel Durán Arceo",
-   "sightings": 0,
-   "wikidata": "Q106437888"
-  },
-  {
-   "id": 1251516,
-   "name": "Peltodytes roughleyi",
-   "year": 2021,
-   "tab": "insects",
-   "iconic": "Insecta",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/247127651/medium.jpeg",
-   "credit": "(c) Matthew Pintar, some rights reserved (CC BY), uploaded by Matthew Pintar",
-   "sightings": 4,
-   "wikidata": "Q107170510"
-  },
-  {
-   "id": 1250517,
-   "name": "Odorrana sangzhiensis",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Amphibia",
-   "photo": "https://static.inaturalist.org/photos/244512361/medium.jpg",
-   "credit": "(c) Maoliang, all rights reserved, uploaded by Maoliang",
-   "sightings": 3,
-   "wikidata": "Q110310353"
+   "wikidata": "Q131574215",
+   "date": "2021-06-10",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4984.1.16"
   },
   {
    "id": 1250279,
@@ -2742,66 +2918,23 @@
    "photo": "https://static.inaturalist.org/photos/442499618/medium.jpg",
    "credit": "(c) Andaman Kaosung, all rights reserved, uploaded by Andaman Kaosung",
    "sightings": 42,
-   "wikidata": "Q107265597"
+   "wikidata": "Q107265597",
+   "date": "2021-05-20",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4974.2.4"
   },
   {
-   "id": 1250246,
-   "name": "Bungarus suzhenae",
-   "common": "Suzhen’s Krait",
+   "id": 1347506,
+   "name": "Macropsychanthus magnus",
    "year": 2021,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://static.inaturalist.org/photos/316266052/medium.jpeg",
-   "credit": "(c) Spark, all rights reserved, uploaded by Spark",
-   "sightings": 28,
-   "wikidata": "Q106145471"
-  },
-  {
-   "id": 1250177,
-   "name": "Naultinus flavirictus",
-   "common": "Aupouri Gecko",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://static.inaturalist.org/photos/112648514/medium.jpg",
-   "credit": "(c) Euan Brook, all rights reserved, uploaded by Euan Brook",
-   "sightings": 28,
-   "wikidata": "Q105393934"
-  },
-  {
-   "id": 1250171,
-   "name": "Oxybelis inkaterra",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/219373753/medium.jpg",
-   "credit": "(c) Ross Maynard, some rights reserved (CC BY-NC), uploaded by Ross Maynard",
-   "sightings": 5,
-   "wikidata": "Q107392483"
-  },
-  {
-   "id": 1250149,
-   "name": "Toxicodryas vexator",
-   "common": "Fierce Night Stalker",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://static.inaturalist.org/photos/113823970/medium.jpg",
-   "credit": "(c) Matthieu Berroneau, all rights reserved, uploaded by Matthieu Berroneau",
-   "sightings": 36,
-   "wikidata": "Q107265588"
-  },
-  {
-   "id": 1250147,
-   "name": "Trioceros wolfgangboehmei",
-   "common": "Dinsho Mountain Chameleon",
-   "year": 2021,
-   "tab": "herps",
-   "iconic": "Reptilia",
-   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/815659/medium.jpg",
-   "credit": "(c) Vlada Trailin, some rights reserved (CC BY-NC), uploaded by Vlada Trailin",
-   "sightings": 25,
-   "wikidata": "Q107313061"
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/60759148/medium.jpeg",
+   "credit": "(c) Lena Struwe, some rights reserved (CC BY-SA), uploaded by Lena Struwe",
+   "sightings": 8,
+   "wikidata": "Q110401009",
+   "date": "2021-05-17",
+   "journal": "Phytotaxa"
   },
   {
    "id": 1242008,
@@ -2823,7 +2956,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/256500671/medium.jpg",
    "credit": "(c) Jason Headley, some rights reserved (CC BY-NC), uploaded by Jason Headley",
    "sightings": 0,
-   "wikidata": "Q106823392"
+   "wikidata": "Q106823392",
+   "date": "2021-05-10",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4969.1.2"
   },
   {
    "id": 1239696,
@@ -2870,6 +3006,213 @@
    "wikidata": "Q106811447"
   },
   {
+   "id": 1262739,
+   "name": "Spiranthes bightensis",
+   "common": "Atlantic Ladies' Tresses",
+   "year": 2021,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/11073503/medium.jpeg",
+   "credit": "(c) Tim Guida, some rights reserved (CC BY-NC), uploaded by Tim Guida",
+   "sightings": 226,
+   "wikidata": "Q111076284",
+   "date": "2021-04-30",
+   "journal": "Phytotaxa"
+  },
+  {
+   "id": 1250149,
+   "name": "Toxicodryas vexator",
+   "common": "Fierce Night Stalker",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://static.inaturalist.org/photos/113823970/medium.jpg",
+   "credit": "(c) Matthieu Berroneau, all rights reserved, uploaded by Matthieu Berroneau",
+   "sightings": 36,
+   "wikidata": "Q107265588",
+   "date": "2021-04-27",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4965.1.1"
+  },
+  {
+   "id": 1258090,
+   "name": "Eupalaestrus crassimetatarsis",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://static.inaturalist.org/photos/248979705/medium.jpg",
+   "credit": "(c) Leandro Malta Borges, all rights reserved, uploaded by Leandro Malta Borges",
+   "sightings": 70,
+   "wikidata": "Q107337699"
+  },
+  {
+   "id": 1258089,
+   "name": "Eupalaestrus roccoi",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/287961765/medium.jpeg",
+   "credit": "no rights reserved, uploaded by Frank Thomas Sautter",
+   "sightings": 28,
+   "wikidata": "Q107337686"
+  },
+  {
+   "id": 1255840,
+   "name": "Ummidia rosillos",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/3866044/medium.jpg",
+   "credit": "no rights reserved, uploaded by Michael D. Warriner",
+   "sightings": 4,
+   "wikidata": "Q106435535",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255838,
+   "name": "Ummidia rongodwini",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://static.inaturalist.org/photos/52153577/medium.jpeg",
+   "credit": "(c) Patrick Wingard, all rights reserved, uploaded by Patrick Wingard",
+   "sightings": 98,
+   "wikidata": "Q106435034",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255834,
+   "name": "Ummidia riverai",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/137105157/medium.jpeg",
+   "credit": "(c) Josue Ramos Galdamez, some rights reserved (CC BY-NC), uploaded by Josue Ramos Galdamez",
+   "sightings": 19,
+   "wikidata": "Q106448079",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255833,
+   "name": "Ummidia richmond",
+   "common": "Pine Rockland Trapdoor Spider",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://static.inaturalist.org/photos/349901052/medium.jpeg",
+   "credit": "(c) Tiffany Moore, all rights reserved, uploaded by Tiffany Moore",
+   "sightings": 6,
+   "wikidata": "Q106435244",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255818,
+   "name": "Ummidia mercedesburnsae",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/84300679/medium.jpeg",
+   "credit": "(c) Sam Kieschnick, some rights reserved (CC BY), uploaded by Sam Kieschnick",
+   "sightings": 2,
+   "wikidata": "Q106435600",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255810,
+   "name": "Ummidia macarthuri",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/168470626/medium.jpg",
+   "credit": "(c) Steve Hromada, some rights reserved (CC BY-NC), uploaded by Steve Hromada",
+   "sightings": 1,
+   "wikidata": "Q106435295",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255807,
+   "name": "Ummidia gingoteague",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/457991265/medium.jpg",
+   "credit": "(c) inbetweenbays, some rights reserved (CC BY), uploaded by inbetweenbays",
+   "sightings": 2,
+   "wikidata": "Q106434718",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255806,
+   "name": "Ummidia gertschi",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://static.inaturalist.org/photos/170812597/medium.jpeg",
+   "credit": "(c) jnrjn243, all rights reserved, uploaded by jnrjn243",
+   "sightings": 12,
+   "wikidata": "Q106435911",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255805,
+   "name": "Ummidia gabrieli",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/314566710/medium.jpg",
+   "credit": "(c) Bill Levine, some rights reserved (CC BY), uploaded by Bill Levine",
+   "sightings": 15,
+   "wikidata": "Q106437026",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255799,
+   "name": "Ummidia cerrohoya",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/467899103/medium.jpeg",
+   "credit": "no rights reserved, uploaded by danielmoreno",
+   "sightings": 3,
+   "wikidata": "Q106449264",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
+   "id": 1255795,
+   "name": "Ummidia brandicarlileae",
+   "common": "Brandi Carliles Trapdoor Spider",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Arachnida",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/670748328/medium.jpg",
+   "credit": "(c) Daniel Durán Arceo, some rights reserved (CC BY-NC), uploaded by Daniel Durán Arceo",
+   "sightings": 0,
+   "wikidata": "Q106437888",
+   "date": "2021-04-02",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1027.54888"
+  },
+  {
    "id": 1228857,
    "name": "Maratus nemo",
    "year": 2021,
@@ -2878,7 +3221,50 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/180052759/medium.jpg",
    "credit": "(c) https://doi.org/10.3897/evolsyst.5.64922, some rights reserved (CC BY)",
    "sightings": 6,
-   "wikidata": "Q106204892"
+   "wikidata": "Q106204892",
+   "date": "2021-03-25",
+   "journal": "Evolutionary Systematics",
+   "doi": "10.3897/evolsyst.5.64922"
+  },
+  {
+   "id": 1250246,
+   "name": "Bungarus suzhenae",
+   "common": "Suzhen’s Krait",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://static.inaturalist.org/photos/316266052/medium.jpeg",
+   "credit": "(c) Spark, all rights reserved, uploaded by Spark",
+   "sightings": 28,
+   "wikidata": "Q106145471",
+   "date": "2021-03-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1025.62305"
+  },
+  {
+   "id": 1251516,
+   "name": "Peltodytes roughleyi",
+   "year": 2021,
+   "tab": "insects",
+   "iconic": "Insecta",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/247127651/medium.jpeg",
+   "credit": "(c) Matthew Pintar, some rights reserved (CC BY), uploaded by Matthew Pintar",
+   "sightings": 4,
+   "wikidata": "Q107170510"
+  },
+  {
+   "id": 1250517,
+   "name": "Odorrana sangzhiensis",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Amphibia",
+   "photo": "https://static.inaturalist.org/photos/244512361/medium.jpg",
+   "credit": "(c) Maoliang, all rights reserved, uploaded by Maoliang",
+   "sightings": 3,
+   "wikidata": "Q110310353",
+   "date": "2021-03-15",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1024.56399"
   },
   {
    "id": 1224450,
@@ -2889,7 +3275,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/10209804/medium.jpeg",
    "credit": "(c) Peter Sweetapple, some rights reserved (CC BY-NC), uploaded by Peter Sweetapple",
    "sightings": 26,
-   "wikidata": "Q105938853"
+   "wikidata": "Q105938853",
+   "date": "2021-03-11",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4942.2.4"
   },
   {
    "id": 1219489,
@@ -2901,6 +3290,21 @@
    "credit": "(c) Alexander A. Fomichev, some rights reserved (CC BY), uploaded by Alexander A. Fomichev",
    "sightings": 1,
    "wikidata": "Q105836410"
+  },
+  {
+   "id": 1250147,
+   "name": "Trioceros wolfgangboehmei",
+   "common": "Dinsho Mountain Chameleon",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/815659/medium.jpg",
+   "credit": "(c) Vlada Trailin, some rights reserved (CC BY-NC), uploaded by Vlada Trailin",
+   "sightings": 25,
+   "wikidata": "Q107313061",
+   "date": "2021-03-10",
+   "journal": "Zoosystematics and Evolution",
+   "doi": "10.3897/zse.97.57297"
   },
   {
    "id": 1205958,
@@ -2944,7 +3348,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/585245777/medium.jpg",
    "credit": "(c) 天台山野, some rights reserved (CC BY-NC), uploaded by 天台山野",
    "sightings": 3,
-   "wikidata": "Q106604557"
+   "wikidata": "Q106604557",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200712,
@@ -2955,7 +3362,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/706057190/medium.jpg",
    "credit": "(c) 藜梓柠, some rights reserved (CC BY-NC), uploaded by 藜梓柠",
    "sightings": 27,
-   "wikidata": "Q106604533"
+   "wikidata": "Q106604533",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200711,
@@ -2966,7 +3376,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113945461/medium.jpeg",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 4,
-   "wikidata": "Q106604508"
+   "wikidata": "Q106604508",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200710,
@@ -2977,7 +3390,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/442291927/medium.jpeg",
    "credit": "(c) Andrew Pierce, some rights reserved (CC BY-NC), uploaded by Andrew Pierce",
    "sightings": 3,
-   "wikidata": "Q106604495"
+   "wikidata": "Q106604495",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200707,
@@ -2988,7 +3404,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113944551/medium.png",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 1,
-   "wikidata": "Q106604489"
+   "wikidata": "Q106604489",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200706,
@@ -2999,7 +3418,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113944021/medium.jpg",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 2,
-   "wikidata": "Q106604486"
+   "wikidata": "Q106604486",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200705,
@@ -3010,7 +3432,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113733496/medium.jpg",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 1,
-   "wikidata": "Q106604484"
+   "wikidata": "Q106604484",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1200704,
@@ -3021,7 +3446,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113733219/medium.png",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 1,
-   "wikidata": "Q106604475"
+   "wikidata": "Q106604475",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1199061,
@@ -3032,7 +3460,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/113732893/medium.png",
    "credit": "(c) Royce Cumming, some rights reserved (CC BY-NC), uploaded by Royce Cumming",
    "sightings": 1,
-   "wikidata": "Q106604451"
+   "wikidata": "Q106604451",
+   "date": "2021-02-18",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1018.61033"
   },
   {
    "id": 1197232,
@@ -3043,7 +3474,10 @@
    "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/391687205/medium.jpg",
    "credit": "(c) pselaphid, some rights reserved (CC BY-NC), uploaded by pselaphid",
    "sightings": 1,
-   "wikidata": "Q106602743"
+   "wikidata": "Q106602743",
+   "date": "2021-02-11",
+   "journal": "ZooKeys",
+   "doi": "10.3897/zookeys.1016.61397"
   },
   {
    "id": 1194497,
@@ -3089,6 +3523,48 @@
    "credit": "(c) luzhuoyu, some rights reserved (CC BY-NC), uploaded by luzhuoyu",
    "sightings": 1,
    "wikidata": "Q110296587"
+  },
+  {
+   "id": 1589319,
+   "name": "Leptocereus velozianus",
+   "year": 2021,
+   "tab": "plants",
+   "iconic": "Plantae",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/369689862/medium.jpeg",
+   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC), uploaded by Martin Reith",
+   "sightings": 5,
+   "wikidata": "Q109341475",
+   "date": "2021-01-29",
+   "journal": "PhytoKeys"
+  },
+  {
+   "id": 1250177,
+   "name": "Naultinus flavirictus",
+   "common": "Aupouri Gecko",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://static.inaturalist.org/photos/112648514/medium.jpg",
+   "credit": "(c) Euan Brook, all rights reserved, uploaded by Euan Brook",
+   "sightings": 28,
+   "wikidata": "Q105393934",
+   "date": "2021-01-21",
+   "journal": "Zootaxa",
+   "doi": "10.11646/zootaxa.4915.3.7"
+  },
+  {
+   "id": 1250171,
+   "name": "Oxybelis inkaterra",
+   "year": 2021,
+   "tab": "herps",
+   "iconic": "Reptilia",
+   "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/219373753/medium.jpg",
+   "credit": "(c) Ross Maynard, some rights reserved (CC BY-NC), uploaded by Ross Maynard",
+   "sightings": 5,
+   "wikidata": "Q107392483",
+   "date": "2021-01-14",
+   "journal": "Evolutionary Systematics",
+   "doi": "10.3897/evolsyst.5.60626"
   }
  ]
 }
