@@ -133,9 +133,9 @@ export const lookText = (look: Look): string => {
   return `Look ${way}, ${height}. ${distance}`;
 };
 
-/** A high plane is seen well ahead of its sound. Said only when the gap is big enough to notice. */
+/** A high plane is seen well ahead of its sound. Said only when the gap is big enough to notice, and the plane near enough to hear (a minute of sound is 13 miles). */
 export const soundText = (look: Look): string =>
-  look.elevation < 5 || look.soundSeconds < 8 ? '' : `Its sound trails about ${Math.round(look.soundSeconds / 5) * 5} seconds behind it.`;
+  look.elevation < 5 || look.soundSeconds < 8 || look.soundSeconds > 60 ? '' : `Its sound trails about ${Math.round(look.soundSeconds / 5) * 5} seconds behind it.`;
 
 /** What to say when nothing is overhead */
 export const nothingText = (planes: Plane[], watcher: Watcher): string => {

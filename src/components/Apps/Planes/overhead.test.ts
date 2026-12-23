@@ -42,6 +42,8 @@ describe('where to look', () => {
     expect(soundText(look({}))).toBe('Its sound trails about 25 seconds behind it.');
     expect(soundText(look({ soundSeconds: 4 }))).toBe('');
     expect(soundText(look({ elevation: 2 }))).toBe('');
+    // A real jet 21 miles off, 2026-12-23: too far to hear
+    expect(soundText(look({ elevation: 15, soundSeconds: 100 }))).toBe('');
     expect(milesText(1000)).toBe('1,151 miles');
   });
 });
