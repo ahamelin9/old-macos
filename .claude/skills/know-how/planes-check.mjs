@@ -189,7 +189,7 @@ try {
   t.check('a press elsewhere puts the filter away', true);
   t.check('a plane on the ground is marked as one, by its tail number', await t.ev(`${marker('N123AB')}.classList.contains('planes-marker-ground')`));
   const credit = await t.ev(text('.leaflet-control-attribution'));
-  t.check('the map credits OpenStreetMap, adsb.lol and adsb.fi', /OpenStreetMap/.test(credit) && /adsb\.lol/.test(credit) && /adsb\.fi/.test(credit), credit);
+  t.check('the map credits OpenStreetMap and adsb.lol', /OpenStreetMap/.test(credit) && /adsb\.lol/.test(credit), credit);
   t.check('nothing spills sideways at 400x300', await t.ev(`${app}.scrollWidth <= ${app}.clientWidth && ${app}.querySelector('.planes-toolbar').scrollWidth <= ${app}.querySelector('.planes-toolbar').clientWidth`),
     await t.ev(`${app}.clientWidth + ' wide, toolbar needs ' + ${app}.querySelector('.planes-toolbar').scrollWidth`));
   await t.shot('planes-small.png');
@@ -392,7 +392,9 @@ try {
   t.check('an unknown one is "not being picked up", not "not flying"', /being picked up right now/.test(await t.ev(text('.planes-find-note'))) && !(await t.ev(`!!${app}.querySelector('.planes-results')`)));
 
   await t.ev(`window.__sky.status = 429`);
+  const refused = (await t.ev(asked('type/A388'))).length;
   await find('A388');
+  t.check('a refused lookup is asked three times before it gives up', (await t.ev(asked('type/A388'))).length - refused === 3);
   t.check('a busy service says it is busy, not "nothing found"', /busy/.test(await t.ev(text('.planes-find-note'))), await t.ev(text('.planes-find-note')));
   await t.ev(`window.__sky.status = 200`);
 

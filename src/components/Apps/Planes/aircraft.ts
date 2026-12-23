@@ -94,8 +94,38 @@ export class PlanesError extends Error {}
 
 const TIMEOUT_MS = 10000;
 
-/** One call to /api/planes. Throws a PlanesError that says what happened; an abort passes through. */
+/**
+ * adsb.lol limits by where a call comes from, and the site's calls leave from
+ * Cloudflare addresses it shares with others, so one is refused now and then
+ * whatever the app does. The next, a moment later, usually leaves from
+ * another and gets through (13 of 14 within three tries, 2026-12-23).
+ */
+const RETRY_AFTER_MS = [1500, 3000];
+
+class BusyError extends PlanesError {}
+
+/** Wait, unless the call is given up on first */
+const pause = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+  const stop = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
+  const timer = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
+  if (signal?.aborted) stop();
+  else signal?.addEventListener('abort', stop, { once: true });
+});
+
+/** A lookup, asked again when the service is busy. Throws a PlanesError that says what happened; an abort passes through. */
 const ask = async (path: string, signal?: AbortSignal): Promise<Plane[]> => {
+  for (const wait of RETRY_AFTER_MS) {
+    try {
+      return await askOnce(path, signal);
+    } catch (error) {
+      if (!(error instanceof BusyError)) throw error;
+    }
+    await pause(wait, signal);
+  }
+  return askOnce(path, signal);
+};
+
+const askOnce = async (path: string, signal?: AbortSignal): Promise<Plane[]> => {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   let res: Response;
   try {
@@ -104,7 +134,7 @@ const ask = async (path: string, signal?: AbortSignal): Promise<Plane[]> => {
     if (signal?.aborted) throw error;
     throw new PlanesError(timeout.aborted ? 'The plane data took too long to arrive.' : 'Couldn’t reach the plane data. Check your connection.');
   }
-  if (res.status === 429) throw new PlanesError('The plane data service is busy. It will try again shortly.');
+  if (res.status === 429) throw new BusyError('The plane data service is busy. It will try again shortly.');
   if (!res.ok) throw new PlanesError('The plane data service isn’t answering right now.');
   try {
     return toPlanes(await res.json());

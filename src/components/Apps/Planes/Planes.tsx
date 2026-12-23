@@ -11,7 +11,7 @@ import LoadingImage from '../../Kit/LoadingImage';
 import { OSM_CREDIT, OSM_TILES } from '../FieldGuide/osm';
 import { PHOTON, toPlaceSuggestions, type PlaceSuggestion } from '../FieldGuide/photon';
 import {
-  altitudeText, coast, distanceNm, extendTrail, findPlanes, MAX_RADIUS_NM, militaryPlanes, planeByHex, planeLabel, planesNear, PlanesError,
+  altitudeText, coast, distanceNm, extendTrail, findPlanes, MAX_COAST_SECONDS, MAX_RADIUS_NM, militaryPlanes, planeByHex, planeLabel, planesNear, PlanesError,
   positionText, routeFits, type Found, type Plane, type TrailPoint,
 } from './aircraft';
 import { fetchAirframe, fetchRoute, ticketToCallsign, type Airframe, type Route } from './adsbdb';
@@ -25,7 +25,7 @@ import { kindOf, type Kind } from './shapes';
 import SpottersLog from './SpottersLog';
 import { fetchPhoto, type PlanePhoto } from './photos';
 import { fetchPickImages, MILITARY, PICKS, wikiLink, type Pick, type PickImage } from './picks';
-import { planeIcon, PLANES_CREDIT, removeMap } from './marker';
+import { planeIcon, removeMap } from './marker';
 import { fetchTypeInfo, type TypeInfo } from './typeInfo';
 import WorldMap, { MOST_ON_MAP } from './WorldMap';
 import './Planes.css';
@@ -249,7 +249,7 @@ const Planes: React.FC = () => {
     // The credits OpenStreetMap's tile policy and adsb.lol's licence ask for
     const credit = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
     L.tileLayer(OSM_TILES, { maxZoom: 18, attribution: OSM_CREDIT }).addTo(map);
-    credit.addAttribution(PLANES_CREDIT);
+    credit.addAttribution('Planes: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>');
     // At the top, clear of the chosen plane's panel along the bottom
     L.control.zoom({ position: 'topright' }).addTo(map);
     // Taking hold of the map lets go of the plane
@@ -364,7 +364,11 @@ const Planes: React.FC = () => {
         if (mine.signal.aborted) return;
       } catch (error) {
         if (mine.signal.aborted) return;
-        setMapError(error instanceof PlanesError ? error.message : 'Something went wrong loading the planes.');
+        // A missed round goes unsaid while the planes on the map are fresh enough to glide
+        const { planes: shown, at } = latestRef.current;
+        if (!shown.length || performance.now() - at > MAX_COAST_SECONDS * 1000) {
+          setMapError(error instanceof PlanesError ? error.message : 'Something went wrong loading the planes.');
+        }
       }
       if (!stopped) timer = window.setTimeout(load, REFRESH_MS);
     };

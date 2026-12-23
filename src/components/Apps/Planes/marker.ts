@@ -5,9 +5,6 @@ import L from 'leaflet';
 import type { Plane } from './aircraft';
 import { SHAPES, type Kind } from './shapes';
 
-/** Who the positions come from: adsb.lol, or adsb.fi when it is busy (functions/api/planes). Both ask for a credit. */
-export const PLANES_CREDIT = 'Planes: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>';
-
 export const planeIcon = (plane: Plane, kind: Kind) => {
   const { path, size } = SHAPES[kind];
   return L.divIcon({

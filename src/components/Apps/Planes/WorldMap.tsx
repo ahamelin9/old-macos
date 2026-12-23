@@ -6,7 +6,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { OSM_CREDIT, OSM_TILES } from '../FieldGuide/osm';
 import { planeLabel, type Plane } from './aircraft';
-import { planeIcon, PLANES_CREDIT, removeMap } from './marker';
+import { planeIcon, removeMap } from './marker';
 import { kindOf } from './shapes';
 
 /** The most planes drawn: every Boeing 737 in the air would be thousands of markers */
@@ -40,7 +40,7 @@ const WorldMap: React.FC<WorldMapProps> = ({ planes, onPick }) => {
     });
     const credit = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
     L.tileLayer(OSM_TILES, { maxZoom: 18, attribution: OSM_CREDIT }).addTo(map);
-    credit.addAttribution(PLANES_CREDIT);
+    credit.addAttribution('Planes: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>');
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;

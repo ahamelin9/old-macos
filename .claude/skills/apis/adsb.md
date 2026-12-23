@@ -68,26 +68,27 @@ leaves it out. There is no aircraft name, only the type code.
 `functions/api/planes/[[path]].js` (a Cloudflare Pages Function) passes
 `/api/planes/v2/…` to `api.adsb.lol/v2/…`. It holds no key or secret.
 
-- **When adsb.lol refuses or takes over 5 seconds, it asks adsb.fi**
-  (`opendata.adsb.fi/api`, no key, the same reply shape), and leaves
-  adsb.lol alone for a minute. On 2026-12-23 the preview site got 429 every
-  time while the live site, same Function, got 200 every time: adsb.lol
-  limits by the caller's address, and Cloudflare's are shared. `X-Planes-Source`
-  on a reply says which answered. Paths differ: `v3/lat/…/lon/…/dist/…`,
-  `v2/registration/…`; `v2/hex`, `v2/callsign` and `v2/mil` match. It has **no
-  lookup by type** (400), so Spotter's Picks can still say busy. The map
-  credits both. Tests: `scripts/planes-proxy.test.mjs`.
+- **adsb.lol refuses about one call in three from Cloudflare** (429), on the
+  live site and on previews alike (measured 2026-12-23; a direct call was
+  never refused). It limits by the caller's address, and Cloudflare's are
+  shared. Asking again inside the same Function run never helped: it leaves
+  from the same address. A new request usually does, so **the app retries**
+  (`ask` in `aircraft.ts`: after 1.5 s, then 3 s), and a missed round goes
+  unsaid while the planes shown are under 30 seconds old.
+- **adsb.fi can't stand in**: it answers a script, and refuses
+  Cloudflare with a 403. It was built, tested on a preview and taken out
+  (2026-12-23).
 
 - Only the six paths above get through (a regular expression), so it is
   not an open relay. Anything else is a 404.
-- With neither answering: 429 when busy, 502 for any other refusal, 504 for
-  no answer; `aircraft.ts` turns each into its own message.
+- It answers 429 when adsb.lol does, 502 for any other refusal and 504 on
+  no answer in 10 s; `aircraft.ts` turns each into its own message.
 - Replies carry `Cache-Control: public, max-age=5`, and the Function keeps
   each good reply in Cloudflare's cache for those five seconds
   (`caches.default`), so several visitors over one city cost adsb.lol one
   call. Cloudflare's outgoing addresses are shared with other sites, so
-  adsb.lol's limit may bite the live site sooner than it does in dev: no
-  429 seen there yet (first deployed 2026-11-16).
+  adsb.lol's limit may bite the live site sooner than it does in dev: see
+  the refusals above.
 - **In dev, Vite proxies the same path straight to adsb.lol**
   (`vite.config.ts`; the `/api/planes` rule must stay above `/api`). So
   Planes needs only `npm run dev`, and **there is no twin route in
@@ -271,17 +272,14 @@ name, a line about it and its English Wikipedia article.
   calls took 9 to 10 seconds (two ran into its 10-second limit and answered
   504, "did not answer"); a minute later the same calls took about 2
   seconds, against 1 second direct. The app shows "took too long" and asks
-  again in 10 seconds, so it mends itself. If it turns out to happen often,
-  `opendata.adsb.fi` answered in 0.4 s and could stand in when adsb.lol is
-  slow (its paths differ: `v2/lat/…/lon/…/dist/…`, and its credit would
-  have to show). A new deploy serves the site's own page (HTML, status 200)
+  again in 10 seconds, so it mends itself. A new deploy serves the site's own page (HTML, status 200)
   for `/api/planes/…` until it is live: check the content type, not just
   the status.
 
 - *2026-11-15.* airplanes.live (the same API shape) answers 403 with a
   note to email them, and OpenSky allows only its own website (CORS) with a
-  small daily allowance. `opendata.adsb.fi/api/v2/…` has the same shape as
-  adsb.lol and answered; it is the stand-in if adsb.lol goes away.
+  small daily allowance. adsb.fi refuses
+  Cloudflare (section 2).
 
 ## Ideas not done yet
 
