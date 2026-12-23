@@ -23,13 +23,13 @@ const standIn = (path) => {
 };
 
 // adsb.lol limits by where a call comes from, and Cloudflare's addresses are
-// shared with other sites, so it can refuse this one whatever this one does.
-// Once refused, it is left alone for a minute.
-const REST_MS = 60000;
-let restUntil = 0;
-export const forgetRefusals = () => { restUntil = 0; };
+// shared with other sites, so it refuses this one now and then whatever this
+// one does. A refusal is often gone a moment later: it is asked twice more,
+// then adsb.fi once. The app gives up at 10 seconds, so it all fits inside that.
+const PAUSES_MS = [0, 500, 1000];
+const DEADLINE_MS = 8500;
 
-// The app gives up at 10 seconds, so both tries have to fit inside that
+/** One call: the reply, or null for no answer in time */
 const ask = (url, ms) => fetch(url, {
   headers: { 'User-Agent': 'macos-1999-planes/1.0', Accept: 'application/json' },
   signal: AbortSignal.timeout(ms),
@@ -50,22 +50,31 @@ export async function onRequestGet({ params, request, waitUntil }) {
   const kept = await cache?.match(request);
   if (kept) return kept;
 
-  const other = standIn(path);
-  let source = 'adsb.lol', upstream = null, status = 504;
-  // With no stand-in for this lookup, adsb.lol is asked even while it rests, and given longer
-  if (!other || Date.now() >= restUntil) {
-    upstream = await ask(`https://api.adsb.lol/${path}`, other ? 5000 : 9000);
-    if (upstream) status = upstream.status === 429 ? 429 : 502;
-    if (!upstream?.ok) restUntil = Date.now() + REST_MS;
-  }
-  if (!upstream?.ok && other) {
-    source = 'adsb.fi';
-    upstream = await ask(`https://opendata.adsb.fi/api/${other}`, 4000);
-    if (upstream) status = upstream.status === 429 ? 429 : 502;
-  }
-  if (!upstream?.ok) return json('{"error":"The plane data service refused or did not answer"}', status);
+  const end = Date.now() + DEADLINE_MS, tried = [];
+  const attempt = async (source, url, ms) => {
+    const upstream = await ask(url, Math.max(1, Math.min(ms, end - Date.now())));
+    tried.push(`${source} ${upstream?.status ?? 'no answer'}`);
+    return upstream?.ok ? upstream : null;
+  };
 
-  const reply = json(upstream.body, 200, { 'Cache-Control': 'public, max-age=5', 'X-Planes-Source': source });
+  let source = 'adsb.lol', upstream = null;
+  for (const pause of PAUSES_MS) {
+    if (pause) await new Promise(resolve => setTimeout(resolve, pause));
+    upstream = await attempt(source, `https://api.adsb.lol/${path}`, 5000);
+    // Only a refusal is worth asking again at once; a slow or broken service isn't
+    if (upstream || !tried.at(-1).endsWith(' 429')) break;
+  }
+  const other = standIn(path);
+  if (!upstream && other) {
+    source = 'adsb.fi';
+    upstream = await attempt(source, `https://opendata.adsb.fi/api/${other}`, 4000);
+  }
+  if (!upstream) {
+    const status = tried.some(t => t.endsWith(' 429')) ? 429 : tried.every(t => t.endsWith('no answer')) ? 504 : 502;
+    return json(JSON.stringify({ error: 'The plane data services refused or did not answer', tried }), status);
+  }
+
+  const reply = json(upstream.body, 200, { 'Cache-Control': 'public, max-age=5', 'X-Planes-Source': source, 'X-Planes-Tries': String(tried.length) });
   if (cache) waitUntil(cache.put(request, reply.clone()));
   return reply;
 }
