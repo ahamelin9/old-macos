@@ -2,7 +2,9 @@
 //
 // Live aircraft positions for the Planes app, passed through from adsb.lol.
 // adsb.lol sends no CORS header, so a browser on this site can't call it
-// directly; there is no key and no secret. Only the six lookups the app
+// directly. ADSBLOL_KEY, a secret set in the Cloudflare Pages project, gives
+// the site its own daily allowance; without it the site shares one with
+// everyone else on Cloudflare's addresses. Only the six lookups the app
 // uses get through, so this can't be used as an open relay. In dev, Vite
 // proxies the same path straight to adsb.lol (vite.config.ts). The `apis`
 // skill, adsb.md.
@@ -15,7 +17,7 @@ const json = (body, status, extra = {}) => new Response(body, {
   headers: { 'Content-Type': 'application/json', ...extra },
 });
 
-export async function onRequestGet({ params, request, waitUntil }) {
+export async function onRequestGet({ params, request, env, waitUntil }) {
   const path = [].concat(params.path ?? []).join('/');
   if (!ALLOWED.test(path)) return json('{"error":"Not a planes lookup"}', 404);
 
@@ -26,10 +28,14 @@ export async function onRequestGet({ params, request, waitUntil }) {
   if (kept) return kept;
 
   try {
-    const upstream = await fetch(UPSTREAM + path, {
-      headers: { 'User-Agent': 'macos-1999-planes/1.0', Accept: 'application/json' },
-      signal: AbortSignal.timeout(10000),
+    const signal = AbortSignal.timeout(10000);
+    const ask = (key) => fetch(UPSTREAM + path, {
+      headers: { 'User-Agent': 'macos-1999-planes/1.0', Accept: 'application/json', ...key },
+      signal,
     });
+    let upstream = await ask(env?.ADSBLOL_KEY ? { 'x-api-key': env.ADSBLOL_KEY } : {});
+    // A key that has expired or been withdrawn mustn't take the app down with it
+    if (env?.ADSBLOL_KEY && (upstream.status === 401 || upstream.status === 403)) upstream = await ask({});
     if (!upstream.ok) return json('{"error":"The plane data service refused"}', upstream.status === 429 ? 429 : 502);
     const reply = json(upstream.body, 200, { 'Cache-Control': 'public, max-age=5' });
     if (cache) waitUntil(cache.put(request, reply.clone()));

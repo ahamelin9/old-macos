@@ -11,7 +11,7 @@ import LoadingImage from '../../Kit/LoadingImage';
 import { OSM_CREDIT, OSM_TILES } from '../FieldGuide/osm';
 import { PHOTON, toPlaceSuggestions, type PlaceSuggestion } from '../FieldGuide/photon';
 import {
-  altitudeText, coast, distanceNm, extendTrail, findPlanes, MAX_COAST_SECONDS, MAX_RADIUS_NM, militaryPlanes, planeByHex, planeLabel, planesNear, PlanesError,
+  altitudeText, BusyError, coast, distanceNm, extendTrail, findPlanes, MAX_COAST_SECONDS, MAX_RADIUS_NM, militaryPlanes, planeByHex, planeLabel, planesNear, PlanesError,
   positionText, routeFits, type Found, type Plane, type TrailPoint,
 } from './aircraft';
 import { fetchAirframe, fetchRoute, ticketToCallsign, type Airframe, type Route } from './adsbdb';
@@ -32,8 +32,10 @@ import './Planes.css';
 
 /** Where the map is when the visitor's own location isn't to be had: New York, three busy airports in one view */
 const HOME = { lat: 40.71, lon: -74.01, zoom: 9 };
-/** How often the planes are asked for again while the map is showing */
-const REFRESH_MS = 10000;
+/** How often the planes are asked for again while the map is showing. They glide in between (coast), for 30 seconds at most; adsb.lol counts every call against a daily allowance. */
+const REFRESH_MS = 20000;
+/** And once that allowance is used up */
+const BUSY_MS = 60000;
 /** A typed place waits this long for the next key before asking Photon */
 const TYPING_MS = 400;
 /** The most rows the Find list draws (every Boeing 737 in the air is thousands) */
@@ -343,6 +345,7 @@ const Planes: React.FC = () => {
     };
 
     const load = async () => {
+      let next = REFRESH_MS;
       request?.abort();
       if (document.hidden) return;
       const mine = request = new AbortController();
@@ -364,19 +367,20 @@ const Planes: React.FC = () => {
         if (mine.signal.aborted) return;
       } catch (error) {
         if (mine.signal.aborted) return;
+        if (error instanceof BusyError) next = BUSY_MS;
         // A missed round goes unsaid while the planes on the map are fresh enough to glide
         const { planes: shown, at } = latestRef.current;
         if (!shown.length || performance.now() - at > MAX_COAST_SECONDS * 1000) {
           setMapError(error instanceof PlanesError ? error.message : 'Something went wrong loading the planes.');
         }
       }
-      if (!stopped) timer = window.setTimeout(load, REFRESH_MS);
+      if (!stopped) timer = window.setTimeout(load, next);
     };
     const soon = (ms: number) => {
       window.clearTimeout(timer);
       timer = window.setTimeout(load, ms);
     };
-    // Following moves the map every second: the ten-second round carries on through it
+    // Following moves the map every second: the regular round carries on through it
     const onMove = () => { if (!nudgingRef.current) soon(500); };
     const onVisible = () => {
       if (document.hidden) return;

@@ -94,38 +94,11 @@ export class PlanesError extends Error {}
 
 const TIMEOUT_MS = 10000;
 
-/**
- * adsb.lol limits by where a call comes from, and the site's calls leave from
- * Cloudflare addresses it shares with others, so one is refused now and then
- * whatever the app does. The next, a moment later, usually leaves from
- * another and gets through (13 of 14 within three tries, 2026-12-23).
- */
-const RETRY_AFTER_MS = [1500, 3000];
+/** The service's daily allowance is used up (429): worth asking again only now and then */
+export class BusyError extends PlanesError {}
 
-class BusyError extends PlanesError {}
-
-/** Wait, unless the call is given up on first */
-const pause = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
-  const stop = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
-  const timer = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
-  if (signal?.aborted) stop();
-  else signal?.addEventListener('abort', stop, { once: true });
-});
-
-/** A lookup, asked again when the service is busy. Throws a PlanesError that says what happened; an abort passes through. */
+/** One call to /api/planes. Throws a PlanesError that says what happened; an abort passes through. */
 const ask = async (path: string, signal?: AbortSignal): Promise<Plane[]> => {
-  for (const wait of RETRY_AFTER_MS) {
-    try {
-      return await askOnce(path, signal);
-    } catch (error) {
-      if (!(error instanceof BusyError)) throw error;
-    }
-    await pause(wait, signal);
-  }
-  return askOnce(path, signal);
-};
-
-const askOnce = async (path: string, signal?: AbortSignal): Promise<Plane[]> => {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   let res: Response;
   try {
@@ -134,7 +107,7 @@ const askOnce = async (path: string, signal?: AbortSignal): Promise<Plane[]> => 
     if (signal?.aborted) throw error;
     throw new PlanesError(timeout.aborted ? 'The plane data took too long to arrive.' : 'Couldn’t reach the plane data. Check your connection.');
   }
-  if (res.status === 429) throw new BusyError('The plane data service is busy. It will try again shortly.');
+  if (res.status === 429) throw new BusyError('The free plane data service has reached its limit for now. Planes will keep trying.');
   if (!res.ok) throw new PlanesError('The plane data service isn’t answering right now.');
   try {
     return toPlanes(await res.json());
@@ -239,7 +212,7 @@ export const MAX_COAST_SECONDS = 30;
 /**
  * Where a plane has got to `seconds` after its position was heard, if it kept
  * its speed and track. Between updates the map moves each plane this way, so
- * it glides instead of jumping every ten seconds. Never more than
+ * it glides instead of jumping at each one. Never more than
  * MAX_COAST_SECONDS, and never for a plane on the ground.
  */
 export const coast = (plane: Plane, seconds: number): { lat: number; lon: number } => {
@@ -259,7 +232,7 @@ export interface TrailPoint {
 
 /** A trail starts again after a silence this long, so a gap is never drawn as a straight line the plane didn't fly */
 export const TRAIL_GAP_MS = 45000;
-/** The most points a trail keeps: at one every ten seconds, the last twenty minutes */
+/** The most points a trail keeps: at one every twenty seconds, the last forty minutes */
 export const TRAIL_POINTS = 120;
 
 /**

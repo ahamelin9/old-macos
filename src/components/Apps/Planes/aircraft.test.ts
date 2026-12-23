@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  altitudeText, cleanQuery, climbText, coast, distanceNm, extendTrail, findPlanes, headingText, lookupOrder, looksLikeTicketFlight,
+  altitudeText, BusyError, cleanQuery, climbText, coast, distanceNm, extendTrail, findPlanes, headingText, lookupOrder, looksLikeTicketFlight,
   nearPath, planeLabel, planesNear, PlanesError, positionText, routeFits, speedText, toPlanes, wrapLon, type Airport, type Plane,
 } from './aircraft';
 import { toAirframe, toRoute } from './adsbdb';
@@ -115,35 +115,11 @@ describe('looking a plane up', () => {
       expect(asked).toHaveLength(2);
     });
 
-    it('says the service is busy on a 429, and not answering on a 502', async () => {
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-      const refusing = vi.fn(async () => reply([], 429));
-      vi.stubGlobal('fetch', refusing);
-      const refused = expect(planesNear(40, -74, 20)).rejects.toThrow(/busy/);
-      await vi.runAllTimersAsync();
-      await refused;
-      expect(refusing).toHaveBeenCalledTimes(3);
-      vi.useRealTimers();
+    it('says the allowance is used up on a 429, and not answering on a 502', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => reply([], 429)));
+      await expect(planesNear(40, -74, 20)).rejects.toThrow(BusyError);
       vi.stubGlobal('fetch', vi.fn(async () => reply([], 502)));
       await expect(planesNear(40, -74, 20)).rejects.toThrow(PlanesError);
-    });
-
-    it('asks again when refused once, and stops asking when given up on', async () => {
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-      const answers = [429, 200];
-      vi.stubGlobal('fetch', vi.fn(async () => reply([], answers.shift())));
-      const found = planesNear(40, -74, 20);
-      await vi.runAllTimersAsync();
-      expect(await found).toEqual([]);
-      const refusing = vi.fn(async () => reply([], 429)), stop = new AbortController();
-      vi.stubGlobal('fetch', refusing);
-      const dropped = expect(planesNear(40, -74, 20, stop.signal)).rejects.toThrow('Aborted');
-      await vi.advanceTimersByTimeAsync(100);
-      stop.abort();
-      await vi.runAllTimersAsync();
-      await dropped;
-      expect(refusing).toHaveBeenCalledTimes(1);
-      vi.useRealTimers();
     });
 
     it('says it could not reach the data when the network fails', async () => {

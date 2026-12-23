@@ -48,11 +48,11 @@ A7 rotorcraft, B1 glider; often missing). A `flight` of filler
 leaves it out. There is no aircraft name, only the type code.
 
 - **Usage:** free and open data (ODbL), so the map's credit line says
-  "Planes: adsb.lol". The app asks once every 10 seconds while its map is
+  "Planes: adsb.lol". The app asks once every 20 seconds while its map is
   showing, and never while minimized, behind Find a Plane, or in a hidden
   browser tab.
 - **It rate-limits bursts, and says so with a 429.** No limit is
-  published. On 2026-11-15, nine `type/` lookups 1.1 s apart from a script
+  published for bursts. On 2026-11-15, nine `type/` lookups 1.1 s apart from a script
   were answered, then twelve in a row got 429; a later run 4 s apart still
   got three 429s in fourteen (the app's own checks were running too). So:
   never loop over types or planes, in the app or in a script. Spotter's
@@ -66,15 +66,22 @@ leaves it out. There is no aircraft name, only the type code.
 ## The proxy: `/api/planes`
 
 `functions/api/planes/[[path]].js` (a Cloudflare Pages Function) passes
-`/api/planes/v2/…` to `api.adsb.lol/v2/…`. It holds no key or secret.
+`/api/planes/v2/…` to `api.adsb.lol/v2/…`. Its one secret, a key, is optional.
 
-- **adsb.lol refuses about one call in three from Cloudflare** (429), on the
-  live site and on previews alike (measured 2026-12-23; a direct call was
-  never refused). It limits by the caller's address, and Cloudflare's are
-  shared. Asking again inside the same Function run never helped: it leaves
-  from the same address. A new request usually does, so **the app retries**
-  (`ask` in `aircraft.ts`: after 1.5 s, then 3 s), and a missed round goes
-  unsaid while the planes shown are under 30 seconds old.
+- **adsb.lol allows 500 calls a day for each address without a key**, and
+  answers 429 past that (its own docs, `api.adsb.lol/api/openapi.json`, read
+  2026-12-23; `x-ratelimit-remaining` shows what is left). The Function's
+  calls leave from Cloudflare addresses shared with other sites, so theirs is
+  often gone already, on the live site and on previews. **A quick retry
+  doesn't help**: single `curl`s seemed to get through on a second try (each
+  opens a new connection, which can land on another address), but a real
+  browser keeps one connection and was refused 13 times out of 13.
+- **`ADSBLOL_KEY`** (a secret in the Cloudflare Pages project, never in the
+  repo) is sent as `x-api-key` when it is set. Free keys: 1,000 calls a day by
+  a request form, 7,200 for feeding a receiver. A key adsb.lol turns down
+  (401, 403) is skipped, so one that expires can't take the app down.
+- So the app asks every 20 seconds, not 10 (planes glide in between), and once
+  a minute after a 429. One person watching for an hour is about 180 calls.
 - **adsb.fi can't stand in**: it answers a script, and refuses
   Cloudflare with a 403. It was built, tested on a preview and taken out
   (2026-12-23).
@@ -207,7 +214,7 @@ name, a line about it and its English Wikipedia article.
   `Planes.tsx`): `hex/…` at most every 18 seconds, given up after three
   blanks in a row. Before that, a plane that left the map froze.
 - **Follow asks no oftener.** It moves the map every second, and `nudge`
-  marks those moves so they don't set off a request; the ten-second round
+  marks those moves so they don't set off a request; the regular round
   carries on.
 - **The route line is the shortest way by way of the plane** (`routeLine.ts`),
   not the path flown or filed, and is drawn only when `routeFits` passes. The
@@ -272,7 +279,7 @@ name, a line about it and its English Wikipedia article.
   calls took 9 to 10 seconds (two ran into its 10-second limit and answered
   504, "did not answer"); a minute later the same calls took about 2
   seconds, against 1 second direct. The app shows "took too long" and asks
-  again in 10 seconds, so it mends itself. A new deploy serves the site's own page (HTML, status 200)
+  again in 20 seconds, so it mends itself. A new deploy serves the site's own page (HTML, status 200)
   for `/api/planes/…` until it is live: check the content type, not just
   the status.
 

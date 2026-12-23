@@ -22,7 +22,7 @@
 //    likely ones, nothing overhead, no location; "I saw it", the Spotter's Log
 //    (kept over a reload, removed from) and the Spotted stamp;
 //  - the chosen plane leaves a trail of where it has been heard;
-//  - planes glide between updates, are asked for again about every 10 s, and
+//  - planes glide between updates, are asked for again about every 20 s, and
 //    are not asked for while the window is minimized;
 //  - a searched place moves the map and asks for planes there; Near Me says
 //    so when location is refused;
@@ -42,7 +42,7 @@
 //    and Spotter's Picks are two across;
 //  - in the small window the panel lies over the map and nothing spills
 //    sideways; maximized it sits beside the map.
-// About a minute, 11 of them proving a minimized window stays quiet.
+// About a minute and a half, 21 s of it proving a minimized window stays quiet.
 import { launch, sleep } from './cdp.mjs';
 
 const [appUrl, outDir] = process.argv.slice(2);
@@ -265,7 +265,7 @@ try {
   const before = await t.ev(spot);
   await t.waitFor(`${spot} !== ${JSON.stringify(before)}`, 'the plane to move', 8000);
   t.check('a plane glides on between updates', (await t.ev(`${asked('point/')}.length`)) === calls, `${before} → ${await t.ev(spot)}`);
-  await t.waitFor(`${asked('point/')}.length > ${calls}`, 'the next update', 14000);
+  await t.waitFor(`${asked('point/')}.length > ${calls}`, 'the next update', 24000);
   t.check('planes are asked for again by themselves', true);
   // Leaflet merges points along a straight line, so the trail is judged by its length, not its points
   await t.waitFor(`${app}.querySelector('path.planes-trail')`, 'the trail', 5000);
@@ -276,7 +276,7 @@ try {
   await t.ev(press('.planes-follow'));
   await t.waitFor(`(() => { const p = ${placing('UAL188')}; return p && Math.abs(p.x) <= 2 && Math.abs(p.y) <= 2; })()`, 'the map on the plane', 4000);
   const followed = await t.ev(`${asked('point/')}.length`), pane = `${app}.querySelector('.leaflet-map-pane').style.transform`, paneWas = await t.ev(pane);
-  await sleep(3500);   // three of its one-second steps: the map moves with the plane, and nothing more is asked than the ten-second round
+  await sleep(3500);   // three of its one-second steps: the map moves with the plane, and nothing more is asked than the regular round
   const kept = await t.ev(placing('UAL188'));
   t.check('Follow keeps the map on the plane as it flies', (await t.ev(pane)) !== paneWas && Math.abs(kept.x) <= 2 && Math.abs(kept.y) <= 2, JSON.stringify(kept));
   t.check('and asks for planes no oftener', (await t.ev(`${asked('point/')}.length`)) - followed <= 1, `${followed} → ${await t.ev(`${asked('point/')}.length`)}`);
@@ -293,7 +293,7 @@ try {
   await t.ev(`${win}.querySelector('.window-minimize').click()`);
   await t.settle();
   const quiet = await t.ev(`${asked('point/')}.length`);
-  await sleep(11000);   // longer than one refresh: proves nothing is asked meanwhile
+  await sleep(21000);   // longer than one refresh: proves nothing is asked meanwhile
   t.check('a minimized window asks for nothing', (await t.ev(`${asked('point/')}.length`)) === quiet, `${quiet} → ${await t.ev(`${asked('point/')}.length`)}`);
   await t.ev(`[...document.querySelectorAll('.dock-item')].find(d => d.textContent.trim() === 'Planes').click()`);
   await t.settle();
@@ -392,10 +392,8 @@ try {
   t.check('an unknown one is "not being picked up", not "not flying"', /being picked up right now/.test(await t.ev(text('.planes-find-note'))) && !(await t.ev(`!!${app}.querySelector('.planes-results')`)));
 
   await t.ev(`window.__sky.status = 429`);
-  const refused = (await t.ev(asked('type/A388'))).length;
   await find('A388');
-  t.check('a refused lookup is asked three times before it gives up', (await t.ev(asked('type/A388'))).length - refused === 3);
-  t.check('a busy service says it is busy, not "nothing found"', /busy/.test(await t.ev(text('.planes-find-note'))), await t.ev(text('.planes-find-note')));
+  t.check('a service past its limit says so, not "nothing found"', /reached its limit/.test(await t.ev(text('.planes-find-note'))), await t.ev(text('.planes-find-note')));
   await t.ev(`window.__sky.status = 200`);
 
   await find('A388');
@@ -452,7 +450,7 @@ try {
   t.check('the visitor and the plane are both in sight', (await t.ev(placing('BAW777'))).clear && await t.ev(`!!${app}.querySelector('.planes-you')`), JSON.stringify(await t.ev(placing('BAW777'))));
   // It flies south, to where the panel would hide it: the next round brings it back into sight
   await t.ev(`window.__sky.near = window.__sky.near.map(p => p.hex === 'bbb001' ? { ...p, lat: 45.40, lon: -122.70 } : p)`);
-  await t.waitFor(`/^Look south/.test(${text('.planes-look-words')})`, 'it to have flown on', 14000);
+  await t.waitFor(`/^Look south/.test(${text('.planes-look-words')})`, 'it to have flown on', 24000);
   await t.settle();
   t.check('and stay in sight as it flies on, with the words to match', (await t.ev(placing('BAW777'))).clear, await t.ev(text('.planes-look-words')) + JSON.stringify(await t.ev(placing('BAW777'))));
   t.check('no emergency is made up', !(await t.ev(`!!${app}.querySelector('.planes-emergency')`)));
@@ -501,10 +499,10 @@ try {
   // ---- A chosen plane that flies off the map is still kept up with
   await t.ev(`window.__sky.near = [{ hex: 'bbb005', flight: 'QXE5    ', r: 'N5QX', t: 'E75L', category: 'A3', alt_baro: 20000, gs: 400, track: 90, lat: 45.53, lon: -122.6, seen_pos: 0.2 }]`);
   await t.ev(`${tab('Sky')}.click()`);
-  await t.waitFor(marker('QXE5'), 'the new plane', 12000);
+  await t.waitFor(marker('QXE5'), 'the new plane', 24000);
   await t.ev(`${marker('QXE5')}.click()`);
   await t.ev(`window.__sky.hex = { ...window.__sky.near[0], alt_baro: 24500, lon: -121 }; window.__sky.near = []`);
-  await t.waitFor(`/24,500 ft/.test(${text('.planes-info-summary')})`, 'news of it from off the map', 15000);
+  await t.waitFor(`/24,500 ft/.test(${text('.planes-info-summary')})`, 'news of it from off the map', 25000);
   t.check('a chosen plane off the map still updates, and isn\'t called lost', !(await t.ev(`!!${app}.querySelector('.planes-info-foot')`)) && (await t.ev(asked('hex/bbb005'))).length === 1);
 
   t.finish();
