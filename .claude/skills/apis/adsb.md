@@ -68,10 +68,20 @@ leaves it out. There is no aircraft name, only the type code.
 `functions/api/planes/[[path]].js` (a Cloudflare Pages Function) passes
 `/api/planes/v2/…` to `api.adsb.lol/v2/…`. It holds no key or secret.
 
+- **When adsb.lol refuses or takes over 5 seconds, it asks adsb.fi**
+  (`opendata.adsb.fi/api`, no key, the same reply shape), and leaves
+  adsb.lol alone for a minute. On 2026-12-23 the preview site got 429 every
+  time while the live site, same Function, got 200 every time: adsb.lol
+  limits by the caller's address, and Cloudflare's are shared. `X-Planes-Source`
+  on a reply says which answered. Paths differ: `v3/lat/…/lon/…/dist/…`,
+  `v2/registration/…`; `v2/hex`, `v2/callsign` and `v2/mil` match. It has **no
+  lookup by type** (400), so Spotter's Picks can still say busy. The map
+  credits both. Tests: `scripts/planes-proxy.test.mjs`.
+
 - Only the six paths above get through (a regular expression), so it is
   not an open relay. Anything else is a 404.
-- It answers 429 when adsb.lol does, 502 for any other refusal and 504 on
-  no answer in 10 s; `aircraft.ts` turns each into its own message.
+- With neither answering: 429 when busy, 502 for any other refusal, 504 for
+  no answer; `aircraft.ts` turns each into its own message.
 - Replies carry `Cache-Control: public, max-age=5`, and the Function keeps
   each good reply in Cloudflare's cache for those five seconds
   (`caches.default`), so several visitors over one city cost adsb.lol one

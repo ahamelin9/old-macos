@@ -113,7 +113,7 @@ const PROJECTS: AppNode[] = [
       'Leaflet maps with a shape for each kind of aircraft, and skeleton loaders while pictures arrive',
       'On a phone: bigger tap targets and the chosen plane as a sheet at the bottom'
     ],
-    services: ['adsb.lol', 'adsbdb', 'planespotters.net', 'Wikipedia', 'Wikidata', 'OpenStreetMap (Photon, Nominatim and map tiles)']
+    services: ['adsb.lol', 'adsb.fi', 'adsbdb', 'planespotters.net', 'Wikipedia', 'Wikidata', 'OpenStreetMap (Photon, Nominatim and map tiles)']
   },
   {
     id: 'project-pokemon',

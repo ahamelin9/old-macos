@@ -25,7 +25,7 @@ import { kindOf, type Kind } from './shapes';
 import SpottersLog from './SpottersLog';
 import { fetchPhoto, type PlanePhoto } from './photos';
 import { fetchPickImages, MILITARY, PICKS, wikiLink, type Pick, type PickImage } from './picks';
-import { planeIcon, removeMap } from './marker';
+import { planeIcon, PLANES_CREDIT, removeMap } from './marker';
 import { fetchTypeInfo, type TypeInfo } from './typeInfo';
 import WorldMap, { MOST_ON_MAP } from './WorldMap';
 import './Planes.css';
@@ -249,7 +249,7 @@ const Planes: React.FC = () => {
     // The credits OpenStreetMap's tile policy and adsb.lol's licence ask for
     const credit = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
     L.tileLayer(OSM_TILES, { maxZoom: 18, attribution: OSM_CREDIT }).addTo(map);
-    credit.addAttribution('Planes: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>');
+    credit.addAttribution(PLANES_CREDIT);
     // At the top, clear of the chosen plane's panel along the bottom
     L.control.zoom({ position: 'topright' }).addTo(map);
     // Taking hold of the map lets go of the plane

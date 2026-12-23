@@ -189,7 +189,7 @@ try {
   t.check('a press elsewhere puts the filter away', true);
   t.check('a plane on the ground is marked as one, by its tail number', await t.ev(`${marker('N123AB')}.classList.contains('planes-marker-ground')`));
   const credit = await t.ev(text('.leaflet-control-attribution'));
-  t.check('the map credits OpenStreetMap and adsb.lol', /OpenStreetMap/.test(credit) && /adsb\.lol/.test(credit), credit);
+  t.check('the map credits OpenStreetMap, adsb.lol and adsb.fi', /OpenStreetMap/.test(credit) && /adsb\.lol/.test(credit) && /adsb\.fi/.test(credit), credit);
   t.check('nothing spills sideways at 400x300', await t.ev(`${app}.scrollWidth <= ${app}.clientWidth && ${app}.querySelector('.planes-toolbar').scrollWidth <= ${app}.querySelector('.planes-toolbar').clientWidth`),
     await t.ev(`${app}.clientWidth + ' wide, toolbar needs ' + ${app}.querySelector('.planes-toolbar').scrollWidth`));
   await t.shot('planes-small.png');
@@ -221,6 +221,7 @@ try {
   t.check('a photo of that airframe, linked to its page and credited to its photographer', photo.src.endsWith('2004988_280.jpg') && photo.link.startsWith('https://www.planespotters.net/photo/2004988/')
     && photo.credit === '© OMGcat, planespotters.net' && photo.alt === 'N24979, photographed by OMGcat', JSON.stringify(photo));
   await t.waitFor(`${app}.querySelector('.planes-photo .mac-loaded')`, 'the photo to load', 8000);
+  await t.settle();   // it fades in from nothing
   t.check('once loaded, the skeleton gives way to the photo', await t.ev(`(() => { const box = ${app}.querySelector('.planes-photo .planes-photo-box'); return !box.classList.contains('mac-skeleton') && getComputedStyle(box.querySelector('img')).opacity !== '0'; })()`));
   t.check('the photo fits inside the small panel', await t.ev(`(() => { const p = ${app}.querySelector('.planes-photo').getBoundingClientRect(), i = ${app}.querySelector('.planes-info').getBoundingClientRect(); return p.left >= i.left && p.right <= i.right && p.width > 80; })()`));
   await t.ev(press('.planes-filter-button'));
