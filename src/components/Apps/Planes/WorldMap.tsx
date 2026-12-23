@@ -6,7 +6,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { OSM_CREDIT, OSM_TILES } from '../FieldGuide/osm';
 import { planeLabel, type Plane } from './aircraft';
-import { planeIcon } from './marker';
+import { planeIcon, removeMap } from './marker';
 import { kindOf } from './shapes';
 
 /** The most planes drawn: every Boeing 737 in the air would be thousands of markers */
@@ -50,7 +50,7 @@ const WorldMap: React.FC<WorldMapProps> = ({ planes, onPick }) => {
     resizeObserver.observe(canvas);
     return () => {
       resizeObserver.disconnect();
-      map.remove();
+      removeMap(map);
       mapRef.current = null;
       layerRef.current = null;
     };

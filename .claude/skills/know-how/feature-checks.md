@@ -152,7 +152,7 @@ Lessons from writing it:
 node .claude/skills/know-how/planes-check.mjs http://127.0.0.1:5173
 ```
 
-About 50 seconds, 11 of them proving a minimized window asks for nothing;
+About a minute, 11 seconds of it proving a minimized window asks for nothing;
 its last part is a 390px touch phone.
 Its header lists every check. **The sky is made up in the script** (three
 planes over New York, three A380s around the world): the page's `fetch`
@@ -165,6 +165,11 @@ adsb.lol reply instead.
 
 Lessons from writing it:
 
+- **The sky can be swapped mid-run**: `window.__sky.near` replaces the planes
+  round the map and `window.__sky.hex` answers for one airframe, which is how
+  What's overhead? and a plane flying off the map are checked (2026-12-23).
+- **Map tiles fill the browser's 250-entry resource list**, and later calls
+  then go uncounted: the check calls `performance.setResourceTimingBufferSize`.
 - **A check on live-moving data needs its own data.** A recorded sky would
   replay the same way, but nobody could say what the panel should read.
   Made-up planes give exact expectations ("552 mph (480 kt)") and cases the

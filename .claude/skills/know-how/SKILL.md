@@ -28,7 +28,7 @@ short however much the list grows.
 | Check System Preferences: every setting, reloads, uploads, Restore Defaults, storage blocked, sizes | [Does System Preferences still work?](shell-checks.md#does-system-preferences-still-work) |
 | Check dark mode: System following the computer live, Light and Dark, the first paint, reloads, the Appearance tiles | [Does dark mode still work?](shell-checks.md#does-dark-mode-still-work) |
 | Check the Apple menu: opening and closing, the keyboard, every row, Sleep, Restart, the phone | [Does the Apple menu still work?](shell-checks.md#does-the-apple-menu-still-work) |
-| Check Planes: the map, the chosen plane's panel, refreshing, place search, Find a Plane | [Does Planes still work?](feature-checks.md#does-planes-still-work) |
+| Check Planes: the map, the chosen plane's panel, Follow, What's overhead?, the Spotter's Log, refreshing, place search, Find a Plane | [Does Planes still work?](feature-checks.md#does-planes-still-work) |
 | Check minimize: apps keep their state, the Dock's tiles and triangles, Dock clicks, the Scale effect, the window buttons, the phone | [Does minimize still work?](shell-checks.md#does-minimize-still-work) |
 | A playing `<audio>` barely moves in headless Chrome, Music has no `<audio>`, a check comes out dark, or a double-click never arrives | [Does minimize still work?](shell-checks.md#does-minimize-still-work), lessons |
 | Check the Wii theme: choosing it, the HOME Menu, the grid with mouse, keys and touch, channels full screen, state kept, back to the Mac, reloads, dark, the phone | [Does the Wii theme still work?](shell-checks.md#does-the-wii-theme-still-work) |
@@ -36,6 +36,7 @@ short however much the list grows.
 | A finger slide in a check lights nothing past the first touch, or closing a menu on pointerdown leaves the focus on `<body>` or presses what was behind it | [Does the Wii theme still work?](shell-checks.md#does-the-wii-theme-still-work), lessons |
 | A highlight or colour looks missing in a screenshot | [Does the Apple menu still work?](shell-checks.md#does-the-apple-menu-still-work), lessons |
 | Find text too faint to read, in dark or light; what's left over | [Is any text too faint to read?](checking.md#is-any-text-too-faint-to-read) |
+| "reading '_leaflet_pos'" after a map closes | [maps-and-layout.md](maps-and-layout.md#cannot-read-properties-of-undefined-reading-_leaflet_pos) |
 | Planes says the plane data isn't answering, but only in dev | [Planes says the plane data isn't answering, in dev only](checking.md#planes-says-the-plane-data-isnt-answering-in-dev-only) |
 | Nothing works on the port the preview reported | [The dev server isn't on the port the preview says](checking.md#the-dev-server-isnt-on-the-port-the-preview-says) |
 | `npm run lint` reports a problem | [`npm run lint` fails](checking.md#npm-run-lint-fails) |

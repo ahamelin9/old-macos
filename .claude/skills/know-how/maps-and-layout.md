@@ -223,3 +223,16 @@ Part of the `know-how` skill. The index is in `SKILL.md`.
   browser's bars do: the old CSS fails that (its top 34px above the
   screen), the new passes.
 
+## "Cannot read properties of undefined (reading '_leaflet_pos')"
+
+*2026-12-23*
+
+- **Symptom:** a page error now and then after an app with a map closes.
+- **Cause:** the map was closed while a zoom was playing. Leaflet ends a
+  zoom on a 250 ms timer that `map.remove()` doesn't cancel. Harmless, but
+  it fails a check's "no page errors".
+- **Fix:** Planes takes its maps down with `removeMap` (`Planes/marker.ts`),
+  which says no zoom is playing first. Field Guide's maps still use
+  `map.remove()`; do the same there if it ever shows.
+- **Check:** press + on the map and close the window at once
+  (`planes-check.mjs` does).

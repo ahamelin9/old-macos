@@ -17,10 +17,11 @@ Nominatim's reverse lookup for the place a found plane is over.
 4. [planespotters.net: a photo of the airframe](#planespottersnet-a-photo-of-the-airframe)
 5. [Shapes on the map](#shapes-on-the-map)
 6. [Spotter's Picks](#spotters-picks)
-7. [How the app keeps it right](#how-the-app-keeps-it-right)
-8. [Known issues](#known-issues)
-9. [Ideas not done yet](#ideas-not-done-yet)
-10. [Probe](#probe)
+7. [What's overhead?, and the Spotter's Log](#whats-overhead-and-the-spotters-log)
+8. [How the app keeps it right](#how-the-app-keeps-it-right)
+9. [Known issues](#known-issues)
+10. [Ideas not done yet](#ideas-not-done-yet)
+11. [Probe](#probe)
 
 ## adsb.lol: where the planes are
 
@@ -33,7 +34,7 @@ old. No key. `https://api.adsb.lol/v2/…`:
 | `callsign/{UAL188}` | Aircraft sending that callsign (the airline's three-letter ICAO code and the number, not the ticket's "UA188") |
 | `reg/{N24979}` | The aircraft with that tail number (hyphens as painted: `G-XLEA`) |
 | `type/{A388}` | Every aircraft of that ICAO type heard right now, anywhere. A common type (B738) is thousands of rows and over a megabyte |
-| `hex/{a254dd}` | One airframe by its 24-bit address (not used yet) |
+| `hex/{a254dd}` | One airframe by its 24-bit address: how a chosen plane that is off the map is kept up with |
 | `mil` | Every military aircraft heard right now, anywhere, in one call (62 to 109 on the days tried) |
 
 Each reply is `{ ac: [...] }`; nothing found is an empty `ac`, with status
@@ -166,7 +167,43 @@ name, a line about it and its English Wikipedia article.
   SPIT, P51, DC3, CL2T, SHIP) had none in the air when tried and rest on
   ICAO's designator list.
 
+## What's overhead?, and the Spotter's Log
+
+*2026-12-23.* `overhead.ts` (sums and words, no calls), `log.ts`,
+`PlanePanel.tsx`, `SpottersLog.tsx`.
+
+- **One call:** `point/…/30` round the visitor, on the press of the button.
+- **Ranked by height in the sky, not distance**: a jet 3 miles off at 30,000
+  ft is easier to see than one 10 miles off at 2,000 ft. A plane counts at 15
+  degrees or more above the horizon, or within 2.5 nm at any height.
+- **The last minute counts too**: each plane is run back along its track, as
+  a high jet's sound takes half a minute to arrive. It assumes straight
+  flight, so a turning plane can be ranked wrong; the next three are offered
+  under "Not it?".
+- **Altitudes are above the sea.** The visitor's own height is taken off when
+  the browser gives it (phones do, computers mostly don't), so on high ground
+  a computer puts planes higher in the sky than they are.
+- A location good only to 3 km or worse gets a warning in the panel.
+- **Nothing enters the log by itself.** The app's answer is a guess, so the
+  visitor presses "I saw it". One entry a type code; the same airframe counts
+  once a day. Saved in localStorage (`macos-1999-spotters-log-v1`), per
+  browser. Safari clears a site's storage after seven days of Safari use
+  without a visit.
+
 ## How the app keeps it right
+
+- **A chosen plane off the map is still asked for** (`keepUp` in
+  `Planes.tsx`): `hex/…` at most every 18 seconds, given up after three
+  blanks in a row. Before that, a plane that left the map froze.
+- **Follow asks no oftener.** It moves the map every second, and `nudge`
+  marks those moves so they don't set off a request; the ten-second round
+  carries on.
+- **The route line is the shortest way by way of the plane** (`routeLine.ts`),
+  not the path flown or filed, and is drawn only when `routeFits` passes. The
+  miles to go are in a straight line. No arrival time: it would be a guess.
+- **Emergency codes**: 7700 and 7600 are flagged, with a note that they can be
+  set by mistake. 7500 (hijack) is left out on purpose, as false alarms are
+  common.
 
 - **A route is checked against where the plane is** (`routeFits`). adsbdb
   lists what a flight number usually flies, and airlines reuse numbers. On
@@ -206,11 +243,12 @@ name, a line about it and its English Wikipedia article.
   first request until their position arrives, three seconds at most, so
   no call is spent on the wrong city.
 - **On a phone** (under 800px, or any touch screen) the tabs, buttons,
-  filter and rows are big enough to tap, the place box is 16px, the filter
-  lies in a row along the top of the map, and the chosen plane is a sheet
-  at the bottom. Planes is the last of the phone Dock's five (Safari gave
+  filter and rows are big enough to tap and the place box is 16px. The
+  chosen plane is a strip along the bottom of a small window, a fuller sheet
+  in a tall one, and beside the map in a wide one (`Planes.css`, by the
+  window's size). Planes is the last of the phone Dock's five (Safari gave
   up its place, 2026-11-16).
-- **A filter hides kinds of aircraft** (the six of `shapes.ts`), with a
+- **The Filter button hides kinds of aircraft** (the six of `shapes.ts`), with a
   count of each in view. It only hides markers: the same planes are asked
   for, and the chosen plane stays whatever its kind.
 - **The circle asked for is the map's**, middle to corner, with the spot
@@ -236,6 +274,9 @@ name, a line about it and its English Wikipedia article.
   adsb.lol and answered; it is the stand-in if adsb.lol goes away.
 
 ## Ideas not done yet
+
+- Carrying the Spotter's Log between a phone and a computer: it would need an
+  account or a file to move across.
 
 - The whole of a flight's path so far. The trail only knows what the app
   has heard; adsb.lol's map keeps full traces, but its API doesn't offer

@@ -11,15 +11,21 @@ import LoadingImage from '../../Kit/LoadingImage';
 import { OSM_CREDIT, OSM_TILES } from '../FieldGuide/osm';
 import { PHOTON, toPlaceSuggestions, type PlaceSuggestion } from '../FieldGuide/photon';
 import {
-  altitudeText, climbText, coast, distanceNm, extendTrail, findPlanes, headingText, MAX_RADIUS_NM, militaryPlanes, planeLabel, planesNear, PlanesError,
-  positionText, routeFits, speedText, type Found, type Plane, type TrailPoint,
+  altitudeText, coast, distanceNm, extendTrail, findPlanes, MAX_RADIUS_NM, militaryPlanes, planeByHex, planeLabel, planesNear, PlanesError,
+  positionText, routeFits, type Found, type Plane, type TrailPoint,
 } from './aircraft';
 import { fetchAirframe, fetchRoute, ticketToCallsign, type Airframe, type Route } from './adsbdb';
-import { overText, placeUnder } from './place';
-import { kindOf, SHAPES, type Kind } from './shapes';
+import KindFilter from './KindFilter';
+import { addSighting, LOG_KEY, readLog, seenToday, writeLog, type Sighting } from './log';
+import { nothingText, overhead, OVERHEAD_RADIUS_NM, type Watcher } from './overhead';
+import { placeUnder } from './place';
+import PlanePanel from './PlanePanel';
+import { routeLine } from './routeLine';
+import { kindOf, type Kind } from './shapes';
+import SpottersLog from './SpottersLog';
 import { fetchPhoto, type PlanePhoto } from './photos';
 import { fetchPickImages, MILITARY, PICKS, wikiLink, type Pick, type PickImage } from './picks';
-import { planeIcon } from './marker';
+import { planeIcon, removeMap } from './marker';
 import { fetchTypeInfo, type TypeInfo } from './typeInfo';
 import WorldMap, { MOST_ON_MAP } from './WorldMap';
 import './Planes.css';
@@ -32,14 +38,25 @@ const REFRESH_MS = 10000;
 const TYPING_MS = 400;
 /** The most rows the Find list draws (every Boeing 737 in the air is thousands) */
 const MOST_ROWS = 100;
+/** A chosen plane that has left the map is asked for by itself, no more often than this (never far past what coast carries it) … */
+const KEEP_UP_MS = 18000;
+/** … and given up on after this many blanks in a row */
+const KEEP_UP_TRIES = 3;
+/** A location no better than this (metres) is worth a warning: a computer guessing from its network can be miles out */
+const ROUGH_METRES = 3000;
 
-type Tab = 'map' | 'find';
+type Tab = 'map' | 'find' | 'log';
 
-/** The filter's buttons, smallest aircraft first, with the name each kind goes by */
-const KINDS: [Kind, string][] = [
-  ['light', 'Light planes'], ['helicopter', 'Helicopters'], ['prop', 'Turboprops'],
-  ['jet', 'Jets'], ['heavy', 'Wide-body jets'], ['four', 'Four-engine giants'],
-];
+/** What "What's overhead?" found, and where from */
+interface OverheadAnswer {
+  watcher: Watcher;
+  /** The likeliest few, best first */
+  planes: Plane[];
+  roughMiles: number | null;
+}
+
+const isLocationError = (error: unknown): error is GeolocationPositionError =>
+  typeof error === 'object' && error !== null && 'code' in error && 'PERMISSION_DENIED' in error;
 
 /** Airline flights send three letters and a number (UAL188); a private plane sends its tail number, which has no route */
 const hasRoute = (flight: string) => /^[A-Z]{3}\d/.test(flight);
@@ -54,6 +71,18 @@ const Planes: React.FC = () => {
   const markersRef = useRef(new Map<string, { marker: L.Marker; track: number; onGround: boolean; kind: Kind }>());
   /** The latest planes and when they arrived, for moving them between updates */
   const latestRef = useRef<{ planes: Plane[]; at: number }>({ planes: [], at: 0 });
+  /** The chosen plane when it is off the map and was asked for by itself, and when that arrived */
+  const awayRef = useRef<{ plane: Plane; at: number } | null>(null);
+  const keepUpRef = useRef({ hex: '', misses: 0, askedAt: -Infinity });
+  const infoRef = useRef<HTMLElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
+  /** Is the map being kept on what "What's overhead?" found? */
+  const tendingRef = useRef(false);
+  /** The chosen plane's usual route, drawn on the map */
+  const routeDrawnRef = useRef<{ route: Route; behind: L.Polyline; ahead: L.Polyline } | null>(null);
+  /** True while the app itself moves the map to follow a plane, or a zoom is playing */
+  const nudgingRef = useRef(false);
+  const zoomingRef = useRef(false);
   /** Where each plane in view has been heard since the app began watching it (aircraft.ts, extendTrail) */
   const trailsRef = useRef(new Map<string, TrailPoint[]>());
   /** The chosen plane's trail, drawn on the map */
@@ -62,6 +91,12 @@ const Planes: React.FC = () => {
   const [mapError, setMapError] = useState<string | null>(null);
   const [tooWide, setTooWide] = useState(false);
   const [selected, setSelected] = useState<Plane | null>(null);
+  /** The plane being kept up with though it is off the map, by airframe */
+  const [awayHex, setAwayHex] = useState<string | null>(null);
+  /** Is the map being kept on the chosen plane? */
+  const [following, setFollowing] = useState(false);
+  /** Is the panel showing everything? */
+  const [more, setMore] = useState(false);
   /** False only while a visitor who has already allowed location waits for it, so the first planes asked for are their own */
   const [placed, setPlaced] = useState(false);
   /** The kinds of aircraft hidden from the map (shapes.ts) */
@@ -74,6 +109,21 @@ const Planes: React.FC = () => {
   const [locating, setLocating] = useState(false);
   const typingRef = useRef<number | undefined>(undefined);
   const placeRequestRef = useRef<AbortController | null>(null);
+
+  // ---- What's overhead?
+  const [answer, setAnswer] = useState<OverheadAnswer | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
+  /** What it said when nothing was overhead */
+  const [skyNote, setSkyNote] = useState<string | null>(null);
+  const overheadRequestRef = useRef<AbortController | null>(null);
+
+  // ---- The Spotter's Log (log.ts), followed when another tab of the browser changes it
+  const [log, setLog] = useState<Sighting[]>(readLog);
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => { if (event.key === LOG_KEY || event.key === null) setLog(readLog()); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // ---- Find a plane
   const [findText, setFindText] = useState('');
@@ -104,18 +154,70 @@ const Planes: React.FC = () => {
   const selectedRef = useRef<Plane | null>(null);
   useEffect(() => { selectedRef.current = selected; }, [selected]);
 
+  /** Choose a plane, or none. Following is for one plane at a time. */
+  const choose = useCallback((plane: Plane | null, follow = false) => {
+    if (plane?.hex !== selectedRef.current?.hex) {
+      keepUpRef.current = { hex: '', misses: 0, askedAt: -Infinity };
+      awayRef.current = null;
+      setAwayHex(null);
+      setFollowing(follow);
+    } else if (follow) setFollowing(true);
+    if (plane) setSkyNote(null);
+    setSelected(plane);
+  }, []);
+
+  /** Where a plane has glided to by now. One not heard lately stays where it was. */
+  const whereIs = useCallback((plane: Plane): { lat: number; lon: number } => {
+    const now = performance.now(), { planes: list, at } = latestRef.current, away = awayRef.current;
+    const heard = list.find(p => p.hex === plane.hex);
+    if (heard) return coast(heard, heard.positionAge + (now - at) / 1000);
+    if (away?.plane.hex === plane.hex) return coast(away.plane, away.plane.positionAge + (now - away.at) / 1000);
+    return { lat: plane.lat, lon: plane.lon };
+  }, []);
+
+  /**
+   * The part of the map nothing lies over, in the map's own pixels: all of it
+   * when the panel sits beside the map; else what is above the panel and
+   * below the buttons, or, when that is too thin, between the buttons and the zoom.
+   */
+  const clearArea = useCallback(() => {
+    const canvas = canvasRef.current!.getBoundingClientRect(), panel = infoRef.current, buttons = buttonsRef.current;
+    const whole = { left: 0, right: canvas.width, top: 0, bottom: canvas.height };
+    if (!panel || !buttons || getComputedStyle(panel).position !== 'absolute') return whole;
+    const bottom = Math.max(0, panel.getBoundingClientRect().top - canvas.top);
+    const last = buttons.lastElementChild!.firstElementChild!.getBoundingClientRect();
+    return bottom < 150
+      ? { left: last.right - canvas.left, right: canvas.width - 46, top: 0, bottom }
+      : { ...whole, top: last.bottom - canvas.top, bottom };
+  }, []);
+
+  /** The padding that fits something into the clear part of the map */
+  const clearPadding = useCallback((): L.FitBoundsOptions => {
+    const area = clearArea(), size = mapRef.current!.getSize();
+    return { paddingTopLeft: [area.left + 24, area.top + 20], paddingBottomRight: [size.x - area.right + 24, size.y - area.bottom + 20] };
+  }, [clearArea]);
+
+  /** Move the map without that counting as the visitor's doing, or asking for planes again */
+  const nudge = useCallback((move: (map: L.Map) => void) => {
+    if (!mapRef.current) return;
+    nudgingRef.current = true;
+    move(mapRef.current);
+    nudgingRef.current = false;
+  }, []);
+
   const locate = useCallback((quiet = false) => {
     if (!navigator.geolocation) {
       if (!quiet) setPlaceNote('This browser can’t share a location.');
       return;
     }
-    if (!quiet) { setLocating(true); setPlaceNote(null); }
+    if (!quiet) { setLocating(true); setPlaceNote(null); setSkyNote(null); }
     navigator.geolocation.getCurrentPosition(
       position => {
         setPlaced(true);
         setLocating(false);
         setPlace('');
         setSuggestions([]);
+        setFollowing(false);
         mapRef.current?.setView([position.coords.latitude, position.coords.longitude], 10);
       },
       error => {
@@ -138,7 +240,8 @@ const Planes: React.FC = () => {
     const map = L.map(canvas, {
       center: [HOME.lat, HOME.lon],
       zoom: HOME.zoom,
-      minZoom: 4,
+      // Far enough out for a whole route across an ocean
+      minZoom: 2,
       zoomControl: false,
       attributionControl: false,
       worldCopyJump: true,
@@ -147,7 +250,15 @@ const Planes: React.FC = () => {
     const credit = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
     L.tileLayer(OSM_TILES, { maxZoom: 18, attribution: OSM_CREDIT }).addTo(map);
     credit.addAttribution('Planes: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>');
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    // At the top, clear of the chosen plane's panel along the bottom
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    // Taking hold of the map lets go of the plane
+    map.on('dragstart', () => { tendingRef.current = false; setFollowing(false); });
+    map.on('zoomstart', () => {
+      zoomingRef.current = true;
+      if (!nudgingRef.current) tendingRef.current = false;
+    });
+    map.on('zoomend', () => { zoomingRef.current = false; });
     mapRef.current = map;
 
     // Leaflet only watches the browser window; this map changes size with the app's window
@@ -180,7 +291,8 @@ const Planes: React.FC = () => {
       resizeObserver.disconnect();
       markers.clear();
       trailLineRef.current = null;
-      map.remove();
+      routeDrawnRef.current = null;
+      removeMap(map);
       mapRef.current = null;
     };
   }, [locate]);
@@ -195,6 +307,40 @@ const Planes: React.FC = () => {
     let timer: number | undefined;
     let request: AbortController | null = null;
     let stopped = false;
+
+    // The chosen plane, asked for by itself when it isn't among those round the map (followed
+    // here from Find a Plane, or flown on while the map stayed or the window was away)
+    const keepUp = async (list: Plane[], signal: AbortSignal) => {
+      const chosen = selectedRef.current;
+      if (!chosen || list.some(p => p.hex === chosen.hex)) {
+        awayRef.current = null;
+        setAwayHex(null);
+        return;
+      }
+      if (keepUpRef.current.hex !== chosen.hex) keepUpRef.current = { hex: chosen.hex, misses: 0, askedAt: -Infinity };
+      const tries = keepUpRef.current;
+      if (tries.misses >= KEEP_UP_TRIES || performance.now() - tries.askedAt < KEEP_UP_MS) return;
+      const before = tries.askedAt;
+      tries.askedAt = performance.now();
+      try {
+        const plane = await planeByHex(chosen.hex, signal);
+        if (signal.aborted || selectedRef.current?.hex !== chosen.hex) return;
+        if (!plane) {
+          tries.misses++;
+          awayRef.current = null;
+          setAwayHex(null);
+          return;
+        }
+        tries.misses = 0;
+        awayRef.current = { plane, at: performance.now() };
+        trailsRef.current.set(plane.hex, extendTrail(trailsRef.current.get(plane.hex) ?? [], plane, Date.now()));
+        setAwayHex(plane.hex);
+        setSelected(current => (current?.hex === plane.hex ? plane : current));
+      } catch {
+        // Busy or down: the panel keeps what it has. Cut short by a moved map: ask again at once.
+        if (signal.aborted) tries.askedAt = before;
+      }
+    };
 
     const load = async () => {
       request?.abort();
@@ -214,6 +360,8 @@ const Planes: React.FC = () => {
         setMapError(null);
         setTooWide(radius > MAX_RADIUS_NM);
         setSelected(current => (current && list.find(p => p.hex === current.hex)) || current);
+        await keepUp(list, mine.signal);
+        if (mine.signal.aborted) return;
       } catch (error) {
         if (mine.signal.aborted) return;
         setMapError(error instanceof PlanesError ? error.message : 'Something went wrong loading the planes.');
@@ -224,11 +372,17 @@ const Planes: React.FC = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(load, ms);
     };
-    const onMove = () => soon(500);
-    const onVisible = () => { if (!document.hidden) soon(0); };
+    // Following moves the map every second: the ten-second round carries on through it
+    const onMove = () => { if (!nudgingRef.current) soon(500); };
+    const onVisible = () => {
+      if (document.hidden) return;
+      keepUpRef.current.misses = 0;
+      soon(0);
+    };
 
     map.on('moveend', onMove);
     document.addEventListener('visibilitychange', onVisible);
+    keepUpRef.current.misses = 0;
     soon(0);
     return () => {
       stopped = true;
@@ -276,7 +430,7 @@ const Planes: React.FC = () => {
         const marker = L.marker([plane.lat, plane.lon], { icon: planeIcon(plane, kind), title: planeLabel(plane), alt: `Plane ${planeLabel(plane)}`, riseOnHover: true }).addTo(map);
         marker.on('click', () => {
           const now = latestRef.current.planes.find(p => p.hex === plane.hex) ?? (selectedRef.current?.hex === plane.hex ? selectedRef.current : plane);
-          setSelected(now);
+          choose(now);
         });
         entry = { marker, track, onGround: plane.onGround, kind };
         markers.set(plane.hex, entry);
@@ -297,28 +451,130 @@ const Planes: React.FC = () => {
       const line = trailLineRef.current ??= L.polyline([], { className: 'planes-trail', interactive: false }).addTo(map);
       line.setLatLngs(trail.map(p => [p.lat, p.lon]));
     }
-  }, [drawn, selectedHex]);
+  }, [drawn, selectedHex, choose]);
+
+  // What adsbdb says of the chosen plane's flight, and its route when the plane could be on it
+  const airframe = selected ? airframes[selected.hex] : undefined;
+  const route = selected && hasRoute(selected.flight) ? routes[selected.flight] : undefined;
+  const routeShown = selected && route && routeFits(selected, route.origin, route.destination) ? route : null;
+  const routeDrawn = selected?.onGround ? null : routeShown;
+
+  /** The route line, bent to go by way of where the plane is now */
+  const placeRoute = useCallback((at: { lat: number; lon: number }) => {
+    const drawnRoute = routeDrawnRef.current;
+    if (!drawnRoute) return;
+    const line = routeLine(at, drawnRoute.route.origin, drawnRoute.route.destination);
+    drawnRoute.behind.setLatLngs(line.behind);
+    drawnRoute.ahead.setLatLngs(line.ahead);
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current, plane = selectedRef.current;
+    if (!map || !routeDrawn || !plane) return;
+    const at = whereIs(plane);
+    const line = routeLine(at, routeDrawn.origin, routeDrawn.destination);
+    const behind = L.polyline(line.behind, { className: 'planes-route-line', interactive: false });
+    const ahead = L.polyline(line.ahead, { className: 'planes-route-line planes-route-line-ahead', interactive: false });
+    const layer = L.layerGroup([behind, ahead]);
+    // The airports, where the line meets them (past the date line, that is on the next copy of the world)
+    for (const [spot, airport] of [[line.behind[0], routeDrawn.origin], [line.ahead[line.ahead.length - 1], routeDrawn.destination]] as const) {
+      layer.addLayer(L.circleMarker(spot, { radius: 4, className: 'planes-airport', interactive: false })
+        .bindTooltip(airport.code, { permanent: true, direction: 'top', offset: [0, -4], className: 'planes-airport-name' }));
+    }
+    layer.addTo(map);
+    routeDrawnRef.current = { route: routeDrawn, behind, ahead };
+    return () => {
+      layer.remove();
+      routeDrawnRef.current = null;
+    };
+  }, [routeDrawn, whereIs]);
+
+  // Where the visitor stood when they asked what was overhead
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !answer) return;
+    const here = L.circleMarker([answer.watcher.lat, answer.watcher.lon], { radius: 6, className: 'planes-you', interactive: false })
+      .bindTooltip('You', { permanent: true, direction: 'bottom', offset: [0, 5], className: 'planes-airport-name' }).addTo(map);
+    return () => { here.remove(); };
+  }, [answer]);
+
+  // A chosen plane the panel would hide, or that is off the map, is brought to the middle of what is left to see
+  const inTheClear = useCallback((plane: Plane): boolean => {
+    const map = mapRef.current;
+    if (!map) return true;
+    const here = whereIs(plane), at = map.latLngToContainerPoint([here.lat, here.lon]), area = clearArea();
+    const margin = Math.min(18, (area.bottom - area.top) / 3);
+    return at.x > area.left + margin && at.x < area.right - margin && at.y > area.top + margin && at.y < area.bottom - margin;
+  }, [clearArea, whereIs]);
+  const panelKnows = `${!!airframe}${!!routeShown}`;
+  useEffect(() => {
+    const map = mapRef.current, plane = selectedRef.current;
+    if (!map || !selectedHex || !plane) return;
+    // The panel beside the map has just made it narrower
+    map.invalidateSize({ pan: false });
+    if (!inTheClear(plane)) nudge(m => {
+      const here = whereIs(plane), at = m.latLngToContainerPoint([here.lat, here.lon]), area = clearArea();
+      m.panBy([at.x - (area.left + area.right) / 2, at.y - (area.top + area.bottom) / 2], { animate: false });
+    });
+  }, [selectedHex, more, panelKnows, clearArea, inTheClear, nudge, whereIs]);
+
+  // What's overhead: the visitor and the plane both in view, clear of the panel, and kept
+  // so as it flies on, until the visitor moves the map or it is long gone
+  const fitAnswer = useCallback((watcher: Watcher, plane: Plane) => {
+    const here = whereIs(plane);
+    nudge(m => m.fitBounds([[watcher.lat, watcher.lon], [here.lat, here.lon]], { ...clearPadding(), maxZoom: 12, animate: false }));
+  }, [clearPadding, nudge, whereIs]);
+  useEffect(() => {
+    if (!answer?.planes.length) return;
+    tendingRef.current = true;
+    fitAnswer(answer.watcher, answer.planes[0]);
+  }, [answer, fitAnswer]);
+  useEffect(() => {
+    const plane = selectedRef.current;
+    if (!tendingRef.current || !answer || !plane || inTheClear(plane)) return;
+    if (!answer.planes.some(p => p.hex === plane.hex) || distanceNm(answer.watcher.lat, answer.watcher.lon, plane.lat, plane.lon) > OVERHEAD_RADIUS_NM) {
+      tendingRef.current = false;
+      return;
+    }
+    fitAnswer(answer.watcher, plane);
+  }, [planes, answer, fitAnswer, inTheClear]);
 
   // Between updates each plane is carried along its track once a second
-  // (aircraft.ts, coast). A plane not in the latest list stays where it was heard.
+  // (aircraft.ts, coast). A plane not heard lately stays where it was.
   useEffect(() => {
     if (!watching) return;
     const step = () => {
-      const { planes: list, at } = latestRef.current;
-      const elapsed = (performance.now() - at) / 1000;
+      const { planes: list } = latestRef.current;
+      const chosen = selectedRef.current;
       for (const plane of list) {
-        const here = coast(plane, plane.positionAge + elapsed);
+        const here = whereIs(plane);
         markersRef.current.get(plane.hex)?.marker.setLatLng([here.lat, here.lon]);
-        // The trail's end follows the chosen plane as it glides
-        if (plane.hex === selectedRef.current?.hex && trailLineRef.current) {
-          trailLineRef.current.setLatLngs([...(trailsRef.current.get(plane.hex) ?? []).map(p => [p.lat, p.lon] as [number, number]), [here.lat, here.lon]]);
-        }
       }
+      if (!chosen) return;
+      const here = whereIs(chosen);
+      markersRef.current.get(chosen.hex)?.marker.setLatLng([here.lat, here.lon]);
+      // The trail's end and the route's middle follow the chosen plane as it glides
+      trailLineRef.current?.setLatLngs([...(trailsRef.current.get(chosen.hex) ?? []).map(p => [p.lat, p.lon] as [number, number]), [here.lat, here.lon]]);
+      placeRoute(here);
+      if (following && !zoomingRef.current) nudge(map => {
+        const area = clearArea(), size = map.getSize();
+        const middle = map.project([here.lat, here.lon]).add([(size.x - area.left - area.right) / 2, (size.y - area.top - area.bottom) / 2]);
+        map.setView(map.unproject(middle), map.getZoom(), { animate: false });
+      });
     };
     step();
     const timer = window.setInterval(step, 1000);
     return () => window.clearInterval(timer);
-  }, [watching, drawn]);
+  }, [watching, drawn, following, clearArea, nudge, placeRoute, whereIs]);
+
+  /** The whole of the chosen plane's route, airport to airport */
+  const showRoute = () => {
+    const map = mapRef.current, drawnRoute = routeDrawnRef.current;
+    if (!map || !drawnRoute) return;
+    setFollowing(false);
+    tendingRef.current = false;
+    map.fitBounds(drawnRoute.behind.getBounds().extend(drawnRoute.ahead.getBounds()), clearPadding());
+  };
 
   // Who owns the chosen plane, and where its flight usually goes. Asked once a plane a visit (adsbdb.ts keeps the answers).
   const selectedFlight = selected?.flight ?? '';
@@ -357,6 +613,8 @@ const Planes: React.FC = () => {
     setPlace(spot.display_name);
     setSuggestions([]);
     setPlaceNote(null);
+    setSkyNote(null);
+    setFollowing(false);
     mapRef.current?.setView([Number(spot.lat), Number(spot.lon)], 9);
   };
 
@@ -400,7 +658,63 @@ const Planes: React.FC = () => {
     window.clearTimeout(typingRef.current);
     placeRequestRef.current?.abort();
     findRequestRef.current?.abort();
+    overheadRequestRef.current?.abort();
   }, []);
+
+  // ---- What's overhead?
+
+  /** Where the visitor is, what is in the air there, and which of it they most likely saw or heard */
+  const lookOverhead = async () => {
+    overheadRequestRef.current?.abort();
+    const request = overheadRequestRef.current = new AbortController();
+    setPlaceNote(null);
+    setSkyNote(null);
+    setSuggestions([]);
+    if (!navigator.geolocation) { setPlaceNote('This browser can’t share a location.'); return; }
+    setLookingUp(true);
+    try {
+      const { coords } = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 60000 });
+      });
+      if (request.signal.aborted) return;
+      const watcher: Watcher = { lat: coords.latitude, lon: coords.longitude, altitudeFt: (coords.altitude ?? 0) * 3.28084 };
+      const list = await planesNear(watcher.lat, watcher.lon, OVERHEAD_RADIUS_NM, request.signal);
+      if (request.signal.aborted) return;
+      const likely = overhead(list, watcher).slice(0, 4);
+      latestRef.current = { planes: list, at: performance.now() };
+      setPlaced(true);
+      setPlace('');
+      setPlanes(list);
+      setMapError(null);
+      setAnswer({ watcher, planes: likely, roughMiles: coords.accuracy > ROUGH_METRES ? Math.round(coords.accuracy / 1609) : null });
+      choose(likely[0] ?? null);
+      if (!likely.length) {
+        setSkyNote(nothingText(list, watcher));
+        setFollowing(false);
+        mapRef.current?.setView([watcher.lat, watcher.lon], 10);
+      }
+    } catch (error) {
+      if (request.signal.aborted) return;
+      setPlaceNote(error instanceof PlanesError ? error.message
+        : isLocationError(error) && error.code === error.PERMISSION_DENIED ? 'Location is switched off for this site, so it can’t tell what is over you.'
+          : 'Couldn’t find where you are, so it can’t tell what is over you.');
+    } finally {
+      if (overheadRequestRef.current === request) setLookingUp(false);
+    }
+  };
+
+  const isAnswer = !!selected && !!answer?.planes.some(p => p.hex === selected.hex);
+  /** Keep the log, and say so when the browser won't */
+  const saveLog = (next: Sighting[]) => {
+    setLog(next);
+    if (!writeLog(next)) setPlaceNote('This browser won’t save your log, so it lasts only until you close Planes.');
+  };
+  const sawIt = () => {
+    if (!selected) return;
+    saveLog(addSighting(log, {
+      type: selected.type, name: airframes[selected.hex]?.model || selected.type, kind: kindOf(selected), plane: planeLabel(selected), hex: selected.hex,
+    }, Date.now()));
+  };
 
   // ---- Find a plane
 
@@ -467,10 +781,20 @@ const Planes: React.FC = () => {
 
   const showOnMap = (plane: Plane) => {
     const map = mapRef.current;
-    setSelected(plane);
+    tendingRef.current = false;
+    choose(plane, true);
     setTab('map');
     nameWhereItIs(plane);
     map?.setView([plane.lat, plane.lon], Math.max(map.getZoom(), 8));
+  };
+
+  /** A kind of aircraft from the log, looked up: its own page when it is one of Spotter's Picks */
+  const openSighting = (sighting: Sighting) => {
+    setTab('find');
+    const card = PICKS.find(p => p.type === sighting.type);
+    if (card) { openPick(card); return; }
+    setFindText(sighting.type);
+    runFind(sighting.type, null);
   };
 
   const rows = useMemo(() => {
@@ -496,25 +820,8 @@ const Planes: React.FC = () => {
         : !inView ? 'No planes are being picked up here right now.'
           : shown < inView ? `Showing ${shown.toLocaleString('en-US')} of ${count(inView, 'plane')} in view` : `${count(inView, 'plane')} in view`);
 
-  const airframe = selected ? airframes[selected.hex] : undefined;
-  const route = selected && hasRoute(selected.flight) ? routes[selected.flight] : undefined;
-  const routeShown = selected && route && routeFits(selected, route.origin, route.destination) ? route : null;
-  const selectedInView = !!selected && !!planes?.some(p => p.hex === selected.hex);
-  const photo = selected ? photos[selected.hex] : undefined;
+  const live = !!selected && (awayHex === selected.hex || !!planes?.some(p => p.hex === selected.hex));
   const pickInfo = pick ? typeInfos[pick.wiki] : undefined;
-  const facts: [string, string | undefined][] = selected ? [
-    ['Airline', route?.airline || undefined],
-    ['Usual route', routeShown ? `${routeShown.origin.code} ${routeShown.origin.city} → ${routeShown.destination.code} ${routeShown.destination.city}` : undefined],
-    ['Aircraft', [airframe?.model, selected.type && (airframe?.model ? `(${selected.type})` : selected.type)].filter(Boolean).join(' ') || undefined],
-    ['Tail number', selected.registration || undefined],
-    ['Owner', airframe?.owner && airframe.owner !== route?.airline ? airframe.owner : undefined],
-    ['Altitude', altitudeText(selected)],
-    ['Speed', speedText(selected)],
-    ['Heading', headingText(selected)],
-    ['Climb', selected.onGround ? undefined : climbText(selected)],
-    ['Position', positionText(selected.lat, selected.lon)],
-    [selected.onGround ? 'In' : 'Over', selected.hex in overs ? overText(overs[selected.hex]) : undefined],
-  ] : [];
 
   return (
     <div className="planes-app">
@@ -522,8 +829,9 @@ const Planes: React.FC = () => {
         <div className="planes-tabs" role="tablist" aria-label="Planes">
           <button type="button" role="tab" aria-selected={tab === 'map'} className="planes-tab" onClick={() => setTab('map')}>Sky</button>
           <button type="button" role="tab" aria-selected={tab === 'find'} className="planes-tab" onClick={() => setTab('find')}>Find a Plane</button>
+          <button type="button" role="tab" aria-selected={tab === 'log'} className="planes-tab" onClick={() => setTab('log')} title="Spotter’s Log">Log</button>
         </div>
-        {tab === 'map' ? (
+        {tab === 'map' && (
           <form className="planes-search" onSubmit={onPlaceSubmit} role="search">
             <input
               className="mac-field planes-field"
@@ -560,7 +868,8 @@ const Planes: React.FC = () => {
               </ul>
             )}
           </form>
-        ) : (
+        )}
+        {tab === 'find' && (
           <form className="planes-search" onSubmit={onFind} role="search">
             <input
               className="mac-field planes-field"
@@ -584,67 +893,49 @@ const Planes: React.FC = () => {
         <div className="planes-sky" inert={tab !== 'map'}>
           <div className="planes-map">
             <div ref={canvasRef} className="planes-canvas" />
-            <div className="planes-kinds" role="group" aria-label="Kinds of aircraft shown">
-              {KINDS.map(([kind, name]) => (
-                <button
-                  key={kind}
-                  type="button"
-                  className="planes-kind"
-                  aria-pressed={!hidden.has(kind)}
-                  title={`${hidden.has(kind) ? 'Show' : 'Hide'} ${name.toLowerCase()} (${kindCounts[kind]} in view)`}
-                  aria-label={`${name}: ${kindCounts[kind]} in view`}
-                  onClick={() => toggleKind(kind)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SHAPES[kind].path} /></svg>
-                  <span className="planes-kind-count">{kindCounts[kind]}</span>
-                </button>
-              ))}
+            <div className="planes-map-buttons" ref={buttonsRef}>
+              <button type="button" className="planes-map-button planes-overhead" onClick={lookOverhead} disabled={lookingUp}>
+                {lookingUp ? 'Looking up…' : 'What’s overhead?'}
+              </button>
+              <KindFilter counts={kindCounts} hidden={hidden} onToggle={toggleKind} />
             </div>
             {placeNote && <p className="planes-note" role="alert">{placeNote}</p>}
+            {!placeNote && skyNote && <p className="planes-note planes-note-plain" role="status">{skyNote}</p>}
             <p className={`planes-status${mapError ? ' planes-status-error' : ''}`} role="status">{status}</p>
           </div>
           {selected && (
-            <aside className="planes-info" aria-label={`Plane ${planeLabel(selected)}`}>
-              <header className="planes-info-header">
-                <h2 className="planes-info-name">{planeLabel(selected)}</h2>
-                {route?.ticket && route.ticket !== selected.flight && <span className="planes-info-ticket">{route.ticket}</span>}
-                <button type="button" className="planes-info-close" onClick={() => setSelected(null)} aria-label="Close plane details">×</button>
-              </header>
-              <div className="planes-info-body">
-                {/* A skeleton while the photo is looked up and while it loads; nothing when there is none */}
-                {photo === undefined && (
-                  <figure className="planes-photo" aria-hidden="true">
-                    <span className="mac-skeleton planes-photo-box" />
-                    <figcaption className="planes-photo-credit">&nbsp;</figcaption>
-                  </figure>
-                )}
-                {photo && (
-                  <figure className="planes-photo">
-                    <a href={photo.link} target="_blank" rel="noopener noreferrer" title="See this photo on planespotters.net">
-                      <LoadingImage
-                        className="planes-photo-box"
-                        src={photo.src}
-                        width={photo.width}
-                        height={photo.height}
-                        alt={`${selected.registration || planeLabel(selected)}, photographed by ${photo.photographer}`}
-                      />
-                    </a>
-                    <figcaption className="planes-photo-credit">© {photo.photographer}, planespotters.net</figcaption>
-                  </figure>
-                )}
-                <dl className="planes-facts">
-                  {facts.map(([name, value]) => value && (
-                    <React.Fragment key={name}>
-                      <dt>{name}</dt>
-                      <dd>{value}</dd>
-                    </React.Fragment>
-                  ))}
-                </dl>
-              </div>
-              {!selectedInView && planes !== null && <p className="planes-info-foot">Out of view: this is what it last sent.</p>}
-            </aside>
+            <PlanePanel
+              key={selected.hex}
+              ref={infoRef}
+              plane={selected}
+              airframe={airframe}
+              route={route}
+              routeShown={routeShown}
+              photo={photos[selected.hex]}
+              over={overs[selected.hex]}
+              live={live || planes === null}
+              following={following}
+              more={more}
+              sighted={isAnswer && answer ? {
+                watcher: answer.watcher,
+                others: answer.planes.filter(p => p.hex !== selected.hex),
+                roughMiles: answer.roughMiles,
+                logged: seenToday(log, selected.type, selected.hex, Date.now()),
+              } : null}
+              whereIs={whereIs}
+              onFollow={() => { tendingRef.current = false; setFollowing(now => !now); }}
+              onMore={() => setMore(now => !now)}
+              onClose={() => choose(null)}
+              onShowRoute={showRoute}
+              onSaw={sawIt}
+              onPick={plane => choose(latestRef.current.planes.find(p => p.hex === plane.hex) ?? plane)}
+            />
           )}
         </div>
+
+        {tab === 'log' && (
+          <SpottersLog log={log} onOpen={openSighting} onRemove={gone => saveLog(log.filter(s => s.type !== gone.type))} />
+        )}
 
         {tab === 'find' && (
           <div className="planes-find">
@@ -704,6 +995,7 @@ const Planes: React.FC = () => {
                         {pickImages === null ? <span className="mac-skeleton planes-pick-picture" />
                           : pickImages[card.wiki] ? <LoadingImage className="planes-pick-picture" src={pickImages[card.wiki].src} alt="" lazy />
                             : <span className="planes-pick-picture planes-pick-no-picture" />}
+                        {log.some(s => s.type === card.type) && <span className="planes-pick-stamp">Spotted</span>}
                         <span className="planes-pick-name">{card.name}</span>
                         <span className="planes-pick-blurb">{card.blurb}</span>
                       </button>

@@ -123,6 +123,10 @@ export const nearPath = (lat: number, lon: number, radiusNm: number): string => 
 export const planesNear = (lat: number, lon: number, radiusNm: number, signal?: AbortSignal) =>
   ask(nearPath(lat, lon, radiusNm), signal);
 
+/** One airframe, wherever it is: for keeping up with a chosen plane that has left the map. null when it isn't being picked up. */
+export const planeByHex = async (hex: string, signal?: AbortSignal): Promise<Plane | null> =>
+  (await ask(`hex/${encodeURIComponent(hex)}`, signal)).find(p => p.hex === hex) ?? null;
+
 // ---- Looking a plane up
 
 export type LookupKind = 'callsign' | 'reg' | 'type' | 'mil';
@@ -282,6 +286,9 @@ const whole = (n: number) => Math.round(n).toLocaleString('en-US');
 export const altitudeText = (plane: Plane): string =>
   plane.onGround ? 'On the ground' : plane.altitudeFt === null ? 'Unknown' : `${whole(plane.altitudeFt)} ft`;
 
+export const mphText = (plane: Plane): string =>
+  plane.speedKt === null ? '' : `${whole(plane.speedKt * 1.15078)} mph`;
+
 /** US units first, as Pokémon's stats are, then what pilots use */
 export const speedText = (plane: Plane): string =>
   plane.speedKt === null ? 'Unknown' : `${whole(plane.speedKt * 1.15078)} mph (${whole(plane.speedKt)} kt)`;
@@ -301,6 +308,16 @@ export const climbText = (plane: Plane): string => {
   if (Math.abs(plane.climbFpm) < 300) return 'Level';
   return `${plane.climbFpm > 0 ? 'Climbing' : 'Descending'} ${whole(Math.abs(plane.climbFpm))} ft/min`;
 };
+
+/**
+ * A warning for the two transponder codes that mean trouble; null for any
+ * other. 7500 (unlawful interference) is left out on purpose: it is far more
+ * often a slip of the dial, and no place for a guess.
+ */
+export const emergencyText = (squawk: string): string | null =>
+  squawk === '7700' ? 'Sending 7700, the emergency code'
+    : squawk === '7600' ? 'Sending 7600, the radio failure code'
+      : null;
 
 /** What to call a plane: its flight, else its tail number, else its address */
 export const planeLabel = (plane: Plane): string => plane.flight || plane.registration || plane.hex.toUpperCase();

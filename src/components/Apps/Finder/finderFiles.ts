@@ -105,10 +105,11 @@ const PROJECTS: AppNode[] = [
     name: 'Planes',
     summary: 'The aircraft over where you are, live',
     about:
-      'A live map of the planes in the sky over a place, each drawn in the shape of its kind, with a filter by kind. Click one for its photo, airline, usual route, aircraft, altitude and speed, and a trail of where it has been. Find a Plane looks up any flight, tail number or aircraft type in the world, and Spotter\'s Picks has cards of remarkable aircraft.',
+      'A live map of the planes in the sky over a place, each drawn in the shape of its kind, with a filter by kind. Press What\'s overhead? and it works out which plane you just saw or heard, and where to look for it; the ones you spot go in your Spotter\'s Log. Click any plane for its photo, airline, aircraft, altitude and speed, and its usual route drawn on the map with how far it has to go, or follow it as it flies. Find a Plane looks up any flight, tail number or aircraft type in the world, and Spotter\'s Picks has cards of remarkable aircraft.',
     built: [
       'Positions from adsb.lol through the site\'s own /api/planes Cloudflare Function, refreshed every 10 seconds and paused while the window is minimized',
       'Routes and aircraft details from adsbdb, photos from planespotters.net, stories from Wikipedia',
+      'What\'s overhead? ranks planes by how high they stand in your sky, allowing for the time their sound takes to arrive',
       'Leaflet maps with a shape for each kind of aircraft, and skeleton loaders while pictures arrive',
       'On a phone: bigger tap targets and the chosen plane as a sheet at the bottom'
     ],

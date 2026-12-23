@@ -1,4 +1,4 @@
-// The marker a plane is drawn with on either map: seen from above, nose up,
+// What both maps share: taking one down, and the marker a plane is drawn with: seen from above, nose up,
 // in the shape of its kind (shapes.ts), turned to the plane's track. Its
 // colours come from Planes.css.
 import L from 'leaflet';
@@ -13,4 +13,14 @@ export const planeIcon = (plane: Plane, kind: Kind) => {
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
+};
+
+/**
+ * Take a map down. Leaflet ends a zoom's animation on a timer that map.remove()
+ * leaves running, and it fails on a map that is gone; saying that no zoom is
+ * playing makes the timer do nothing (know-how, maps-and-layout.md).
+ */
+export const removeMap = (map: L.Map) => {
+  Object.assign(map, { _animatingZoom: false });
+  map.remove();
 };
